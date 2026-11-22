@@ -59,8 +59,11 @@ h1,h2,h3,p { margin:0; }
 .ynav{ display:inline-flex; align-items:center; gap:1px; background:#fff; border:1px solid var(--lav-line); border-radius:999px; box-shadow:var(--shadow-sm); padding:3px; position:relative; }
 .ybtn{ width:32px; height:32px; border-radius:999px; display:grid; place-items:center; color:var(--lav-deep); font-size:19px; font-weight:700; line-height:1; }
 .ybtn:hover{ background:var(--lav-soft); }
-.ylab{ display:inline-flex; align-items:center; gap:5px; padding:0 6px; height:32px; font-size:15px; font-weight:800; color:var(--lav-deep); letter-spacing:-0.02em; }
-.ylab i{ width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:6px solid currentColor; opacity:.6; margin-top:2px; }
+.ybtn:disabled{ opacity:.25; cursor:default; }
+.ybtn:disabled:hover{ background:none; }
+.ylab{ display:inline-flex; align-items:center; justify-content:center; gap:5px; padding:0 8px; height:32px; min-width:82px; font-size:16px; font-weight:850; color:var(--lav-deep); letter-spacing:-0.02em; font-variant-numeric:tabular-nums; }
+.ylab:hover{ background:var(--lav-soft); border-radius:999px; }
+.ylab i{ display:block; width:0; height:0; overflow:hidden; border-left:5px solid transparent; border-right:5px solid transparent; border-top:6px solid currentColor; opacity:.6; margin-top:1px; }
 .pacts{ display:flex; align-items:center; gap:6px; }
 .pbtn{
   display:inline-flex; align-items:center; justify-content:center; gap:5px;
@@ -368,7 +371,7 @@ h1,h2,h3,p { margin:0; }
   <header class="top">
     <div class="ynav">
       <button class="ybtn" id="prevYear" type="button" aria-label="이전 해">‹</button>
-      <button class="ylab" id="yearLabel" type="button" aria-haspopup="menu" aria-expanded="false">2026년 <i>▾</i></button>
+      <button class="ylab" id="yearLabel" type="button" aria-haspopup="menu" aria-expanded="false">2026년<i aria-hidden="true"></i></button>
       <button class="ybtn" id="nextYear" type="button" aria-label="다음 해">›</button>
       <div class="ypop" id="yearPop" role="menu" hidden></div>
     </div>
@@ -503,6 +506,12 @@ const DEV_KEY = 'sora-progress-device-v1';
 const DEFAULT_DB = 'https://family-dashboard-1bc3e-default-rtdb.asia-southeast1.firebasedatabase.app';
 const THIS_YEAR = new Date().getFullYear();
 const CUR_MONTH = new Date().getMonth() + 1;
+const MIN_YEAR = 2025;          /* 이전 해는 2025년부터 · 다음 해는 상한 없이 */
+const LEGACY_YEAR = 1990;       /* 저장된 옛 연도는 지우지 않고 보관만 */
+function yearNum(y) {
+  const n = Math.round(Number(y));
+  return Number.isFinite(n) ? n : null;
+}
 
 const KIDS = [
   { id: 'haseong', name: '하성', emoji: '🐣' },
@@ -600,12 +609,12 @@ function normalizeStore(raw) {
   const out = { v: 1, activeYear: 0, years: {}, meta: { updatedAt: 0, by: '' } };
   const ys = (raw && raw.years && typeof raw.years === 'object') ? raw.years : {};
   Object.keys(ys).forEach(k => {
-    const y = parseInt(k, 10);
-    if (!(y >= 1990 && y <= 2100)) return;
+    const y = yearNum(k);
+    if (y === null || y < LEGACY_YEAR) return;      /* 위쪽은 막지 않아요(연도 상한 없음) */
     out.years[String(y)] = normalizeYear(ys[k]);
   });
-  const ay = parseInt(raw && raw.activeYear, 10);
-  out.activeYear = (ay >= 1990 && ay <= 2100) ? ay : THIS_YEAR;
+  const ay = yearNum(raw && raw.activeYear);
+  out.activeYear = (ay === null) ? THIS_YEAR : Math.max(MIN_YEAR, ay);   /* 연도 선택은 2025년부터 */
   if (raw && raw.meta) out.meta = { updatedAt: Number(raw.meta.updatedAt) || 0, by: String(raw.meta.by || '') };
   return out;
 }
@@ -618,7 +627,7 @@ function readLocal() {
 }
 
 let store = normalizeStore(readLocal() || {});
-let year = clamp(store.activeYear || THIS_YEAR, 1990, 2100);
+let year = Math.max(MIN_YEAR, yearNum(store.activeYear) || THIS_YEAR);
 let tab = 'haseong';
 
 function yearData(y) {
@@ -631,8 +640,28 @@ function kidData(kid) { return yearData(year).kids[kid]; }
 function saveLocal() {
   store.activeYear = year;
   if (!LS) return false;
-  try { LS.setItem(KEY, JSON.stringify(store)); return true; }
+  try { LS.setItem(KEY, JSON.stringify({ v: 1, activeYear: store.activeYear, years: savedYears(), meta: store.meta })); return true; }
   catch (e) { return false; }
+}
+/* 연도를 넘겨보기만 한 해(과정도 과목 손질도 없음)는 저장·전송하지 않아요. */
+function yearIsEmpty(y) {
+  const d = store.years[String(y)];
+  if (!d) return true;
+  if (KIDS.some(k => ((d.kids[k.id] || {}).items || []).length)) return false;
+  return KIDS.every(k => {
+    const cur = ((d.kids[k.id] || {}).subjects || []).map(s => s.name + '|' + s.tone).join(',');
+    const def = DEFAULT_SUBJECTS[k.id].map(s => s.name + '|' + s.tone).join(',');
+    return cur === def;
+  });
+}
+function savedYears() {
+  const out = {};
+  Object.keys(store.years).forEach(k => {
+    const y = yearNum(k);
+    if (y === null || y < MIN_YEAR || yearIsEmpty(y)) return;
+    out[String(y)] = store.years[k];
+  });
+  return out;
 }
 function commit() {
   saveLocal();
@@ -899,7 +928,19 @@ function render() {
   $('#view-all').innerHTML = viewAll();
 
   const lbl = $('#yearLabel');
-  if (lbl) lbl.innerHTML = year + '년 <i>▾</i>';
+  if (lbl) {
+    lbl.innerHTML = year + '년<i aria-hidden="true"></i>';
+    lbl.setAttribute('aria-label', year + '년 · 연도 목록 열기');
+  }
+  const prevBtn = $('#prevYear');
+  if (prevBtn) {
+    const off = year <= MIN_YEAR;
+    prevBtn.disabled = off;
+    prevBtn.setAttribute('aria-disabled', off ? 'true' : 'false');
+    prevBtn.title = off ? MIN_YEAR + '년이 첫 해예요' : (year - 1) + '년 보기';
+  }
+  const nextBtn = $('#nextYear');
+  if (nextBtn) { nextBtn.disabled = false; nextBtn.title = (year + 1) + '년 보기'; }
 
   $$('.tab').forEach(t => {
     const on = t.dataset.tab === tab;
@@ -1035,7 +1076,7 @@ async function pushProgress() {
     const r = await fetch(progressUrl(), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ v: 1, years: store.years, meta })
+      body: JSON.stringify({ v: 1, years: savedYears(), meta })
     });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     SYNC.lastPush = nowMs();
@@ -1121,13 +1162,13 @@ function openItem(opts) {
     const it = d.items.find(x => x.id === opts.id);
     if (!it) return;
     edit = { kid, id: it.id, subject: it.subject, start: it.start, end: it.end, title: it.title, status: it.status };
-    $('#itemTitle').textContent = '✏️ 진도 수정 · ' + KID_NAME[kid];
+    $('#itemTitle').textContent = '✏️ 진도 수정 · ' + KID_NAME[kid] + ' · ' + year + '년';
     $('#itemDelete').hidden = false;
   } else {
     const subj = opts.subject || (d.subjects[0] && d.subjects[0].id);
     const start = clamp(opts.start || (year === THIS_YEAR ? CUR_MONTH : 1), 1, 12);
     edit = { kid, id: null, subject: subj, start, end: start, title: '', status: opts.status || 'planned' };
-    $('#itemTitle').textContent = '＋ 진도 추가 · ' + KID_NAME[kid];
+    $('#itemTitle').textContent = '＋ 진도 추가 · ' + KID_NAME[kid] + ' · ' + year + '년';
     $('#itemDelete').hidden = true;
   }
   fillSubjectSelect();
@@ -1209,7 +1250,7 @@ function openSubjects(kid, focusId) {
    백업 / 복원
    ============================================================ */
 function exportJSON() {
-  const data = JSON.stringify({ v: 1, years: store.years, meta: { updatedAt: nowMs(), by: DEVICE } }, null, 2);
+  const data = JSON.stringify({ v: 1, years: savedYears(), meta: { updatedAt: nowMs(), by: DEVICE } }, null, 2);
   const d = new Date();
   const pad = n => (n < 10 ? '0' + n : '' + n);
   const stamp = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
@@ -1247,7 +1288,9 @@ function importJSON(file) {
    연도
    ============================================================ */
 function setYear(y) {
-  year = clamp(Math.round(y), 1990, 2100);
+  const n = yearNum(y);
+  if (n === null) return;
+  year = Math.max(MIN_YEAR, n);       /* 2025년 아래로는 내려가지 않고, 위로는 한도 없이 */
   saveLocal();
   render();
   $('#yearPop').hidden = true;
@@ -1255,11 +1298,12 @@ function setYear(y) {
 }
 function drawYearPop() {
   const pop = $('#yearPop');
-  const years = Object.keys(store.years).map(n => parseInt(n, 10));
-  [year - 1, year, year + 1].forEach(y => { if (years.indexOf(y) < 0) years.push(y); });
+  const years = Object.keys(store.years).map(n => yearNum(n)).filter(n => n !== null && n >= MIN_YEAR && !yearIsEmpty(n));
+  [year - 2, year - 1, year, year + 1, year + 2].forEach(y => { if (y >= MIN_YEAR && years.indexOf(y) < 0) years.push(y); });
   years.sort((a, b) => b - a);
   pop.innerHTML = years.map(y =>
-    '<button type="button" data-year="' + y + '" class="' + (y === year ? 'on' : '') + '">' + y + '년' + (y === THIS_YEAR ? ' · 올해' : '') + '</button>'
+    '<button type="button" data-year="' + y + '" class="' + (y === year ? 'on' : '') + '">' + y + '년'
+    + (y === THIS_YEAR ? ' · 올해' : (y === MIN_YEAR ? ' · 첫 해' : '')) + '</button>'
   ).join('');
 }
 
