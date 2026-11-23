@@ -1197,6 +1197,156 @@ select.q-xp, #wishWho{
 }
 .dex-foot{ margin-top:13px; font-size:11.5px; color:#A49BB8; font-weight:600; text-align:center; line-height:1.6; word-break:keep-all; }
 
+/* ---------- 🏡 빌리지 (도감 Lv.10) ---------- */
+.vil-entry{
+  display:flex; align-items:center; gap:11px; width:100%;
+  padding:10px 12px; margin-bottom:12px;
+  border-radius:16px; text-align:left;
+  background:linear-gradient(135deg,#EAF6FF 0%,#F2EEFF 52%,#FFF4E8 100%);
+  border:1.5px solid #DEEAFB;
+  transition:transform .16s, box-shadow .16s, border-color .16s;
+}
+.vil-entry:hover{ transform:translateY(-1px); border-color:#C9DDF6; box-shadow:0 9px 20px rgba(110,92,180,.13); }
+.vil-entry .ve-ico{ flex:0 0 auto; font-size:23px; line-height:1; filter:drop-shadow(0 2px 3px rgba(120,140,180,.25)); }
+.vil-entry .ve-txt{ flex:1 1 auto; min-width:0; }
+.vil-entry .ve-txt b{ display:block; font-size:13.5px; font-weight:850; color:#3D4A68; letter-spacing:-0.03em; }
+.vil-entry .ve-txt small{ display:block; margin-top:2px; font-size:10.8px; font-weight:650; color:#8B93AC; letter-spacing:-0.01em; }
+.vil-entry .ve-go{ flex:0 0 auto; padding:5px 9px; border-radius:9px; background:#fff; border:1px solid #E3DAFA; font-size:11px; font-weight:850; color:#6C5FD0; }
+.vil-entry.locked{ background:#FAF9FE; border-color:#EFEAF8; }
+.vil-entry.locked .ve-txt b{ color:#8C86A0; }
+.vil-entry.locked .ve-go{ background:#F5F2FB; border-color:#EDE7F6; color:#A79FB8; }
+.vil-entry.shake{ animation:vilShake .45s ease; }
+@keyframes vilShake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 40%{transform:translateX(4px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(2px)} }
+
+.vil-sheet{ max-width:760px; }
+.vil-stage{
+  --u: clamp(32px, 7.6vw, 64px);
+  position:relative; width:100%; aspect-ratio:16/10;
+  border-radius:20px; overflow:hidden;
+  background:#DDEFFB;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 12px 26px rgba(90,80,140,.16);
+}
+.vil-bg, .vil-fx, .vil-world{ position:absolute; inset:0; }
+.vil-bg svg{ width:100%; height:100%; display:block; }
+.vil-fx{ pointer-events:none; overflow:hidden; z-index:2; }
+.vil-world{ z-index:3; }
+.vil-prop{ position:absolute; transform:translate(-50%,-100%); filter:drop-shadow(0 3px 5px rgba(70,60,100,.14)); }
+.vil-prop svg{ width:100%; height:auto; display:block; }
+.vil-pet{
+  position:absolute; padding:0; margin:0; border:0; background:none;
+  transform:translate(-50%,-100%);
+  width:calc(var(--u) * var(--s)); height:calc(var(--u) * var(--s));
+  z-index:var(--z); cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.vil-pet .vil-shadow{
+  position:absolute; left:9%; right:9%; bottom:-4%; height:16%;
+  background:radial-gradient(closest-side, rgba(60,50,95,.28), rgba(60,50,95,0));
+  border-radius:50%;
+}
+.vil-pet .vil-in{
+  position:relative; z-index:1; width:100%; height:100%;
+  transform-origin:50% 100%;
+  animation-duration:var(--dur,2.6s); animation-delay:var(--del,0s);
+  animation-iteration-count:infinite; animation-timing-function:ease-in-out;
+  animation-name:vilIdle;
+}
+.vil-pet .vil-sticker{ background:#fff; border-radius:50%; padding:5%; box-shadow:0 2px 6px rgba(70,60,100,.2); overflow:hidden; }
+.vil-pet .art{ filter:drop-shadow(0 2px 3px rgba(52,62,102,.22)); }
+.vil-pet.act-bounce .vil-in{ animation-name:vilBounce; }
+.vil-pet.act-stroll .vil-in{ animation-name:vilStroll; }
+.vil-pet.act-dance .vil-in{ animation-name:vilDance; }
+.vil-pet.act-sing .vil-in{ animation-name:vilSing; }
+.vil-pet.act-sparkle .vil-in{ animation-name:vilSparkle; }
+.vil-pet.act-heart .vil-in{ animation-name:vilHeart; }
+.vil-pet.act-nap .vil-in{ animation-name:vilNap; }
+@keyframes vilIdle{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4%)} }
+@keyframes vilBounce{ 0%,100%{transform:translateY(0) scaleY(1)} 40%{transform:translateY(-20%) scaleY(1.04)} 52%{transform:translateY(-20%) scaleY(.98)} 74%{transform:translateY(0)} }
+@keyframes vilStroll{ 0%{transform:translateX(-34%) rotate(-2deg)} 50%{transform:translateX(34%) translateY(-4%) rotate(2deg)} 100%{transform:translateX(-34%) rotate(-2deg)} }
+@keyframes vilDance{ 0%,100%{transform:rotate(-8deg) translateY(0)} 50%{transform:rotate(8deg) translateY(-5%)} }
+@keyframes vilNap{ 0%,100%{transform:rotate(-15deg) translateY(3%) scale(.98)} 50%{transform:rotate(-14deg) translateY(1%) scale(1)} }
+@keyframes vilSing{ 0%,100%{transform:rotate(-3deg) translateY(0)} 35%{transform:rotate(3deg) translateY(-9%)} 70%{transform:rotate(-2deg) translateY(-3%)} }
+@keyframes vilSparkle{ 0%,100%{transform:scale(1); filter:brightness(1)} 50%{transform:scale(1.07); filter:brightness(1.14) drop-shadow(0 0 7px rgba(255,228,150,.9))} }
+@keyframes vilHeart{ 0%,100%{transform:translateY(0) scale(1)} 32%{transform:translateY(-12%) scale(1.05)} 62%{transform:translateY(-2%) scale(1)} }
+.vil-emo{
+  position:absolute; left:50%; top:0; z-index:40;
+  transform:translate(-50%,-92%);
+  font-size:calc(var(--u) * .34); line-height:1; pointer-events:none;
+  animation:vilEmo 3.2s ease-in-out infinite;
+}
+@keyframes vilEmo{ 0%,100%{opacity:0; transform:translate(-50%,-78%) scale(.9)} 28%{opacity:1; transform:translate(-50%,-100%) scale(1)} 70%{opacity:.92; transform:translate(-50%,-114%) scale(1.03)} }
+.vil-bubble{
+  position:absolute; left:50%; bottom:calc(100% + 5px);
+  transform:translateX(-50%);
+  width:max-content; max-width:158px;
+  padding:6px 10px; border-radius:13px;
+  background:#fff; color:#4A4460;
+  font-size:11px; font-weight:800; line-height:1.35;
+  letter-spacing:-0.01em; white-space:normal; word-break:keep-all; text-align:center;
+  border:1.5px solid #F1ECFA;
+  box-shadow:0 7px 18px rgba(70,55,110,.2);
+  animation:vilBubIn .22s cubic-bezier(.22,1,.36,1) both;
+  z-index:60; pointer-events:none;
+}
+.vil-bubble::after{
+  content:''; position:absolute; left:50%; bottom:-6px; width:9px; height:9px;
+  margin-left:-4.5px; background:#fff; border-right:1.5px solid #F1ECFA; border-bottom:1.5px solid #F1ECFA;
+  transform:rotate(45deg); border-radius:0 0 2px 0;
+}
+.vil-bubble.out{ animation:vilBubOut .28s ease both; }
+@keyframes vilBubIn{ from{opacity:0; transform:translateX(-50%) translateY(6px) scale(.9)} to{opacity:1; transform:translateX(-50%) translateY(0) scale(1)} }
+@keyframes vilBubOut{ to{opacity:0; transform:translateX(-50%) translateY(-6px) scale(.96)} }
+.vil-note{
+  position:absolute; left:10px; top:10px; z-index:400;
+  padding:5px 11px; border-radius:999px;
+  background:rgba(255,255,255,.86); border:1px solid rgba(255,255,255,.92);
+  color:#49536E; font-size:11px; font-weight:850; letter-spacing:-0.02em;
+  box-shadow:0 3px 9px rgba(70,60,110,.12);
+}
+.vil-bar{ display:flex; align-items:center; gap:9px; margin-top:11px; flex-wrap:wrap; }
+.vil-shuffle{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:9px 15px; border-radius:12px;
+  background:linear-gradient(135deg,#8B7BF5,#6C5FD0); color:#fff;
+  font-size:12.5px; font-weight:850; letter-spacing:-0.02em;
+  box-shadow:0 6px 14px rgba(115,97,238,.3);
+}
+.vil-shuffle:hover{ filter:brightness(1.05); }
+.vil-shuffle:active{ transform:translateY(1px); }
+.vil-count{ margin-left:auto; font-size:11.5px; font-weight:700; color:#9C93B2; }
+
+/* 빌리지 움직이는 환경 */
+.vil-fx i{ position:absolute; display:block; will-change:transform, opacity; }
+.fx-cloud{
+  width:88px; height:24px; border-radius:999px;
+  background:rgba(255,255,255,.9);
+  animation-name:vilCloud; animation-timing-function:linear; animation-iteration-count:infinite;
+}
+.fx-cloud::before, .fx-cloud::after{ content:''; position:absolute; background:inherit; border-radius:50%; }
+.fx-cloud::before{ width:56%; height:170%; left:10%; top:-80%; }
+.fx-cloud::after{ width:42%; height:135%; right:8%; top:-55%; }
+@keyframes vilCloud{ 0%{ left:-26%; opacity:0 } 8%{ opacity:.9 } 88%{ opacity:.9 } 100%{ left:112%; opacity:0 } }
+.fx-petal{ width:7px; height:5px; border-radius:70% 30% 65% 35%; background:#FFC2D6; animation-name:vilPetal; animation-timing-function:linear; animation-iteration-count:infinite; }
+@keyframes vilPetal{ 0%{ transform:translate3d(0,0,0) rotate(0); opacity:0 } 12%{ opacity:.95 } 100%{ transform:translate3d(34px,540px,0) rotate(300deg); opacity:0 } }
+.fx-leaf{ width:8px; height:6px; border-radius:60% 20% 60% 20%; background:#E0A04A; animation-name:vilLeaf; animation-timing-function:ease-in-out; animation-iteration-count:infinite; }
+@keyframes vilLeaf{ 0%{ transform:translate3d(0,0,0) rotate(0); opacity:0 } 12%{ opacity:.95 } 50%{ transform:translate3d(40px,260px,0) rotate(180deg) } 100%{ transform:translate3d(-10px,540px,0) rotate(380deg); opacity:0 } }
+.fx-snow{ width:6px; height:6px; border-radius:50%; background:#fff; box-shadow:0 0 4px rgba(255,255,255,.9); animation-name:vilSnow; animation-timing-function:linear; animation-iteration-count:infinite; }
+@keyframes vilSnow{ 0%{ transform:translate3d(0,0,0); opacity:0 } 12%{ opacity:.95 } 100%{ transform:translate3d(26px,540px,0); opacity:.15 } }
+.fx-star{ background:#FFF6C9; border-radius:50%; animation-name:vilTwinkle; animation-timing-function:ease-in-out; animation-iteration-count:infinite; }
+@keyframes vilTwinkle{ 0%,100%{ opacity:.25; transform:scale(.8) } 50%{ opacity:1; transform:scale(1.15) } }
+.fx-firefly{ width:6px; height:6px; border-radius:50%; background:#FFF2A8; box-shadow:0 0 9px 3px rgba(255,238,150,.7); animation-name:vilFly; animation-timing-function:ease-in-out; animation-iteration-count:infinite; }
+@keyframes vilFly{ 0%,100%{ transform:translate3d(0,0,0); opacity:.15 } 30%{ transform:translate3d(14px,-16px,0); opacity:.95 } 60%{ transform:translate3d(-10px,-6px,0); opacity:.55 } 80%{ transform:translate3d(6px,-20px,0); opacity:.9 } }
+.fx-bubble{ border:1.5px solid rgba(255,255,255,.92); border-radius:50%; background:rgba(255,255,255,.16); animation-name:vilRise; animation-timing-function:ease-in-out; animation-iteration-count:infinite; }
+@keyframes vilRise{ 0%{ transform:translateY(0) scale(.8); opacity:0 } 15%{ opacity:.8 } 100%{ transform:translateY(-330px) scale(1.1); opacity:0 } }
+@media (max-width:796px){
+  .vil-stage{ --u: clamp(30px, 9.2vw, 48px); aspect-ratio:4/5; }
+  .vil-note{ font-size:10px; padding:4px 9px; }
+  .vil-shuffle{ flex:1 1 auto; justify-content:center; }
+  .vil-count{ flex:1 1 100%; margin-left:0; text-align:center; }
+}
+@media (prefers-reduced-motion:reduce){
+  .vil-pet .vil-in, .vil-fx i, .vil-emo{ animation:none !important; }
+}
+
 /* form modal */
 .field{ margin-bottom:11px; }
 .field label{ display:block; font-size:11.5px; font-weight:800; color:#6E6685; margin-bottom:5px; letter-spacing:-0.02em; }
@@ -2486,8 +2636,33 @@ body.gift-open{ overflow:hidden; }
       <div class="sheet-title" id="dexTitle">도감</div>
       <button class="sheet-close" type="button" data-close aria-label="닫기">✕</button>
     </div>
+    <button class="vil-entry locked" id="villageBtn" type="button">
+      <span class="ve-ico" aria-hidden="true">🔒</span>
+      <span class="ve-txt"><b>빌리지 (Lv.10 해금)</b><small>레벨 10이 되면 여태 모은 친구들이 노는 마을이 열려요!</small></span>
+      <span class="ve-go">잠김</span>
+    </button>
     <div class="dex-grid" id="dexGrid"></div>
     <p class="dex-foot" id="dexFoot"></p>
+  </div>
+</div>
+
+<!-- ── 🏡 빌리지 모달 (도감 Lv.10) ── -->
+<div class="modal" id="villageModal" role="dialog" aria-modal="true" aria-labelledby="villageTitle">
+  <div class="sheet vil-sheet">
+    <div class="sheet-head">
+      <div class="sheet-title" id="villageTitle">빌리지<small>여태 모은 친구들이 마을에서 놀고 있어요</small></div>
+      <button class="sheet-close" type="button" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="vil-stage" id="vilStage">
+      <div class="vil-bg" id="vilBg"></div>
+      <div class="vil-fx" id="vilFx" aria-hidden="true"></div>
+      <div class="vil-world" id="vilWorld"></div>
+      <div class="vil-note" id="vilNote"></div>
+    </div>
+    <div class="vil-bar">
+      <button class="vil-shuffle" type="button" id="vilShuffle"><span aria-hidden="true">🎲</span> 다른 모습 보기</button>
+      <span class="vil-count" id="vilCount"></span>
+    </div>
   </div>
 </div>
 
@@ -4902,6 +5077,7 @@ function renderEvents() {
 function openDex(kidId) {
   dexKid = kidId;
   const k = state.kids[kidId];
+  updateVillageEntry(kidId);
   const open = new Set(k.dexOpen);
   $('#dexTitle').innerHTML = `${escapeHtml(k.name)}의 도감<small>레벨이 오를 때마다 새 친구가 한 마리씩 열려요 · 지금 Lv.${k.level} · ${open.size}/${kidDexTotal(kidId)}</small>`;
   const grid = $('#dexGrid');
@@ -4947,6 +5123,416 @@ function equipCreature(kidId, key) {
   renderKid(kidId);
   openDex(kidId);
   toast(`${CREATURE_MAP[key].name}(으)로 바뀌었어요!`);
+}
+
+/* =========================================================
+   🏡 빌리지 — 도감 Lv.10을 모으면 열리는 작은 마을
+   · 열 때마다 테마(배경·시간·계절)와 소품, 친구들의 자리·노는 방식이 달라져요
+   · 실제 체감 크기를 반영: 작은 친구는 아담하게, 큰 친구는 뒤쪽에 큼직하게
+   ========================================================= */
+const VILLAGE_LV = 10;
+
+/* 1 = 파이리 정도. 실제 설정/체감 크기를 반영한 상대 크기 */
+const VIL_SIZE = {
+  caterpie: 0.52, pichu: 0.6, bebenyang: 0.62, mew: 0.68, ditto: 0.7, jigglypuff: 0.72, pochacco: 0.74,
+  cinnamoroll: 0.8, hellokitty: 0.82, pompompurin: 0.82, eevee: 0.85,
+  ainyang: 0.84, ttokttoknyang: 0.84, daldalnyang: 0.84, ippeunyang: 0.84, reobeunyang: 0.84,
+  kokonyang: 0.88, helssinyang: 0.88, kuromi: 0.9, mymelody: 0.9,
+  squirtle: 0.92, bulbasaur: 0.95, pikachu: 0.95, psyduck: 0.95, charmander: 1.0,
+  ariel: 1.1, snowwhite: 1.1, cinderella: 1.12, rapunzel: 1.12, belle: 1.12,
+  samurott: 1.15, genesect: 1.15, elsa: 1.2,
+  sharpedomega: 1.32, charizardmegax: 1.34, charizardmegay: 1.34, snorlax: 1.4,
+  hooh: 1.44, giratina: 1.46, palkia: 1.46, steelixmega: 1.48, dialga: 1.48,
+  totoro: 1.5, groudonprimal: 1.52, kyogreprimal: 1.54, arceus: 1.56
+};
+
+/* 마을 소품 — 전부 인라인 SVG(인터넷 없어도 표시) */
+const VIL_PROPS = {
+  tree: { w: 1.5, art: '<svg viewBox="0 0 60 84"><rect x="26" y="44" width="8" height="38" rx="4" fill="#A5744F"/><circle cx="30" cy="32" r="19" fill="#7FC06A"/><circle cx="17" cy="41" r="12" fill="#93CE7C"/><circle cx="43" cy="41" r="13" fill="#6DB35A"/><circle cx="30" cy="21" r="10" fill="#A8DA92" opacity=".85"/></svg>' },
+  pine: { w: 1.15, art: '<svg viewBox="0 0 50 86"><rect x="22" y="62" width="6" height="22" rx="3" fill="#8A6446"/><path d="M25 4 L40 30 H10 Z" fill="#4E8F6B"/><path d="M25 20 L44 50 H6 Z" fill="#43825F"/><path d="M25 38 L47 66 H3 Z" fill="#396F52"/></svg>' },
+  snowpine: { w: 1.15, art: '<svg viewBox="0 0 50 86"><rect x="22" y="62" width="6" height="22" rx="3" fill="#8A6446"/><path d="M25 4 L40 30 H10 Z" fill="#4E8F6B"/><path d="M25 20 L44 50 H6 Z" fill="#43825F"/><path d="M25 38 L47 66 H3 Z" fill="#396F52"/><path d="M25 4 L32 16 H18 Z" fill="#fff" opacity=".8"/><path d="M44 48 L36 34 H30 L37 48 Z" fill="#fff" opacity=".55"/><path d="M6 50 L26 50 L20 40 Z" fill="#fff" opacity=".5"/></svg>' },
+  bush: { w: 1.05, art: '<svg viewBox="0 0 62 38"><circle cx="20" cy="25" r="12" fill="#7CBF69"/><circle cx="34" cy="20" r="14" fill="#8CCB76"/><circle cx="46" cy="26" r="10" fill="#70B45D"/><ellipse cx="31" cy="33" rx="19" ry="5" fill="#6DAE5B" opacity=".55"/></svg>' },
+  flowers: { w: 1.05, art: '<svg viewBox="0 0 60 34"><g stroke="#6FAE5C" stroke-width="2"><path d="M14 32 V20"/><path d="M30 32 V16"/><path d="M46 32 V22"/></g><circle cx="14" cy="17" r="5" fill="#FFB3C8"/><circle cx="30" cy="13" r="5.5" fill="#FFE28A"/><circle cx="46" cy="19" r="5" fill="#CBB6F5"/><circle cx="14" cy="17" r="1.8" fill="#FFF3B0"/><circle cx="30" cy="13" r="1.8" fill="#FFC07A"/><circle cx="46" cy="19" r="1.8" fill="#FFF3B0"/></svg>' },
+  mat: { w: 1.95, art: '<svg viewBox="0 0 110 40"><path d="M8 13 L102 13 L94 36 L16 36 Z" fill="#F6C6C6"/><path d="M8 13 L102 13 L94 36 L16 36 Z" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="8 6" opacity=".85"/><g fill="#FFF0F0"><rect x="26" y="19" width="8" height="6" rx="1"/><rect x="52" y="19" width="8" height="6" rx="1"/><rect x="78" y="19" width="8" height="6" rx="1"/></g></svg>' },
+  bench: { w: 1.15, art: '<svg viewBox="0 0 68 42"><rect x="6" y="13" width="56" height="6" rx="3" fill="#C68C5E"/><rect x="6" y="7" width="56" height="5" rx="2.5" fill="#D9A171"/><rect x="11" y="19" width="5" height="17" rx="2" fill="#A9764E"/><rect x="52" y="19" width="5" height="17" rx="2" fill="#A9764E"/></svg>' },
+  hut: { w: 1.6, art: '<svg viewBox="0 0 76 70"><rect x="12" y="32" width="52" height="34" rx="4" fill="#F6E0C4"/><path d="M6 34 L38 8 L70 34 Z" fill="#E3866E"/><rect x="33" y="46" width="12" height="20" rx="3" fill="#B98A63"/><rect x="18" y="40" width="11" height="10" rx="2" fill="#BFE3F7"/><rect x="50" y="40" width="11" height="10" rx="2" fill="#BFE3F7"/><rect x="55" y="14" width="7" height="13" rx="2" fill="#C77E63"/></svg>' },
+  tent: { w: 1.55, art: '<svg viewBox="0 0 76 58"><path d="M4 54 L38 8 L72 54 Z" fill="#F2A182"/><path d="M38 8 L52 54 L38 54 Z" fill="#E2856A"/><path d="M38 28 L52 54 L24 54 Z" fill="#FBE3D6" opacity=".92"/><rect x="2" y="52" width="72" height="4" rx="2" fill="#C98A6C"/></svg>' },
+  pond: { w: 2.0, art: '<svg viewBox="0 0 116 34"><ellipse cx="58" cy="18" rx="54" ry="14" fill="#8FD3E8"/><ellipse cx="58" cy="16" rx="46" ry="10" fill="#B7E6F3" opacity=".75"/><ellipse cx="40" cy="14" rx="9" ry="3.4" fill="#7FC0DC" opacity=".7"/><ellipse cx="74" cy="22" rx="12" ry="3" fill="#7FC0DC" opacity=".5"/><ellipse cx="82" cy="13" rx="5" ry="2.4" fill="#A8DE8E"/></svg>' },
+  fountain: { w: 1.2, art: '<svg viewBox="0 0 64 66"><ellipse cx="32" cy="56" rx="26" ry="8" fill="#B9E2F0"/><ellipse cx="32" cy="54" rx="20" ry="6" fill="#D8F0F8"/><rect x="28" y="30" width="8" height="24" fill="#CFE7F0"/><ellipse cx="32" cy="30" rx="17" ry="6" fill="#CFE7F0"/><path d="M32 28 C30 18 26 14 22 12" stroke="#9FD8EE" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 28 C34 18 38 14 42 12" stroke="#9FD8EE" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="22" cy="11" r="2.4" fill="#BFE9F7"/><circle cx="42" cy="11" r="2.4" fill="#BFE9F7"/></svg>' },
+  campfire: { w: 0.95, art: '<svg viewBox="0 0 48 44"><ellipse cx="24" cy="39" rx="18" ry="5" fill="#8C6B54" opacity=".25"/><rect x="10" y="32" width="28" height="5" rx="2.5" fill="#9A6E4E" transform="rotate(-8 24 34)"/><rect x="10" y="32" width="28" height="5" rx="2.5" fill="#B5825D" transform="rotate(8 24 34)"/><path d="M24 6 C30 16 33 20 30 28 C28 33 20 33 18 28 C16 22 21 18 24 6 Z" fill="#FF9A4D"/><path d="M24 14 C28 21 28 25 26 28 C24 31 20 29 20 25 C20 21 22 19 24 14 Z" fill="#FFD166"/></svg>' },
+  balloons: { w: 0.95, art: '<svg viewBox="0 0 50 76"><path d="M20 30 L16 66" stroke="#C3AEDA" stroke-width="1.4" fill="none"/><path d="M28 24 L34 62" stroke="#C3AEDA" stroke-width="1.4" fill="none"/><path d="M35 34 L41 58" stroke="#C3AEDA" stroke-width="1.4" fill="none"/><ellipse cx="19" cy="18" rx="11" ry="13" fill="#F6A8C0"/><ellipse cx="29" cy="13" rx="10" ry="12" fill="#9FD3F2"/><ellipse cx="37" cy="24" rx="9" ry="11" fill="#FFD68A"/></svg>' },
+  flag: { w: 1.7, art: '<svg viewBox="0 0 96 34"><path d="M4 8 Q48 22 92 8" stroke="#B6A7D8" stroke-width="1.6" fill="none"/><path d="M16 12 l10 2 -6 12 z" fill="#F6A8C0"/><path d="M38 16 l10 1 -5 12 z" fill="#FFD68A"/><path d="M60 15 l10 -1 -4 12 z" fill="#A8D8F0"/><path d="M78 11 l10 -2 -7 12 z" fill="#BFE3A8"/></svg>' },
+  lantern: { w: 0.6, art: '<svg viewBox="0 0 30 52"><path d="M15 2 V10" stroke="#8C7A66" stroke-width="2"/><path d="M9 10 h12 l3 6 v22 h-18 v-22 z" fill="#F6D9A0"/><rect x="9" y="19" width="12" height="13" fill="#FFE9A8"/><circle cx="15" cy="26" r="4" fill="#FFF6C9"/><rect x="7" y="38" width="16" height="4" rx="2" fill="#C9A97E"/></svg>' },
+  rock: { w: 0.85, art: '<svg viewBox="0 0 46 26"><path d="M4 22 C4 12 12 4 22 4 C34 4 42 12 42 22 Z" fill="#B9B4C6"/><path d="M12 20 C12 13 17 8 23 8 C23 14 19 18 12 20 Z" fill="#CBC7D8" opacity=".8"/></svg>' },
+  shell: { w: 0.75, art: '<svg viewBox="0 0 40 26"><path d="M20 22 C8 22 2 14 6 8 C10 2 30 2 34 8 C38 14 32 22 20 22 Z" fill="#FFD8C9"/><g stroke="#F2A88F" stroke-width="1.4" fill="none"><path d="M20 22 V6"/><path d="M20 22 L12 8"/><path d="M20 22 L28 8"/></g></svg>' },
+  palm: { w: 1.55, art: '<svg viewBox="0 0 70 92"><path d="M34 90 C33 66 36 48 44 34" stroke="#C69A62" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="#57A86E"><path d="M44 33 C52 20 64 16 70 20 C60 24 54 30 50 38 Z"/><path d="M44 33 C36 18 24 14 17 18 C27 22 34 28 38 37 Z"/><path d="M45 34 C40 24 42 12 48 8 C50 18 50 26 47 34 Z"/><path d="M43 36 C34 32 24 34 19 40 C28 42 36 41 42 39 Z"/><path d="M46 36 C55 32 65 35 70 41 C60 43 52 41 46 40 Z"/></g><circle cx="44" cy="35" r="3.4" fill="#8B6239"/></svg>' },
+  snowman: { w: 0.95, art: '<svg viewBox="0 0 46 62"><ellipse cx="23" cy="55" rx="17" ry="6" fill="#DCE9F5" opacity=".7"/><circle cx="23" cy="42" r="14" fill="#fff"/><circle cx="23" cy="24" r="10" fill="#fff"/><circle cx="19.5" cy="22" r="1.5" fill="#4A4A5A"/><circle cx="26.5" cy="22" r="1.5" fill="#4A4A5A"/><path d="M23 25 l6 2 -6 2 z" fill="#F09A5A"/><path d="M12 18 C16 12 30 12 34 18" stroke="#7FB7D9" stroke-width="3" fill="none"/><path d="M33 18 l6 -6" stroke="#7FB7D9" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="38" r="1.6" fill="#8FA6BC"/><circle cx="23" cy="45" r="1.6" fill="#8FA6BC"/></svg>' }
+};
+
+/* 마을 테마 — 배경 그림(시간·계절)과 어울리는 소품·환경 효과 */
+const VIL_THEMES = [
+  {
+    id: 'spring', name: '햇살 가득 봄날 들판', emoji: '🌷', ground: 0.652,
+    props: ['tree', 'bush', 'flowers', 'mat', 'balloons', 'flag', 'pond', 'bench'],
+    fx: ['cloud', 'petal'],
+    bg: '<svg viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vilSkySpring" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE7FF"/><stop offset=".52" stop-color="#E7F6FF"/><stop offset="1" stop-color="#FFF8E9"/></linearGradient></defs><rect width="480" height="270" fill="url(#vilSkySpring)"/><circle cx="392" cy="46" r="42" fill="#FFEDB0" opacity=".45"/><circle cx="392" cy="46" r="22" fill="#FFDD73"/><path d="M0 132 C58 106 116 116 170 128 C224 140 272 110 326 122 C380 134 432 114 480 126 L480 270 L0 270 Z" fill="#CDEDB8"/><path d="M0 152 C70 136 130 150 194 156 C258 162 308 142 368 150 C414 156 452 148 480 152 L480 270 L0 270 Z" fill="#AEE299"/><path d="M0 176 C84 162 152 182 232 182 C312 182 392 164 480 178 L480 270 L0 270 Z" fill="#98D881"/><g fill="#FFF4FA" opacity=".9"><circle cx="58" cy="196" r="3"/><circle cx="104" cy="212" r="2.4"/><circle cx="158" cy="200" r="2.6"/><circle cx="214" cy="220" r="2.2"/><circle cx="300" cy="204" r="2.8"/><circle cx="368" cy="218" r="2.3"/><circle cx="428" cy="198" r="2.6"/></g><g fill="#FFE58A"><circle cx="128" cy="232" r="2"/><circle cx="262" cy="236" r="2"/><circle cx="404" cy="238" r="2"/></g></svg>'
+  },
+  {
+    id: 'beach', name: '노을 지는 바닷가 언덕', emoji: '🌅', ground: 0.665,
+    props: ['palm', 'mat', 'rock', 'shell', 'balloons', 'flag', 'bench'],
+    fx: ['cloud', 'bubble'],
+    bg: '<svg viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vilSkyBeach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9B8AD0"/><stop offset=".34" stop-color="#FFB58A"/><stop offset=".62" stop-color="#FFD6A2"/><stop offset="1" stop-color="#FFEFD4"/></linearGradient></defs><rect width="480" height="270" fill="url(#vilSkyBeach)"/><circle cx="318" cy="128" r="54" fill="#FFE0A0" opacity=".5"/><circle cx="318" cy="128" r="31" fill="#FFD074"/><path d="M0 148 C48 132 96 138 140 148 Z" fill="#8E7FA8" opacity=".5"/><path d="M330 152 C368 138 414 140 452 152 Z" fill="#8E7FA8" opacity=".38"/><rect y="148" width="480" height="24" fill="#6FC6DA"/><g stroke="#fff" stroke-width="1.6" opacity=".55" stroke-linecap="round"><path d="M40 156 h18"/><path d="M126 162 h14"/><path d="M214 155 h16"/><path d="M300 164 h12"/><path d="M384 157 h18"/></g><path d="M0 172 C90 160 180 178 270 172 C360 166 430 178 480 170 L480 270 L0 270 Z" fill="#F7E1B0"/><path d="M0 204 C100 194 200 208 300 202 C380 198 440 206 480 200 L480 270 L0 270 Z" fill="#F2D69B"/></svg>'
+  },
+  {
+    id: 'night', name: '별빛·반딧불이 여름밤 캠핑장', emoji: '🌙', ground: 0.6,
+    props: ['pine', 'tent', 'campfire', 'lantern', 'rock', 'bush', 'bench'],
+    fx: ['star', 'firefly'],
+    bg: '<svg viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vilSkyNight" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C2352"/><stop offset=".55" stop-color="#33356E"/><stop offset="1" stop-color="#5C5A96"/></linearGradient></defs><rect width="480" height="270" fill="url(#vilSkyNight)"/><mask id="vilMoonNight"><circle cx="393" cy="46" r="24" fill="#fff"/><circle cx="405" cy="38" r="21" fill="#000"/></mask><rect x="362" y="16" width="66" height="66" fill="#FFF6D0" mask="url(#vilMoonNight)"/><circle cx="393" cy="46" r="34" fill="#FFF6D0" opacity=".12"/><g fill="#FFF8D8" opacity=".85"><circle cx="52" cy="36" r="1.8"/><circle cx="104" cy="70" r="1.4"/><circle cx="152" cy="30" r="1.6"/><circle cx="212" cy="58" r="1.3"/><circle cx="268" cy="24" r="1.7"/><circle cx="320" cy="76" r="1.4"/><circle cx="430" cy="96" r="1.6"/><circle cx="462" cy="40" r="1.2"/><circle cx="86" cy="104" r="1.2"/></g><path d="M0 124 C58 104 116 112 170 122 C224 132 274 106 328 118 C382 130 432 110 480 122 L480 270 L0 270 Z" fill="#27443F"/><path d="M0 146 C70 130 132 144 196 150 C260 156 310 136 370 144 C416 150 452 142 480 146 L480 270 L0 270 Z" fill="#33544A"/><path d="M0 172 C84 158 152 178 232 178 C312 178 392 160 480 174 L480 270 L0 270 Z" fill="#3D6353"/><path d="M0 176 C84 164 152 182 232 182 C312 182 392 166 480 178" fill="none" stroke="#4C7A63" stroke-width="3" opacity=".7"/></svg>'
+  },
+  {
+    id: 'autumn', name: '단풍 물든 가을 숲속 공원', emoji: '🍂', ground: 0.652,
+    props: ['tree', 'bush', 'bench', 'mat', 'flowers', 'flag', 'rock'],
+    fx: ['cloud', 'leaf'],
+    bg: '<svg viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vilSkyAutumn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF0D2"/><stop offset=".55" stop-color="#FFE3C4"/><stop offset="1" stop-color="#FFF3DE"/></linearGradient></defs><rect width="480" height="270" fill="url(#vilSkyAutumn)"/><circle cx="386" cy="52" r="40" fill="#FFE0A8" opacity=".55"/><circle cx="386" cy="52" r="21" fill="#FFC978"/><path d="M0 130 C58 106 116 116 170 126 C224 136 272 108 326 120 C380 132 432 112 480 124 L480 270 L0 270 Z" fill="#F7DFB2"/><path d="M0 152 C70 136 130 150 194 156 C258 162 308 142 368 150 C414 156 452 148 480 152 L480 270 L0 270 Z" fill="#E8C48D"/><path d="M0 176 C84 162 152 182 232 182 C312 182 392 164 480 178 L480 270 L0 270 Z" fill="#D7A96D"/><g fill="#B8703E" opacity=".55"><circle cx="70" cy="206" r="2.4"/><circle cx="150" cy="222" r="2"/><circle cx="238" cy="204" r="2.6"/><circle cx="318" cy="226" r="2.2"/><circle cx="402" cy="208" r="2.4"/></g><g fill="#E08A46" opacity=".8"><circle cx="110" cy="240" r="2"/><circle cx="286" cy="244" r="2"/><circle cx="436" cy="236" r="2"/></g></svg>'
+  },
+  {
+    id: 'winter', name: '눈송이 날리는 포근한 겨울 눈마을', emoji: '⛄', ground: 0.63,
+    props: ['snowpine', 'snowman', 'hut', 'lantern', 'rock', 'bench', 'flag'],
+    fx: ['snow'],
+    bg: '<svg viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vilSkyWinter" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C7DFF6"/><stop offset=".55" stop-color="#E2F0FB"/><stop offset="1" stop-color="#F7FBFF"/></linearGradient></defs><rect width="480" height="270" fill="url(#vilSkyWinter)"/><circle cx="390" cy="48" r="44" fill="#FFF6D8" opacity=".55"/><circle cx="390" cy="48" r="22" fill="#FFF1C6"/><path d="M0 128 C58 104 116 114 170 124 C224 134 272 106 326 118 C380 130 432 110 480 122 L480 270 L0 270 Z" fill="#E7F2FD"/><path d="M0 150 C70 134 130 148 194 154 C258 160 308 140 368 148 C414 154 452 146 480 150 L480 270 L0 270 Z" fill="#DDEBF9"/><path d="M0 150 C70 134 130 148 194 154 C258 160 308 140 368 148 C414 154 452 146 480 150 L480 270 L0 270 Z" fill="#CBE0F3"/><path d="M0 174 C84 160 152 180 232 180 C312 180 392 162 480 176 L480 270 L0 270 Z" fill="#E6F1FC"/><g stroke="#C9DEEC" stroke-width="1.6" opacity=".85" fill="none"><path d="M0 212 C60 204 120 216 180 212"/><path d="M240 222 C310 214 370 224 440 218"/></g><g fill="#B7CBDD" opacity=".7"><path d="M58 150 l12 -26 12 26 z"/><path d="M84 150 l10 -20 10 20 z"/><path d="M392 148 l13 -28 13 28 z"/></g></svg>'
+  },
+  {
+    id: 'rainbow', name: '무지개 뜬 소풍 언덕', emoji: '🌈', ground: 0.645,
+    props: ['tree', 'flowers', 'mat', 'balloons', 'flag', 'pond', 'bush', 'bench'],
+    fx: ['cloud', 'bubble'],
+    bg: '<svg viewBox="0 0 480 270" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="vilSkyRainbow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DFF4FF"/><stop offset=".6" stop-color="#EFF8FF"/><stop offset="1" stop-color="#FFF8EC"/></linearGradient></defs><rect width="480" height="270" fill="url(#vilSkyRainbow)"/><g fill="none" stroke-linecap="round" opacity=".55"><circle cx="240" cy="276" r="190" stroke="#FF9AA2" stroke-width="10"/><circle cx="240" cy="276" r="178" stroke="#FFC98A" stroke-width="10"/><circle cx="240" cy="276" r="166" stroke="#FFE9A0" stroke-width="10"/><circle cx="240" cy="276" r="154" stroke="#B8E8A0" stroke-width="10"/><circle cx="240" cy="276" r="142" stroke="#A8D8F0" stroke-width="10"/><circle cx="240" cy="276" r="130" stroke="#C9B8F0" stroke-width="10"/></g><path d="M0 136 C58 112 116 122 170 132 C224 142 272 114 326 126 C380 138 432 118 480 130 L480 270 L0 270 Z" fill="#CDEFB4"/><path d="M0 156 C70 140 130 154 194 160 C258 166 308 146 368 154 C414 160 452 152 480 156 L480 270 L0 270 Z" fill="#AEE299"/><path d="M0 178 C84 164 152 184 232 184 C312 184 392 166 480 180 L480 270 L0 270 Z" fill="#95D67F"/></svg>'
+  }
+];
+
+/* 노는 방식 — 열 때마다 골고루 섞여요 */
+const VIL_ACTS = {
+  bounce: { label: '통통 뛰는 중', emo: '', w: 24, dur: [1.5, 2.3] },
+  stroll: { label: '산책하는 중', emo: '', w: 21, dur: [5.5, 8.5] },
+  dance: { label: '흔들흔들 춤추는 중', emo: '🎵', w: 16, dur: [1.6, 2.4] },
+  sing: { label: '노래하는 중', emo: '🎶', w: 14, dur: [2.4, 3.4] },
+  sparkle: { label: '반짝이는 중', emo: '✨', w: 12, dur: [2.0, 3.0] },
+  heart: { label: '신나 하는 중', emo: '💛', w: 8, dur: [2.2, 3.2] },
+  nap: { label: '낮잠 자는 중', emo: '💤', w: 7, dur: [4.5, 6.5] }
+};
+
+const VIL_LINES = [
+  n => `안녕! 나는 ${n}!`,
+  (n, kid) => `${kid}랑 놀면 제일 신나!`,
+  () => '같이 뛰어볼래?',
+  () => '오늘 마을은 내가 제일 좋아!',
+  () => '간식 먹고 싶다 🍪',
+  () => '숨바꼭질 할 사람?',
+  () => '여기 진짜 예쁘지? ✨',
+  (n, kid) => `${kid} 오늘도 최고! 💛`
+];
+const VIL_SPECIAL_LINES = {
+  pichu: '삐까! ⚡', pikachu: '피카피카 ⚡', squirtle: '꼬북꼬북 🐢', charmander: '파야! 🔥',
+  jigglypuff: '푸린푸린~ 🎵', snorlax: '쿨쿨… 💤', totoro: '토토로~ 🌿',
+  cinnamoroll: '시나몬~ 🐶', mymelody: '메로디 🎀', kuromi: '쿠로미야! 🖤',
+  ainyang: '아이냥 💗', daldalnyang: '달콤달콤 🧁', arceus: '아르세우스! ✨',
+  elsa: '렛잇고~ ❄️', ariel: '바다에서 왔어 🐚'
+};
+
+let vilKid = null, vilSeed = 0, vilThemeId = '';
+
+function vilRand(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), 1 | t);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function vilSize(c) { return VIL_SIZE[c.key] || 0.92; }
+function vilCanOpen(kidId) { const k = state.kids[kidId]; return !!k && Number(k.level) >= VILLAGE_LV; }
+
+/* 도감 창의 빌리지 버튼 — Lv.10 전에는 잠금 안내 */
+function updateVillageEntry(kidId) {
+  const btn = $('#villageBtn');
+  const k = state.kids[kidId];
+  if (!btn || !k) return;
+  const lv = Number(k.level) || 1;
+  const open = lv >= VILLAGE_LV;
+  const left = Math.max(1, VILLAGE_LV - lv);
+  btn.classList.toggle('locked', !open);
+  btn.classList.remove('shake');
+  btn.querySelector('.ve-ico').textContent = open ? '🏡' : '🔒';
+  btn.querySelector('.ve-txt b').textContent = open ? '빌리지' : `빌리지 (Lv.${VILLAGE_LV} 해금)`;
+  btn.querySelector('.ve-txt small').textContent = open
+    ? '여태 모은 친구들이 마을에서 신나게 놀고 있어요'
+    : `레벨 ${VILLAGE_LV}이 되면 여태 모은 친구들이 노는 마을이 열려요 · ${left}레벨 남았어요`;
+  btn.querySelector('.ve-go').textContent = open ? '들어가기 ›' : '잠김';
+}
+
+function openVillage(kidId) {
+  const k = state.kids[kidId];
+  if (!k || Number(k.level) < VILLAGE_LV) return;
+  vilKid = kidId;
+  if (vilThemeId === '') vilSeed = 0;
+  openModal('#villageModal');
+  renderVillage(true);
+}
+
+/* 환경 효과 — 구름·꽃잎·눈·별·반딧불이·물방울 */
+function vilFx(list, theme, rnd) {
+  const host = $('#vilFx');
+  if (!host) return;
+  host.replaceChildren();
+  const add = (cls, style) => {
+    const i = document.createElement('i');
+    i.className = cls;
+    Object.assign(i.style, style);
+    host.appendChild(i);
+    return i;
+  };
+  if (list.indexOf('cloud') >= 0) {
+    const n = 3;
+    for (let i = 0; i < n; i++) {
+      add('fx-cloud', {
+        top: (4 + rnd() * 26).toFixed(1) + '%',
+        width: Math.round(56 + rnd() * 56) + 'px',
+        height: Math.round(16 + rnd() * 12) + 'px',
+        opacity: (0.55 + rnd() * 0.35).toFixed(2),
+        animationDuration: (44 + rnd() * 34).toFixed(0) + 's',
+        animationDelay: '-' + (rnd() * 40).toFixed(0) + 's'
+      });
+    }
+  }
+  if (list.indexOf('star') >= 0) {
+    for (let i = 0; i < 18; i++) {
+      add('fx-star', {
+        left: (2 + rnd() * 96).toFixed(1) + '%',
+        top: (3 + rnd() * 42).toFixed(1) + '%',
+        width: (1.8 + rnd() * 1.6).toFixed(1) + 'px',
+        height: (1.8 + rnd() * 1.6).toFixed(1) + 'px',
+        animationDuration: (2 + rnd() * 2.6).toFixed(1) + 's',
+        animationDelay: '-' + (rnd() * 3).toFixed(1) + 's'
+      });
+    }
+  }
+  if (list.indexOf('firefly') >= 0) {
+    for (let i = 0; i < 13; i++) {
+      add('fx-firefly', {
+        left: (3 + rnd() * 94).toFixed(1) + '%',
+        top: (34 + rnd() * 56).toFixed(1) + '%',
+        animationDuration: (3.2 + rnd() * 3).toFixed(1) + 's',
+        animationDelay: '-' + (rnd() * 5).toFixed(1) + 's',
+        opacity: 0.9
+      });
+    }
+  }
+  if (list.indexOf('petal') >= 0) {
+    const colors = ['#FFC2D6', '#FFD9E4', '#FFE9B0', '#FFFFFF', '#FFB8CD'];
+    for (let i = 0; i < 14; i++) {
+      add('fx-petal', {
+        left: (2 + rnd() * 96).toFixed(1) + '%',
+        top: '-6%',
+        background: colors[Math.floor(rnd() * colors.length)],
+        width: (5 + rnd() * 3.4).toFixed(1) + 'px',
+        height: (4 + rnd() * 2.4).toFixed(1) + 'px',
+        animationDuration: (9 + rnd() * 8).toFixed(1) + 's',
+        animationDelay: '-' + (rnd() * 12).toFixed(1) + 's'
+      });
+    }
+  }
+  if (list.indexOf('leaf') >= 0) {
+    const colors = ['#E9A24C', '#D4823E', '#F2C069', '#C96F3A'];
+    for (let i = 0; i < 12; i++) {
+      add('fx-leaf', {
+        left: (2 + rnd() * 96).toFixed(1) + '%',
+        top: '-6%',
+        background: colors[Math.floor(rnd() * colors.length)],
+        width: (6 + rnd() * 4).toFixed(1) + 'px',
+        height: (5 + rnd() * 3).toFixed(1) + 'px',
+        animationDuration: (10 + rnd() * 8).toFixed(1) + 's',
+        animationDelay: '-' + (rnd() * 12).toFixed(1) + 's'
+      });
+    }
+  }
+  if (list.indexOf('snow') >= 0) {
+    for (let i = 0; i < 26; i++) {
+      add('fx-snow', {
+        left: (1 + rnd() * 98).toFixed(1) + '%',
+        top: '-6%',
+        width: (3 + rnd() * 4).toFixed(1) + 'px',
+        height: (3 + rnd() * 4).toFixed(1) + 'px',
+        opacity: (0.6 + rnd() * 0.4).toFixed(2),
+        animationDuration: (8 + rnd() * 8).toFixed(1) + 's',
+        animationDelay: '-' + (rnd() * 12).toFixed(1) + 's'
+      });
+    }
+  }
+  if (list.indexOf('bubble') >= 0) {
+    for (let i = 0; i < 10; i++) {
+      add('fx-bubble', {
+        left: (4 + rnd() * 92).toFixed(1) + '%',
+        bottom: '-4%',
+        width: (6 + rnd() * 11).toFixed(1) + 'px',
+        height: (6 + rnd() * 11).toFixed(1) + 'px',
+        animationDuration: (7 + rnd() * 6).toFixed(1) + 's',
+        animationDelay: '-' + (rnd() * 10).toFixed(1) + 's'
+      });
+    }
+  }
+}
+
+/* 친구를 콕 누르면 인사해요 */
+function vilSay(btn, c, kidName) {
+  btn.querySelectorAll('.vil-bubble').forEach(b => b.remove());
+  const special = VIL_SPECIAL_LINES[c.key];
+  const line = (special && Math.random() < 0.45)
+    ? special
+    : VIL_LINES[Math.floor(Math.random() * VIL_LINES.length)](c.name, kidName);
+  const b = document.createElement('span');
+  b.className = 'vil-bubble';
+  b.textContent = line;
+  btn.appendChild(b);
+  const stage = $('#vilStage');
+  if (stage) {
+    const px = btn.offsetLeft, half = b.offsetWidth / 2, W = stage.clientWidth;
+    let shift = 0;
+    if (px - half < 6) shift = 6 - (px - half);
+    else if (px + half > W - 6) shift = (W - 6) - (px + half);
+    if (shift) b.style.left = `calc(50% + ${shift.toFixed(1)}px)`;
+  }
+  btn.style.zIndex = 380;
+  try {
+    btn.animate([
+      { transform: 'translate(-50%,-100%) translateY(0)' },
+      { transform: 'translate(-50%,-100%) translateY(-16%)' },
+      { transform: 'translate(-50%,-100%) translateY(0)' }
+    ], { duration: 520, easing: 'ease-out' });
+  } catch (e) {}
+  setTimeout(() => {
+    b.classList.add('out');
+    setTimeout(() => b.remove(), 300);
+    btn.style.zIndex = '';
+  }, 2100);
+}
+
+/* 마을 그리기 — 열 때마다 새 시드로 배경·소품·친구 자리·행동을 다시 섞어요 */
+function renderVillage(newSeed) {
+  const k = state.kids[vilKid];
+  const stage = $('#vilStage'), world = $('#vilWorld');
+  if (!k || !stage || !world) return;
+  if (!vilCanOpen(vilKid)) return;
+  if (newSeed) vilSeed = ((Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 1e9)) >>> 0;
+  const rnd = vilRand(vilSeed);
+
+  const pool = VIL_THEMES.filter(t => t.id !== vilThemeId);
+  const theme = pool[Math.floor(rnd() * pool.length)] || VIL_THEMES[0];
+  vilThemeId = theme.id;
+
+  const friends = k.dexOpen.map(key => CREATURE_MAP[key]).filter(Boolean)
+    .map(c => ({ c, s: vilSize(c) }))
+    .sort((a, b) => b.s - a.s);
+
+  $('#vilBg').innerHTML = theme.bg;
+  vilFx(theme.fx, theme, rnd);
+  world.replaceChildren();
+
+  const W = stage.clientWidth || 720;
+  const narrow = W < 470;
+  const g = theme.ground;
+  const bandTops = (narrow
+    ? [g + 0.03, g + 0.10, g + 0.17, g + 0.24, g + 0.31]
+    : [g + 0.045, g + 0.13, g + 0.215, g + 0.30]).map(t => Math.min(t, 0.965));
+  const bandScales = narrow ? [0.84, 0.9, 0.96, 1.02, 1.07] : [0.84, 0.91, 0.98, 1.04];
+
+  /* 소품 배치 — 같은 소품이 잔뜩 깔리지 않도록 한 바퀴 돌며 고르고, 친구들을 가리지 않게 뒤쪽에 그려요 */
+  const nProps = 6 + Math.floor(rnd() * 3);
+  const kinds = [theme.props[0]];
+  const bag = theme.props.slice(1);
+  while (kinds.length < nProps && theme.props.length) {
+    if (!bag.length) bag.push(...theme.props.slice(1));
+    kinds.push(bag.splice(Math.floor(rnd() * bag.length), 1)[0]);
+  }
+  kinds.forEach((kind, i) => {
+    const def = VIL_PROPS[kind];
+    if (!def) return;
+    const depth = i === 0 ? rnd() * 0.3 : rnd();
+    const y = (g + 0.035 + depth * (0.97 - g - 0.035)) * 100;
+    const el = document.createElement('span');
+    el.className = 'vil-prop';
+    el.dataset.kind = kind;
+    const w = (def.w * (0.78 + depth * 0.5 + rnd() * 0.12)).toFixed(2);
+    el.style.cssText = `left:${(4 + rnd() * 92).toFixed(1)}%;top:${y.toFixed(1)}%;width:calc(var(--u) * ${w});z-index:${Math.round(y * 2.2) - 4}`;
+    el.innerHTML = def.art;
+    world.appendChild(el);
+  });
+
+  /* 친구들 — 큰 친구는 뒤쪽 줄에, 작은 친구는 앞쪽 줄에 (서로 가리지 않게) */
+  const nb = bandTops.length;
+  const groups = Array.from({ length: nb }, () => []);
+  friends.forEach((it, i) => {
+    groups[Math.min(nb - 1, Math.floor(i * nb / friends.length))].push(it);
+  });
+
+  const kidName = k.name;
+  groups.forEach((group, bi) => {
+    for (let i = group.length - 1; i > 0; i--) {
+      const j = Math.floor(rnd() * (i + 1));
+      const t = group[i]; group[i] = group[j]; group[j] = t;
+    }
+    const n = group.length || 1;
+    group.forEach((it, i) => {
+      const slotX = (i + 0.5) / n * 100;
+      const x = Math.min(95, Math.max(5, slotX + (rnd() - 0.5) * (30 / n)));
+      const top = bandTops[bi] * 100 + (rnd() - 0.5) * 1.8;
+      const scale = it.s * bandScales[bi];
+      const act = vilPickAct(rnd);
+      const dur = (act.dur[0] + rnd() * (act.dur[1] - act.dur[0])).toFixed(2);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `vil-pet act-${act.key}`;
+      btn.dataset.key = it.c.key;
+      btn.setAttribute('aria-label', `${it.c.name} — ${act.label}`);
+      btn.title = it.c.name;
+      btn.style.cssText = `left:${x.toFixed(1)}%;top:${top.toFixed(1)}%;--s:${scale.toFixed(3)};--z:${Math.round(top * 2.2) + 1};--dur:${dur}s;--del:-${(rnd() * 2.5).toFixed(2)}s`;
+      const shadow = document.createElement('i');
+      shadow.className = 'vil-shadow';
+      shadow.setAttribute('aria-hidden', 'true');
+      const inner = document.createElement('span');
+      inner.className = 'vil-in';
+      const art = artBox(it.c, { lazy: true });
+      if (it.c.img && it.c.img.indexOf('wishcat') >= 0) art.classList.add('vil-sticker');
+      inner.appendChild(art);
+      btn.append(shadow, inner);
+      if (act.emo) {
+        const emo = document.createElement('span');
+        emo.className = 'vil-emo';
+        emo.setAttribute('aria-hidden', 'true');
+        emo.textContent = act.emo;
+        emo.style.animationDelay = '-' + (rnd() * 3).toFixed(1) + 's';
+        btn.appendChild(emo);
+      }
+      btn.addEventListener('click', e => { e.stopPropagation(); vilSay(btn, it.c, kidName); });
+      world.appendChild(btn);
+    });
+  });
+
+  $('#vilNote').textContent = `${theme.emoji} ${theme.name}`;
+  $('#villageTitle').innerHTML = `${escapeHtml(kidName)}의 빌리지<small>${escapeHtml(theme.name)} · 친구 ${friends.length}명이 놀고 있어요</small>`;
+  const cnt = $('#vilCount');
+  if (cnt) cnt.textContent = `친구 ${friends.length}명 · 친구를 콕 눌러 보세요`;
+}
+
+function vilPickAct(rnd) {
+  const keys = Object.keys(VIL_ACTS);
+  const total = keys.reduce((s, k) => s + VIL_ACTS[k].w, 0);
+  let r = rnd() * total;
+  for (const key of keys) {
+    r -= VIL_ACTS[key].w;
+    if (r <= 0) return { key, label: VIL_ACTS[key].label, emo: VIL_ACTS[key].emo, dur: VIL_ACTS[key].dur };
+  }
+  return { key: 'bounce', label: VIL_ACTS.bounce.label, emo: '', dur: VIL_ACTS.bounce.dur };
 }
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -5401,6 +5987,24 @@ function bindEvents() {
   $('#standbyClose').addEventListener('click', e => { e.stopPropagation(); exitStandby(); });
   $('#standby').addEventListener('click', () => exitStandby());
   $('#backupBtn').addEventListener('click', () => openModal('#backupModal'));
+
+  /* 🏡 빌리지 — 도감 안 버튼(레벨 10 해금)과 '다른 모습 보기' */
+  const vilBtn = $('#villageBtn');
+  if (vilBtn) vilBtn.addEventListener('click', () => {
+    const k = state.kids[dexKid];
+    if (!k) return;
+    if (Number(k.level) < VILLAGE_LV) {
+      vilBtn.classList.remove('shake');
+      void vilBtn.offsetWidth;
+      vilBtn.classList.add('shake');
+      const left = Math.max(1, VILLAGE_LV - (Number(k.level) || 1));
+      toast(`레벨 ${VILLAGE_LV}이 되면 여태 모은 친구들이 노는 마을이 열려요! 🌱 (${left}레벨 남았어요)`);
+      return;
+    }
+    openVillage(dexKid);
+  });
+  const vilShuffle = $('#vilShuffle');
+  if (vilShuffle) vilShuffle.addEventListener('click', () => renderVillage(true));
 
   /* 📅 진도표 — 온라인에서는 새 탭 링크 그대로, 단독 실행 파일(file://)은 안에 담아 둔 진도표를 새 창에 띄워요.
      (about:blank 창은 이 파일과 같은 저장소를 쓰기 때문에 진도 기록이 그대로 남습니다) */
