@@ -1229,7 +1229,7 @@ select.q-xp, #wishWho{
 .vil-bg, .vil-fx, .vil-world{ position:absolute; inset:0; }
 .vil-bg svg{ width:100%; height:100%; display:block; }
 .vil-fx{ pointer-events:none; overflow:hidden; z-index:2; }
-.vil-world{ z-index:3; }
+.vil-world{ z-index:3; overflow:hidden; }
 .vil-prop{ position:absolute; transform:translate(-50%,-100%); filter:drop-shadow(0 3px 5px rgba(70,60,100,.14)); }
 .vil-prop svg{ width:100%; height:auto; display:block; }
 .vil-pet{
@@ -1261,7 +1261,7 @@ select.q-xp, #wishWho{
 .vil-pet.act-nap .vil-in{ animation-name:vilNap; }
 @keyframes vilIdle{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4%)} }
 @keyframes vilBounce{ 0%,100%{transform:translateY(0) scaleY(1)} 40%{transform:translateY(-20%) scaleY(1.04)} 52%{transform:translateY(-20%) scaleY(.98)} 74%{transform:translateY(0)} }
-@keyframes vilStroll{ 0%{transform:translateX(-34%) rotate(-2deg)} 50%{transform:translateX(34%) translateY(-4%) rotate(2deg)} 100%{transform:translateX(-34%) rotate(-2deg)} }
+@keyframes vilStroll{ 0%{transform:translateX(-26%) rotate(-2deg)} 50%{transform:translateX(26%) translateY(-4%) rotate(2deg)} 100%{transform:translateX(-26%) rotate(-2deg)} }
 @keyframes vilDance{ 0%,100%{transform:rotate(-8deg) translateY(0)} 50%{transform:rotate(8deg) translateY(-5%)} }
 @keyframes vilNap{ 0%,100%{transform:rotate(-15deg) translateY(3%) scale(.98)} 50%{transform:rotate(-14deg) translateY(1%) scale(1)} }
 @keyframes vilSing{ 0%,100%{transform:rotate(-3deg) translateY(0)} 35%{transform:rotate(3deg) translateY(-9%)} 70%{transform:rotate(-2deg) translateY(-3%)} }
@@ -5441,10 +5441,12 @@ function renderVillage(newSeed) {
   const W = stage.clientWidth || 720;
   const narrow = W < 470;
   const g = theme.ground;
-  const bandTops = (narrow
-    ? [g + 0.03, g + 0.10, g + 0.17, g + 0.24, g + 0.31]
-    : [g + 0.045, g + 0.13, g + 0.215, g + 0.30]).map(t => Math.min(t, 0.965));
-  const bandScales = narrow ? [0.84, 0.9, 0.96, 1.02, 1.07] : [0.84, 0.91, 0.98, 1.04];
+  /* 친구가 적으면 줄 수를 줄여 한 줄에 조금 더 넓게 (큰 화면 4줄 · 폰 5줄까지) */
+  const nb = Math.max(2, Math.min(narrow ? 5 : 4, Math.ceil(friends.length / (narrow ? 4 : 6))));
+  const startY = g + 0.045;
+  const endY = Math.min(0.965, startY + 0.30);
+  const bandTops = Array.from({ length: nb }, (_, i) => nb === 1 ? startY : startY + (endY - startY) * i / (nb - 1));
+  const bandScales = bandTops.map((_, i) => nb === 1 ? 0.95 : 0.84 + 0.22 * i / (nb - 1));
 
   /* 소품 배치 — 같은 소품이 잔뜩 깔리지 않도록 한 바퀴 돌며 고르고, 친구들을 가리지 않게 뒤쪽에 그려요 */
   const nProps = 6 + Math.floor(rnd() * 3);
@@ -5469,7 +5471,6 @@ function renderVillage(newSeed) {
   });
 
   /* 친구들 — 큰 친구는 뒤쪽 줄에, 작은 친구는 앞쪽 줄에 (서로 가리지 않게) */
-  const nb = bandTops.length;
   const groups = Array.from({ length: nb }, () => []);
   friends.forEach((it, i) => {
     groups[Math.min(nb - 1, Math.floor(i * nb / friends.length))].push(it);
@@ -5484,7 +5485,7 @@ function renderVillage(newSeed) {
     const n = group.length || 1;
     group.forEach((it, i) => {
       const slotX = (i + 0.5) / n * 100;
-      const x = Math.min(95, Math.max(5, slotX + (rnd() - 0.5) * (30 / n)));
+      const x = Math.min(93, Math.max(7, slotX + (rnd() - 0.5) * (30 / n)));
       const top = bandTops[bi] * 100 + (rnd() - 0.5) * 1.8;
       const scale = it.s * bandScales[bi];
       const act = vilPickAct(rnd);
