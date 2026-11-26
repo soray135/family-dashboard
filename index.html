@@ -527,6 +527,12 @@ h1,h2,h3,p { margin:0; }
 .kid-prog.full{
   color:#2F8361; background:#E7F8F0; border-color:#C9EEDC;
 }
+.kid-prog .kp-xp{
+  padding-left:5px;
+  border-left:1px solid color-mix(in srgb, var(--accent) 28%, #fff);
+  font-weight:900; color:#2F8C68;
+}
+.kid-prog.full .kp-xp{ border-left-color:#BFE8D5; color:#1F6B4F; }
 .kid-toggle{
   display:inline-flex; align-items:center; gap:3px;
   padding:3.5px 9px; border-radius:999px;
@@ -559,11 +565,18 @@ h1,h2,h3,p { margin:0; }
 .q-head-left{ display:flex; align-items:center; gap:7px; min-width:0; flex:1; flex-wrap:wrap; }
 .q-title{ font-size:13px; font-weight:800; color:#453D5D; letter-spacing:-0.03em; white-space:nowrap; }
 .q-count{
+  display:inline-flex; align-items:center; gap:5px;
   font-size:11px; font-weight:800; color:#8A82A0;
   font-variant-numeric:tabular-nums;
   background:#F6F3FC; padding:2px 6px; border-radius:6px;
+  white-space:nowrap;
 }
 .q-count.done{ color:#fff; background:var(--accent); }
+.q-count .qc-xp{
+  padding-left:5px; border-left:1px solid rgba(120,108,160,.22);
+  font-weight:900; color:#2F8C68;
+}
+.q-count.done .qc-xp{ border-left-color:rgba(255,255,255,.5); color:#fff; }
 .allclear{
   font-size:10.5px; font-weight:800; color:#B98222;
   background:linear-gradient(180deg,#FFF6DC,#FFEFC4);
@@ -2408,7 +2421,7 @@ body.gift-open{ overflow:hidden; }
             <span class="xp-text" data-xptext>0/200</span>
           </div>
           <div class="kid-foot">
-            <span class="kid-prog" data-qprog>0/0</span>
+            <span class="kid-prog" data-qprog><span data-qprogtxt>오늘 0/0</span><span class="kp-xp" data-qprogxp>+0</span></span>
             <span class="kid-toggle"><b data-toggletxt>퀘스트 보기</b><span data-togglearrow aria-hidden="true">▾</span></span>
           </div>
         </div>
@@ -2418,7 +2431,7 @@ body.gift-open{ overflow:hidden; }
         <div class="quest-head">
           <div class="q-head-left">
             <span class="q-title">★ 오늘의 퀘스트</span>
-            <span class="q-count" data-qcount>0/0</span>
+            <span class="q-count" data-qcount><span data-qcounttxt>0/0</span><span class="qc-xp" data-qcountxp>+0</span></span>
             <span class="allclear" data-allclear hidden>🏆 올클리어!</span>
           </div>
           <button class="reset-btn" type="button" data-reset>하루 초기화</button>
@@ -2460,7 +2473,7 @@ body.gift-open{ overflow:hidden; }
             <span class="xp-text" data-xptext>0/180</span>
           </div>
           <div class="kid-foot">
-            <span class="kid-prog" data-qprog>0/0</span>
+            <span class="kid-prog" data-qprog><span data-qprogtxt>오늘 0/0</span><span class="kp-xp" data-qprogxp>+0</span></span>
             <span class="kid-toggle"><b data-toggletxt>퀘스트 보기</b><span data-togglearrow aria-hidden="true">▾</span></span>
           </div>
         </div>
@@ -2470,7 +2483,7 @@ body.gift-open{ overflow:hidden; }
         <div class="quest-head">
           <div class="q-head-left">
             <span class="q-title">★ 오늘의 퀘스트</span>
-            <span class="q-count" data-qcount>0/0</span>
+            <span class="q-count" data-qcount><span data-qcounttxt>0/0</span><span class="qc-xp" data-qcountxp>+0</span></span>
             <span class="allclear" data-allclear hidden>🏆 올클리어!</span>
           </div>
           <button class="reset-btn" type="button" data-reset>하루 초기화</button>
@@ -4315,12 +4328,18 @@ function renderKid(kidId) {
 
   const total = k.quests.length;
   const done = k.quests.filter(q => q.done).length;
+  /* 오늘 완료한 퀘스트로 얻은 점수 합계 (n/14 +80) */
+  const gained = k.quests.reduce((sum, q) => sum + (q.done ? (Number(q.xp) || 0) : 0), 0);
   const qc = card.querySelector('[data-qcount]');
-  qc.textContent = `${done}/${total}`;
+  qc.querySelector('[data-qcounttxt]').textContent = `${done}/${total}`;
+  qc.querySelector('[data-qcountxp]').textContent = `+${gained}`;
+  qc.setAttribute('aria-label', `오늘 ${done}/${total} · ${gained}점`);
   qc.classList.toggle('done', total > 0 && done === total);
   const qp = card.querySelector('[data-qprog]');
   if (qp) {
-    qp.textContent = `오늘 ${done}/${total}`;
+    qp.querySelector('[data-qprogtxt]').textContent = `오늘 ${done}/${total}`;
+    qp.querySelector('[data-qprogxp]').textContent = `+${gained}`;
+    qp.setAttribute('aria-label', `오늘 ${done}/${total} · ${gained}점`);
     qp.classList.toggle('full', total > 0 && done === total);
   }
   card.querySelector('[data-allclear]').hidden = !(total > 0 && done === total);
