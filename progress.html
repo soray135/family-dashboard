@@ -139,44 +139,61 @@ h1,h2,h3,p { margin:0; }
 .legend .sw.p i{ background:#EFECF8; border-color:#DCD6EE; }
 .legend .hint{ color:#9C93C4; font-weight:750; }
 
-/* ── 진도 표 ── */
-.gtable{ --lbl:78px; --barh:28px; }
-.grow{ display:grid; grid-template-columns:var(--lbl) repeat(12,minmax(0,1fr)); position:relative; }
-.ghead{ padding-bottom:2px; }
+/* ── 진도 표 (한 달 = 10일 단위 3칸 · 점선 구분) ── */
+.gscroll{ overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch; margin:0 -1px; padding:0 1px 4px; scrollbar-width:thin; }
+.gscroll::-webkit-scrollbar{ height:6px; }
+.gscroll::-webkit-scrollbar-thumb{ background:#E2DCF3; border-radius:999px; }
+.gtable{ --lbl:78px; --barh:28px; --bw:24px; position:relative; min-width:calc(var(--lbl) + 36 * var(--bw)); }
+.grow{ display:grid; grid-template-columns:var(--lbl) repeat(36,minmax(0,1fr)); position:relative; }
+.ghead{ padding-bottom:1px; }
 .ghead .glbl{ font-size:10.5px; font-weight:750; color:var(--ink-mute); display:flex; align-items:center; padding-left:5px; }
-.ghead .gcell{ padding:0 1.5px; }
-.ghead .gcell span{
-  display:flex; align-items:center; justify-content:center; height:23px; border-radius:8px;
-  font-size:11.5px; font-weight:750; color:var(--ink-mute);
+.mhead{ grid-column:span 3; display:flex; align-items:center; justify-content:center; padding:0 1px; }
+.mhead span{
+  display:flex; align-items:center; justify-content:center; width:100%; height:23px; border-radius:8px;
+  font-size:11.5px; font-weight:800; color:var(--ink-mute); letter-spacing:-0.03em;
 }
-.ghead .gcell.cur span{ background:var(--lav); color:#fff; box-shadow:0 4px 10px rgba(124,108,240,.3); }
+.mhead.cur span{ background:var(--lav); color:#fff; box-shadow:0 4px 10px rgba(124,108,240,.3); }
+.gsub{ padding-bottom:3px; }
+.gsub .glbl{ padding:0; }
+.gsub .gcd{ display:flex; align-items:center; justify-content:center; height:13px; font-size:8.5px; font-weight:750; color:#C0B8D6; letter-spacing:-0.02em; }
 .srow{ min-height:calc(var(--rows,1) * (var(--barh) + 4px) + 9px); border-top:1px solid var(--line); }
-.glbl{ display:flex; align-items:center; padding:3px 4px 3px 0; min-width:0; }
-.gcell{ padding:2px 1.5px; display:flex; min-width:0; }
+.srow.dragging{ opacity:.32; }
+.glbl{ display:flex; align-items:center; padding:3px 4px 3px 0; min-width:0; position:sticky; left:0; z-index:4; background:var(--card); }
+.gcell{ padding:2px 0; display:flex; min-width:0; }
 .gcell .inner{
-  flex:1; min-width:0; border-radius:9px; border:1px solid #F4F1FA; background:#FCFBFE;
+  flex:1; min-width:0; border-radius:6px;
   display:flex; align-items:center; justify-content:center;
-  color:#DCD7EC; font-size:12px; font-weight:700; transition:background .15s, border-color .15s, color .15s;
+  color:#E2DCF1; font-size:10px; font-weight:700; transition:background .15s, color .15s;
 }
-.gtable.addable .gcell[data-act] .inner{ color:#DCD7EC; }
-.gtable.addable .gcell[data-act]:hover .inner{ background:#F5F0FF; border-color:#E3DAFB; color:var(--lav); }
-.gcell.cur .inner{ background:#F8F5FF; border-color:#EDE7FD; }
-.gcell .inner.on{ background:#F1EDFD; border-color:#E2DAFA; }
+.gtable.addable .gcell[data-act]:hover .inner{ background:#F5F0FF; color:var(--lav); }
+.gcell.cur{ background:rgba(124,108,240,.035); }
+/* 10일 단위 경계는 점선, 달 경계는 진한 실선 */
+.gcell.b2, .gcell.b3, .gcd.b2, .gcd.b3{ border-left:1px dashed #E0D9F1; }
+.gcell.b1, .gcd.b1{ border-left:1px solid #D8D0EC; }
+.gcell.first, .gcd.first{ border-left:none; }
+.gcell .inner.on{ background:#F1EDFD; }
 .bars{ position:absolute; inset:0; pointer-events:none; }
 .bar{
-  position:absolute; height:var(--barh); border-radius:9px; padding:0 7px; overflow:hidden;
+  position:absolute; height:var(--barh); border-radius:8px; padding:0 5px; overflow:hidden;
   display:flex; flex-direction:column; justify-content:center; gap:0;
-  pointer-events:auto; text-align:left; line-height:1.12; border:1.5px solid transparent;
+  pointer-events:auto; text-align:left; line-height:1.1; border:1.5px solid transparent;
   box-shadow:0 1px 3px rgba(70,55,120,.07);
 }
-.bar .bt{ font-size:11.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-0.02em; }
-.bar .br{ font-size:9.5px; font-weight:750; opacity:.72; white-space:nowrap; }
+.bar .bt{ font-size:11px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; letter-spacing:-0.02em; }
+.bar .br{ font-size:9px; font-weight:750; opacity:.72; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .bar.st-done{ background:linear-gradient(180deg,#6ACBA3,#4FB492); color:#fff; }
 .bar.st-doing{ background:linear-gradient(180deg,#F9D67C,#EFBE4E); color:#5C4610; }
 .bar.st-planned{ background:#F4F1FC; color:#8C85A8; border-color:#DFD8F2; border-style:dashed; }
 .bar:hover{ filter:brightness(1.03); transform:translateY(-1px); }
-.bar.tiny{ padding:0 3px; }
-.bar.tiny .bt{ font-size:10px; }
+.bar.tiny{ padding:0 1px; border-radius:7px; }
+.bar.short .bt{ font-size:9.5px; }
+.bar.short .br{ font-size:8px; }
+.bar.tiny .bt{ font-size:8px; text-align:center; letter-spacing:-0.045em; }
+.glbl .chip{ -webkit-touch-callout:none; -webkit-user-select:none; user-select:none; }
+/* 과목명을 길게 눌러 옮기는 동안 */
+.gtable.reordering .glbl .chip{ transition:none; }
+.chip.ghost{ position:fixed; z-index:300; pointer-events:none; box-shadow:0 12px 26px rgba(70,55,120,.3); transform:scale(1.04); opacity:.97; margin:0; }
+body.subj-dragging{ cursor:grabbing; -webkit-user-select:none; user-select:none; }
 
 /* ── 과목 chip ── */
 .chip{
@@ -333,13 +350,14 @@ h1,h2,h3,p { margin:0; }
   :root{ --lbl:52px; --barh:23px; }
   .wrap{ padding:12px 9px 40px; }
   .card{ padding:12px; border-radius:18px; }
-  .gtable{ --lbl:44px; --barh:22px; }
+  .gtable{ --lbl:44px; --barh:22px; --bw:30px; }
   .glbl{ padding:3px 2px 3px 0; }
   .chip{ padding:4px 5px; font-size:10.5px; border-radius:8px; }
-  .ghead .gcell span{ font-size:10px; height:20px; border-radius:7px; }
+  .mhead span{ font-size:10px; height:20px; border-radius:7px; }
   .ghead .glbl{ font-size:9.5px; padding-left:2px; }
-  .gcell{ padding:2px 1px; }
-  .gcell .inner{ border-radius:7px; font-size:11px; }
+  .gsub .gcd{ font-size:8px; }
+  .gcell{ padding:2px 0; }
+  .gcell .inner{ font-size:9px; }
   .bar{ border-radius:7px; padding:0 4px; }
   .bar .bt{ font-size:10px; }
   .bar .br{ font-size:8.5px; }
@@ -358,7 +376,7 @@ h1,h2,h3,p { margin:0; }
   .top{ gap:6px; }
 }
 @media (max-width:380px){
-  .gtable{ --lbl:40px; --barh:21px; }
+  .gtable{ --lbl:40px; --barh:21px; --bw:25px; }
   .chip{ font-size:10px; padding:4px; }
 }
 @media (prefers-reduced-motion:reduce){
@@ -411,13 +429,11 @@ h1,h2,h3,p { margin:0; }
     <div class="frow"><label for="itemSubject">과목</label>
       <select class="fsel" id="itemSubject"></select>
     </div>
-    <div class="frow"><label>기간</label>
-      <div class="range">
-        <select class="fsel" id="itemStart" aria-label="시작 월"></select>
-        <span class="u">~</span>
-        <select class="fsel" id="itemEnd" aria-label="종료 월"></select>
-        <span class="u">월</span>
-      </div>
+    <div class="frow"><label for="itemStartDate">시작일</label>
+      <input class="fin" type="date" id="itemStartDate" aria-label="시작 날짜">
+    </div>
+    <div class="frow"><label for="itemEndDate">종료일</label>
+      <input class="fin" type="date" id="itemEndDate" aria-label="종료 날짜">
     </div>
     <div class="frow"><label for="itemName">교재·과정</label>
       <input class="fin" id="itemName" maxlength="24" placeholder="예: 원화1, 기적의 계산법 2" autocomplete="off">
@@ -429,7 +445,7 @@ h1,h2,h3,p { margin:0; }
         <button type="button" data-status="done">완료</button>
       </div>
     </div>
-    <p class="sheet-note">빈 월 칸을 누르면 그 과목·그 달이 자동으로 채워집니다. 기간은 시작월~종료월이에요.</p>
+    <p class="sheet-note">빈 칸을 누르면 그 과목·그 10일이 자동으로 채워집니다. 하루만 하는 진도는 시작일과 종료일을 같은 날로 두세요.</p>
     <div class="sheet-foot">
       <button class="pbtn danger" id="itemDelete" type="button" hidden>삭제</button>
       <button class="pbtn" type="button" data-close>취소</button>
@@ -521,6 +537,42 @@ const KID_NAME = { haseong: '하성', hayun: '하윤' };
 const ST = { planned: '예정', doing: '진행중', done: '완료' };
 const ST_ROUND = { planned: 'doing', doing: 'done', done: 'planned' };
 
+/* 한 달을 초순(1~10일)·중순(11~20일)·하순(21~말일) 세 칸으로 */
+const BUCKETS = [
+  { key: 1, label: '초', name: '초순', from: 1, to: 10 },
+  { key: 2, label: '중', name: '중순', from: 11, to: 20 },
+  { key: 3, label: '하', name: '하순', from: 21, to: 31 }
+];
+const CELLS = 36;                       /* 12달 × 3칸 */
+const DAYS_IN = [31,28,31,30,31,30,31,31,30,31,30,31];
+function daysInMonth(m) { return DAYS_IN[clamp(Math.round(m) || 1, 1, 12) - 1]; }
+function bucketOfDay(day) { return day <= 10 ? 1 : day <= 20 ? 2 : 3; }
+function bucketStartDay(m, b) { return BUCKETS[clamp(b, 1, 3) - 1].from; }
+function bucketEndDay(m, b) { return Math.min(BUCKETS[clamp(b, 1, 3) - 1].to, daysInMonth(m)); }
+/* 이 진도가 차지하는 10일 칸 [첫 칸, 끝 칸] (0~35) */
+function itemCells(it) {
+  const sb = it.sd ? bucketOfDay(it.sd) : 1;
+  const eb = it.ed ? bucketOfDay(it.ed) : 3;
+  const c0 = (it.start - 1) * 3 + sb - 1;
+  const c1 = (it.end - 1) * 3 + eb - 1;
+  return [c0, Math.max(c0, c1)];
+}
+/* 바에 쓸 날짜 글자: '12/5', '12/5~12/20', 날짜가 없으면 '3~6월' */
+function dateLabel(it) {
+  if (it.sd && it.ed) {
+    const a = it.start + '/' + it.sd;
+    const b = it.end + '/' + it.ed;
+    return a === b ? a : a + '~' + b;
+  }
+  return it.start === it.end ? (it.start + '월') : (it.start + '~' + it.end + '월');
+}
+/* 한 칸짜리라 좁을 때: '5일', '22~28' */
+function shortDateLabel(it) {
+  if (!it.sd) return it.title;
+  if (it.ed && it.ed !== it.sd) return it.sd + '~' + it.ed;
+  return it.sd + '일';
+}
+
 const TONES = ['rose','peach','amber','lime','mint','sky','indigo','violet','pink','teal'];
 const TONE_COLOR = {
   rose:'#EE9C9C', peach:'#F2B47E', amber:'#E8C15A', lime:'#A6CF6B', mint:'#7FD3B6',
@@ -593,11 +645,19 @@ function normalizeYear(raw) {
     const items = (Array.isArray(src.items) ? src.items : []).map(it => {
       const start = clamp(Math.round(Number(it && it.start) || 1), 1, 12);
       const end = clamp(Math.round(Number(it && it.end) || start), start, 12);
+      /* sd·ed: 그 달 몇 일인지(1~31). 0이면 예전 기록처럼 달 전체로 봐요 */
+      let sd = Math.round(Number(it && it.sd) || 0);
+      let ed = Math.round(Number(it && it.ed) || 0);
+      if (sd) sd = clamp(sd, 1, daysInMonth(start));
+      if (ed) ed = clamp(ed, 1, daysInMonth(end));
+      if (sd && !ed) ed = sd;
+      if (ed && !sd) sd = 1;
+      if (sd && ed && start === end && sd > ed) { const t = sd; sd = ed; ed = t; }
       return {
         id: (it && it.id) ? String(it.id) : uid(),
         subject: (it && ids.has(it.subject)) ? it.subject : subjects[0].id,
         title: String((it && it.title) || '새 과정').slice(0, 24),
-        start, end,
+        start, end, sd, ed,
         status: (it && ST[it.status]) ? it.status : 'planned'
       };
     });
@@ -659,7 +719,22 @@ function savedYears() {
   Object.keys(store.years).forEach(k => {
     const y = yearNum(k);
     if (y === null || y < MIN_YEAR || yearIsEmpty(y)) return;
-    out[String(y)] = store.years[k];
+    out[String(y)] = cleanYear(store.years[k]);
+  });
+  return out;
+}
+/* 저장·전송할 때는 화면용 임시값(_lane 같은 것)을 뺀 순수한 기록만 */
+function cleanYear(d) {
+  const out = { kids: {} };
+  KIDS.forEach(k => {
+    const src = (d.kids && d.kids[k.id]) || {};
+    out.kids[k.id] = {
+      subjects: (src.subjects || []).map(s => ({ id: s.id, name: s.name, tone: s.tone })),
+      items: (src.items || []).map(it => ({
+        id: it.id, subject: it.subject, title: it.title,
+        start: it.start, end: it.end, sd: it.sd || 0, ed: it.ed || 0, status: it.status
+      }))
+    };
   });
   return out;
 }
@@ -680,12 +755,19 @@ function countsOf(items) {
 function pctOf(c, total) { return total ? Math.round(c.done / total * 100) : 0; }
 
 function assignLanes(list) {
-  const sorted = list.slice().sort((a, b) => a.start - b.start || a.end - b.end);
+  const sorted = list.slice().sort((a, b) => {
+    const A = itemCells(a), B = itemCells(b);
+    return A[0] - B[0] || A[1] - B[1];
+  });
   const lanes = [];
   sorted.forEach(it => {
+    const [c0, c1] = itemCells(it);
     let lane = 0;
     for (;;) {
-      const clash = (lanes[lane] || []).some(o => !(it.end < o.start || it.start > o.end));
+      const clash = (lanes[lane] || []).some(o => {
+        const [o0, o1] = itemCells(o);
+        return !(c1 < o0 || c0 > o1);
+      });
       if (!clash) break;
       lane++;
       if (lane > 24) break;
@@ -708,45 +790,76 @@ function gridHTML(d, opts) {
   d.subjects.forEach(s => { bySubj[s.id] = []; });
   d.items.forEach(it => { if (bySubj[it.subject]) bySubj[it.subject].push(it); });
 
-  let h = '<div class="gtable' + (opts.addable ? ' addable' : '') + (opts.compact ? ' compact' : '') + '">';
+  const gcls = 'gtable' + (opts.addable ? ' addable' : '') + (opts.compact ? ' compact' : '');
+  let h = '<div class="gscroll"><div class="' + gcls + '">';
+
+  /* 달 이름 */
   h += '<div class="grow ghead"><div class="glbl">과목</div>';
   for (let m = 1; m <= 12; m++) {
-    h += '<div class="gcell mnum' + (m === cur ? ' cur' : '') + '"><span>' + m + '</span></div>';
+    h += '<div class="mhead' + (m === cur ? ' cur' : '') + '"><span>' + m + '월</span></div>';
+  }
+  h += '</div>';
+
+  /* 10일 단위 머리 (초·중·하) */
+  h += '<div class="grow gsub" aria-hidden="true"><div class="glbl"></div>';
+  for (let m = 1; m <= 12; m++) {
+    for (let b = 1; b <= 3; b++) {
+      h += '<div class="gcd b' + b + (m === 1 && b === 1 ? ' first' : '') + (m === cur ? ' cur' : '') + '">'
+         + '<span>' + BUCKETS[b - 1].label + '</span></div>';
+    }
   }
   h += '</div>';
 
   d.subjects.forEach(s => {
     const list = bySubj[s.id] || [];
     const rows = list.length ? assignLanes(list) : 1;
+    const cover = {};
+    list.forEach(it => {
+      const [c0, c1] = itemCells(it);
+      for (let c = c0; c <= c1; c++) cover[c] = 1;
+    });
+
     h += '<div class="grow srow" data-subject="' + esc(s.id) + '" style="--rows:' + rows + '">';
-    h += '<div class="glbl"><button class="chip tone-' + esc(s.tone) + '" type="button" data-act="subject" data-id="' + esc(s.id) + '" title="' + esc(s.name) + ' 과목 편집">' + esc(s.name) + '</button></div>';
+    h += '<div class="glbl"><button class="chip tone-' + esc(s.tone) + '" type="button" data-act="subject" data-id="' + esc(s.id) + '"'
+       + ' title="' + esc(s.name) + ' · 길게 눌러 순서 바꾸기" aria-label="' + esc(s.name) + ' 과목 (길게 누르면 순서 바꾸기) · 눌러 편집">'
+       + esc(s.name) + '</button></div>';
+
     for (let m = 1; m <= 12; m++) {
-      if (opts.addable) {
-        h += '<div class="gcell' + (m === cur ? ' cur' : '') + '" data-act="cell" data-subject="' + esc(s.id) + '" data-month="' + m + '">'
-           + '<i class="inner" aria-hidden="true">＋</i></div>';
-      } else {
-        const on = list.some(it => m >= it.start && m <= it.end);
-        h += '<div class="gcell' + (m === cur ? ' cur' : '') + '"><i class="inner' + (on ? ' on' : '') + '"></i></div>';
+      for (let b = 1; b <= 3; b++) {
+        const c = (m - 1) * 3 + (b - 1);
+        const cls = 'gcell b' + b + (m === 1 && b === 1 ? ' first' : '') + (m === cur ? ' cur' : '');
+        if (opts.addable) {
+          h += '<div class="' + cls + '" data-act="cell" data-subject="' + esc(s.id) + '" data-month="' + m
+             + '" data-bucket="' + b + '" aria-label="' + esc(s.name) + ' ' + m + '월 ' + BUCKETS[b - 1].name + ' 진도 추가">'
+             + '<i class="inner" aria-hidden="true">＋</i></div>';
+        } else {
+          h += '<div class="' + cls + '"><i class="inner' + (cover[c] ? ' on' : '') + '"></i></div>';
+        }
       }
     }
+
     h += '<div class="bars">';
     list.forEach(it => {
-      const span = it.end - it.start + 1;
-      const s0 = it.start - 1;
+      const [c0, c1] = itemCells(it);
+      const cells = c1 - c0 + 1;
       const act = opts.addable ? 'item' : 'cycle';
-      h += '<button class="bar st-' + it.status + (span <= 1 ? ' tiny' : '') + '" type="button"'
+      const dl = dateLabel(it);
+      const main = cells <= 1 ? shortDateLabel(it) : it.title;
+      const tip = it.title + ' · ' + dl + ' · ' + ST[it.status] + (opts.addable ? '' : ' (눌러서 상태 바꾸기)');
+      h += '<button class="bar st-' + it.status + (cells <= 1 ? ' tiny' : '') + (cells <= 2 ? ' short' : '') + '" type="button"'
          + ' data-act="' + act + '" data-id="' + esc(it.id) + '"'
-         + ' title="' + esc(it.title) + ' · ' + it.start + '~' + it.end + '월 · ' + ST[it.status] + (opts.addable ? '' : ' (눌러서 상태 바꾸기)') + '"'
+         + ' title="' + esc(tip) + '"'
          + ' style="top:calc(4px + ' + it._lane + ' * (var(--barh) + 4px));'
-         + 'left:calc(var(--lbl) + (100% - var(--lbl)) / 12 * ' + s0 + ');'
-         + 'width:calc((100% - var(--lbl)) / 12 * ' + span + ' - 3px)">'
-         + '<span class="bt">' + (it.status === 'done' ? '✓ ' : '') + esc(it.title) + '</span>'
-         + (span >= 2 ? '<span class="br">' + it.start + '~' + it.end + '월</span>' : '')
+         + 'left:calc(var(--lbl) + (100% - var(--lbl)) / 36 * ' + c0 + ');'
+         + 'width:calc((100% - var(--lbl)) / 36 * ' + cells + ' - 2px)">'
+         + '<span class="bt">' + (it.status === 'done' && cells >= 2 ? '✓ ' : '') + esc(main) + '</span>'
+         + (cells >= 2 ? '<span class="br">' + esc(dl) + '</span>' : '')
          + '</button>';
     });
     h += '</div></div>';
   });
-  h += '</div>';
+
+  h += '</div></div>';
   return h;
 }
 
@@ -798,12 +911,12 @@ function viewKid(kid) {
      + '<span class="sw p"><i></i>예정</span>'
      + '<span class="sw g"><i></i>진행중</span>'
      + '<span class="sw d"><i></i>완료 ✓</span>'
-     + '</span><span class="hint">빈 칸: 추가 · 바: 상태/수정</span></div>';
+     + '</span><span class="hint">한 칸 = 10일 (초 1~10 · 중 11~20 · 하 21~말일)</span></div>';
   h += '</div>';
 
   h += '<div class="card">';
   if (!hasItems) {
-    h += '<div class="empty"><b>아직 등록된 과정이 없어요</b>표의 빈 월 칸(＋)을 누르면 그 과목·그 달이 채워진 채로 열려요.</div>';
+    h += '<div class="empty"><b>아직 등록된 과정이 없어요</b>표의 빈 칸(＋)을 누르면 그 과목·그 10일이 채워진 채로 열려요.</div>';
     h += gridHTML(d, { addable: true });
   } else {
     h += gridHTML(d, { addable: true });
@@ -820,7 +933,7 @@ function viewKid(kid) {
      + '<button class="fbtn" type="button" data-act="backup">💾 데이터 백업 / 복원</button>'
      + '<button class="fbtn danger" type="button" data-act="clearYear">🗑 ' + year + '년 비우기</button>'
      + '</div>';
-  h += '<p class="tip">💡 <b>사용 팁</b> · 표의 빈 월 칸(＋)을 누르면 해당 과목·월이 자동 선택되어<br>기간과 교재명을 바로 입력할 수 있어요. 등록된 바를 누르면 상태·기간·이름을 고칠 수 있어요.</p>';
+  h += '<p class="tip">💡 <b>사용 팁</b> · 한 달이 10일 단위 세 칸(초·중·하)으로 나뉘어 있어요. 빈 칸을 누르면 그 과목·그 10일이<br>자동 선택되어 날짜와 교재명을 바로 입력할 수 있어요. 바를 누르면 상태·날짜·이름을 고칠 수 있어요.<br><b>과목명을 길게 누르고 옮기면</b> 과목 순서를 바꿀 수 있어요.</p>';
   return h;
 }
 
@@ -923,9 +1036,11 @@ function viewAll() {
    렌더
    ============================================================ */
 function render() {
+  const scrolls = gridScrollState();
   $('#view-haseong').innerHTML = viewKid('haseong');
   $('#view-hayun').innerHTML = viewKid('hayun');
   $('#view-all').innerHTML = viewAll();
+  restoreGridScroll(scrolls);
 
   const lbl = $('#yearLabel');
   if (lbl) {
@@ -948,7 +1063,43 @@ function render() {
     t.setAttribute('aria-selected', on ? 'true' : 'false');
   });
   $$('.view').forEach(v => v.classList.toggle('on', v.id === 'view-' + tab));
+  if (homeScroll) { homeScroll = false; centerCurrentMonth(); }
   drawSyncPill();
+}
+
+/* ── 표의 가로 스크롤 위치를 다시 그려도 지켜요 ── */
+let homeScroll = true;          /* 처음·연도·탭을 바꿀 때는 그 달이 보이게 */
+function gridScrollState() {
+  const m = {};
+  ['haseong', 'hayun', 'all'].forEach(id => {
+    const v = $('#view-' + id);
+    if (!v) return;
+    Array.from(v.querySelectorAll('.gscroll')).forEach((el, i) => { m[id + ':' + i] = el.scrollLeft; });
+  });
+  return m;
+}
+function restoreGridScroll(m) {
+  if (!m) return;
+  ['haseong', 'hayun', 'all'].forEach(id => {
+    const v = $('#view-' + id);
+    if (!v) return;
+    Array.from(v.querySelectorAll('.gscroll')).forEach((el, i) => {
+      const k = id + ':' + i;
+      if (m[k] != null) el.scrollLeft = m[k];
+    });
+  });
+}
+function centerCurrentMonth() {
+  const v = $('#view-' + tab);
+  if (!v) return;
+  const m = monthNow() || 1;
+  Array.from(v.querySelectorAll('.gscroll')).forEach(sc => {
+    const el = sc.querySelectorAll('.mhead')[m - 1];
+    if (!el) return;
+    const cr = sc.getBoundingClientRect(), er = el.getBoundingClientRect();
+    const target = sc.scrollLeft + (er.left - cr.left) - (sc.clientWidth - er.width) / 2;
+    sc.scrollLeft = Math.max(0, Math.min(sc.scrollWidth - sc.clientWidth, target));
+  });
 }
 
 /* ============================================================
@@ -1120,17 +1271,14 @@ function askConfirm(title, msg, okLabel, fn) {
    ============================================================ */
 let edit = null;   /* { kid, id|null, subject, start, end, title, status } */
 
-function fillMonthSelects() {
-  [['#itemStart', 'start'], ['#itemEnd', 'end']].forEach(([sel, key]) => {
-    const el = $(sel);
-    el.innerHTML = '';
-    for (let m = 1; m <= 12; m++) {
-      const o = document.createElement('option');
-      o.value = String(m); o.textContent = m + '월';
-      el.appendChild(o);
-    }
-    el.value = String(edit[key]);
-  });
+function ymd2(n) { return (n < 10 ? '0' : '') + n; }
+function dateVal(m, d) { return year + '-' + ymd2(clamp(m, 1, 12)) + '-' + ymd2(clamp(d, 1, 31)); }
+function fillDates() {
+  const s = $('#itemStartDate'), e = $('#itemEndDate');
+  const min = year + '-01-01', max = year + '-12-31';
+  s.min = min; s.max = max; e.min = min; e.max = max;
+  s.value = dateVal(edit.start, edit.sd || 1);
+  e.value = dateVal(edit.end, edit.ed || daysInMonth(edit.end));
 }
 function fillSubjectSelect() {
   const sel = $('#itemSubject');
@@ -1148,10 +1296,26 @@ function drawItemSegs() {
   $$('#itemKidSeg button').forEach(b => b.classList.toggle('on', b.dataset.kid === edit.kid));
   $$('#itemStatusSeg button').forEach(b => b.classList.toggle('on', b.dataset.status === edit.status));
 }
-function syncRange() {
-  const s = Number($('#itemStart').value), e = Number($('#itemEnd').value);
-  if (e < s) { $('#itemEnd').value = String(s); edit.end = s; } else edit.end = e;
-  edit.start = s;
+/* 입력한 날짜를 읽어 월·일로 나누고, 종료가 시작보다 앞서면 시작일에 맞춰요 */
+function readDates() {
+  const parse = v => {
+    const m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(v || '').trim());
+    if (!m) return null;
+    return { m: Number(m[2]), d: Number(m[3]) };
+  };
+  const A = parse($('#itemStartDate').value) || { m: edit.start, d: edit.sd || 1 };
+  const B = parse($('#itemEndDate').value) || A;
+  let sm = clamp(A.m, 1, 12), sd = clamp(A.d, 1, daysInMonth(sm));
+  let em = clamp(B.m, 1, 12), ed = clamp(B.d, 1, daysInMonth(em));
+  if (em < sm || (em === sm && ed < sd)) { em = sm; ed = sd; }
+  return { sm, sd, em, ed };
+}
+function syncDateRange(changed) {
+  const s = $('#itemStartDate').value, e = $('#itemEndDate').value;
+  if (s && e && e < s) {
+    if (changed === 'end') $('#itemStartDate').value = e;
+    else $('#itemEndDate').value = s;
+  }
 }
 
 function openItem(opts) {
@@ -1161,18 +1325,31 @@ function openItem(opts) {
   if (opts.id) {
     const it = d.items.find(x => x.id === opts.id);
     if (!it) return;
-    edit = { kid, id: it.id, subject: it.subject, start: it.start, end: it.end, title: it.title, status: it.status };
+    edit = {
+      kid, id: it.id, subject: it.subject, start: it.start, end: it.end,
+      sd: it.sd || 0, ed: it.ed || 0, title: it.title, status: it.status
+    };
     $('#itemTitle').textContent = '✏️ 진도 수정 · ' + KID_NAME[kid] + ' · ' + year + '년';
     $('#itemDelete').hidden = false;
   } else {
     const subj = opts.subject || (d.subjects[0] && d.subjects[0].id);
-    const start = clamp(opts.start || (year === THIS_YEAR ? CUR_MONTH : 1), 1, 12);
-    edit = { kid, id: null, subject: subj, start, end: start, title: '', status: opts.status || 'planned' };
+    let start, sd, end, ed;
+    if (opts.month) {                       /* 빈 10일 칸을 눌렀을 때 */
+      start = end = clamp(opts.month, 1, 12);
+      const b = clamp(opts.bucket || 1, 1, 3);
+      sd = bucketStartDay(start, b);
+      ed = bucketEndDay(end, b);
+    } else {                                /* ＋ 진도 버튼 */
+      const t = new Date();
+      if (year === t.getFullYear()) { start = end = t.getMonth() + 1; sd = ed = t.getDate(); }
+      else { start = end = 1; sd = 1; ed = 10; }
+    }
+    edit = { kid, id: null, subject: subj, start, end, sd, ed, title: '', status: opts.status || 'planned' };
     $('#itemTitle').textContent = '＋ 진도 추가 · ' + KID_NAME[kid] + ' · ' + year + '년';
     $('#itemDelete').hidden = true;
   }
   fillSubjectSelect();
-  fillMonthSelects();
+  fillDates();
   drawItemSegs();
   $('#itemName').value = edit.title || '';
   openModal('#itemModal');
@@ -1183,17 +1360,17 @@ function saveItem() {
   if (!edit) return;
   const d = kidData(edit.kid);
   const title = ($('#itemName').value || '').trim().slice(0, 24);
-  syncRange();
   const subj = $('#itemSubject').value;
   if (!d.subjects.some(s => s.id === subj)) return;
+  const r = readDates();
   if (edit.id) {
     const it = d.items.find(x => x.id === edit.id);
     if (!it) return;
-    it.subject = subj; it.start = edit.start; it.end = edit.end;
+    it.subject = subj; it.start = r.sm; it.end = r.em; it.sd = r.sd; it.ed = r.ed;
     it.title = title || '새 과정'; it.status = edit.status;
   } else {
     d.items.push({
-      id: uid(), subject: subj, start: edit.start, end: edit.end,
+      id: uid(), subject: subj, start: r.sm, end: r.em, sd: r.sd, ed: r.ed,
       title: title || '새 과정', status: edit.status
     });
   }
@@ -1212,6 +1389,131 @@ function deleteItem() {
   commit();
   toast('과정을 지웠어요');
   edit = null;
+}
+
+/* ============================================================
+   과목명 길게 눌러 순서 바꾸기 (퀘스트 옮기기와 같은 방식)
+   ============================================================ */
+const SUBJ_PRESS_MS = 420;
+const SUBJ_SLOP = 8;
+let subjPress = null, subjDrag = null, subjBlockClickUntil = 0;
+
+function blockTouchMove(e) { if (e.cancelable) e.preventDefault(); }
+function subjTableOf(el) { return el ? el.closest('.gtable') : null; }
+function subjKidOf(el) {
+  const block = el.closest('[data-kid]');
+  if (block) return block.dataset.kid;
+  const view = el.closest('.view');
+  return (view && view.id === 'view-hayun') ? 'hayun' : 'haseong';
+}
+function subjRows(tbl) { return Array.from(tbl.querySelectorAll('.srow[data-subject]')); }
+function subjOrder(tbl) { return subjRows(tbl).map(r => r.dataset.subject).join(','); }
+function cancelSubjPress() { if (subjPress) { clearTimeout(subjPress.timer); subjPress = null; } }
+
+function beginSubjDrag() {
+  const p = subjPress;
+  subjPress = null;
+  if (!p) return;
+  const chip = p.chip;
+  if (!chip || !chip.isConnected) return;
+  const tbl = subjTableOf(chip);
+  if (!tbl || subjRows(tbl).length < 2) return;
+  const row = chip.closest('.srow');
+  if (!row) return;
+  const rect = chip.getBoundingClientRect();
+  const ghost = chip.cloneNode(true);
+  ghost.classList.add('ghost');
+  ghost.removeAttribute('data-act');
+  ghost.style.width = rect.width + 'px';
+  ghost.style.height = rect.height + 'px';
+  ghost.style.left = rect.left + 'px';
+  ghost.style.top = rect.top + 'px';
+  document.body.appendChild(ghost);
+  row.classList.add('dragging');
+  tbl.classList.add('reordering');
+  document.body.classList.add('subj-dragging');
+  subjDrag = {
+    chip, tbl, row, ghost, pid: p.pid,
+    kid: subjKidOf(chip), startOrder: subjOrder(tbl),
+    grabX: p.x - rect.left, grabY: p.y - rect.top
+  };
+  try { if (navigator.vibrate) navigator.vibrate(15); } catch (err) {}
+  document.addEventListener('touchmove', blockTouchMove, { passive: false });
+}
+
+function moveSubjDrag(e) {
+  if (!subjDrag || e.pointerId !== subjDrag.pid) return;
+  if (e.cancelable) e.preventDefault();
+  const d = subjDrag;
+  d.ghost.style.left = (e.clientX - d.grabX) + 'px';
+  d.ghost.style.top = (e.clientY - d.grabY) + 'px';
+  /* 손가락이 올라간 자리에 따라 줄을 옮겨요 */
+  const others = subjRows(d.tbl).filter(r => r !== d.row);
+  let target = null;
+  for (let i = 0; i < others.length; i++) {
+    const b = others[i].getBoundingClientRect();
+    if (e.clientY < b.top + b.height / 2) { target = others[i]; break; }
+  }
+  if (target) d.tbl.insertBefore(d.row, target);
+  else if (others.length) d.tbl.insertBefore(d.row, others[others.length - 1].nextSibling);
+  /* 화면 위·아래 끝에서는 종이 스스로 따라가요 */
+  const vh = window.innerHeight;
+  if (e.clientY < 64) window.scrollBy(0, -10);
+  else if (e.clientY > vh - 64) window.scrollBy(0, 10);
+}
+
+function finishSubjDrag(drop) {
+  if (!subjDrag) return;
+  const d = subjDrag;
+  subjDrag = null;
+  document.removeEventListener('touchmove', blockTouchMove);
+  document.body.classList.remove('subj-dragging');
+  d.tbl.classList.remove('reordering');
+  d.row.classList.remove('dragging');
+  if (d.ghost && d.ghost.parentNode) d.ghost.parentNode.removeChild(d.ghost);
+  subjBlockClickUntil = Date.now() + 350;
+  const nowOrder = subjOrder(d.tbl);
+  if (!drop || nowOrder === d.startOrder) { render(); return; }
+  const k = kidData(d.kid);
+  const byId = new Map(k.subjects.map(s => [String(s.id), s]));
+  const ids = nowOrder.split(',').filter(Boolean);
+  const next = ids.map(id => byId.get(id)).filter(Boolean);
+  k.subjects.forEach(s => { if (!ids.includes(String(s.id))) next.push(s); });
+  k.subjects = next;
+  commit();
+  toast('과목 순서를 바꿨어요');
+}
+
+function bindSubjectDrag() {
+  document.addEventListener('pointerdown', e => {
+    if (e.button != null && e.button !== 0) return;
+    const chip = e.target.closest('.glbl .chip[data-act="subject"]');
+    cancelSubjPress();
+    if (!chip) return;
+    const p = { chip, x: e.clientX, y: e.clientY, pid: e.pointerId, timer: 0 };
+    p.timer = setTimeout(beginSubjDrag, SUBJ_PRESS_MS);
+    subjPress = p;
+  });
+  document.addEventListener('pointermove', e => {
+    if (subjPress && !subjDrag && e.pointerId === subjPress.pid) {
+      if (Math.abs(e.clientX - subjPress.x) > SUBJ_SLOP || Math.abs(e.clientY - subjPress.y) > SUBJ_SLOP) cancelSubjPress();
+    }
+    if (subjDrag) moveSubjDrag(e);
+  });
+  document.addEventListener('pointerup', e => {
+    if (subjDrag) { if (e.pointerId === subjDrag.pid) finishSubjDrag(true); return; }
+    cancelSubjPress();
+  });
+  document.addEventListener('pointercancel', e => {
+    if (subjDrag) { if (e.pointerId === subjDrag.pid) finishSubjDrag(false); return; }
+    cancelSubjPress();
+  });
+  document.addEventListener('contextmenu', e => { if (subjPress || subjDrag) e.preventDefault(); });
+  window.addEventListener('blur', () => { if (subjDrag) finishSubjDrag(false); cancelSubjPress(); });
+  /* 옮기고 난 직후의 클릭(과목 편집)이 같이 눌리지 않게 막아요 */
+  document.addEventListener('click', e => {
+    if (Date.now() < subjBlockClickUntil) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
 }
 
 /* ============================================================
@@ -1292,6 +1594,7 @@ function setYear(y) {
   if (n === null) return;
   year = Math.max(MIN_YEAR, n);       /* 2025년 아래로는 내려가지 않고, 위로는 한도 없이 */
   saveLocal();
+  homeScroll = true;
   render();
   $('#yearPop').hidden = true;
   $('#yearLabel').setAttribute('aria-expanded', 'false');
@@ -1313,6 +1616,7 @@ function drawYearPop() {
 function bind() {
   $('#prevYear').addEventListener('click', () => setYear(year - 1));
   $('#nextYear').addEventListener('click', () => setYear(year + 1));
+  bindSubjectDrag();
 
   $('#yearLabel').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -1333,6 +1637,7 @@ function bind() {
   $$('.tab').forEach(t => {
     t.addEventListener('click', () => {
       tab = t.dataset.tab;
+      homeScroll = true;
       render();
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
@@ -1359,7 +1664,7 @@ function bind() {
     if (act === 'cell') {
       const host = el.closest('.view');
       const kid = kidFromBlock || (host && host.id === 'view-hayun' ? 'hayun' : 'haseong');
-      openItem({ kid, subject: el.dataset.subject, start: Number(el.dataset.month) });
+      openItem({ kid, subject: el.dataset.subject, month: Number(el.dataset.month), bucket: Number(el.dataset.bucket) || 1 });
     } else if (act === 'item') {
       openItem({ id: el.dataset.id, kid: kidFromBlock || (tab === 'all' ? 'haseong' : tab) });
     } else if (act === 'cycle') {
@@ -1416,8 +1721,8 @@ function bind() {
     drawItemSegs();
   });
   $('#itemSubject').addEventListener('change', () => { if (edit) edit.subject = $('#itemSubject').value; });
-  $('#itemStart').addEventListener('change', syncRange);
-  $('#itemEnd').addEventListener('change', syncRange);
+  $('#itemStartDate').addEventListener('change', () => syncDateRange('start'));
+  $('#itemEndDate').addEventListener('change', () => syncDateRange('end'));
   $('#itemSave').addEventListener('click', saveItem);
   $('#itemDelete').addEventListener('click', () => {
     if (!edit || !edit.id) return;
