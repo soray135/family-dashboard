@@ -5630,11 +5630,11 @@ function vilNeedH(u, rows, W) {
 function vilFit(n, W) {
   const narrow = W < 520;
   const vh = window.innerHeight || 900;
-  const base = narrow ? Math.min(32, Math.max(21, W * 0.095)) : Math.min(42, Math.max(26, W * 0.052));
+  const base = narrow ? Math.min(34, Math.max(22, W * 0.115)) : Math.min(42, Math.max(26, W * 0.052));
   const maxH = narrow ? Math.max(320, vh * 0.70) : Math.max(340, Math.min(vh * 0.72, W * 0.95));
   let u = base, cand = null;
   for (let i = 0; i < 26; i++) {
-    const margin = u * 1.75;
+    const margin = u * (narrow ? 1.35 : 1.75);
     const perRow = Math.max(2, Math.floor((W - margin * 2) / (u * (VIL_HOUSE_W + 0.62))));
     const rows = Math.max(1, Math.ceil(Math.max(1, n) / perRow));
     const H = vilNeedH(u, rows, W);
@@ -5703,7 +5703,8 @@ function renderVillage(newSeed) {
   stage.style.height = H + 'px';
   stage.style.setProperty('--u', u.toFixed(2) + 'px');
 
-  const x0 = u * 1.75, x1 = W - u * 1.75;
+  const mx = W < 520 ? 1.35 : 1.75;
+  const x0 = u * mx, x1 = W - u * mx;
   const laneLo = u * 0.95, laneHi = W - u * 0.95;
   const laneDx = u * 0.40;
   const bandTop = skyH + u * 0.30;
