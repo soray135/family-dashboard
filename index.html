@@ -1373,6 +1373,8 @@ select.q-xp, #wishWho{
   animation-name:vilIdle;
 }
 .vil-pet .vil-flip{ display:block; width:100%; height:100%; transform:scaleX(var(--fx,1)); }
+.vil-pet .vil-jig{ display:block; width:100%; height:100%; transform-origin:50% 52%; }
+.vil-pet.is-princess .vil-shadow{ left:30%; right:30%; height:11%; bottom:-1%; }
 .vil-pet .vil-sticker{ background:#fff; border-radius:50%; padding:5%; box-shadow:0 2px 6px rgba(70,60,100,.2); overflow:hidden; }
 .vil-pet .art{ filter:drop-shadow(0 2px 3px rgba(52,62,102,.22)); }
 .vil-pet.walking .vil-in{ animation-name:vilWalk; animation-duration:.54s; animation-timing-function:linear; }
@@ -1383,6 +1385,35 @@ select.q-xp, #wishWho{
 .vil-pet.act-heart .vil-in{ animation-name:vilHeart; }
 .vil-pet.act-nap .vil-in{ animation-name:vilNap; }
 .vil-pet.act-look .vil-in{ animation-name:vilLook; }
+/* 콕 누르면 껑충 뛰어 빙그르르 도는 인사 */
+.vil-pet.poke .vil-jig{ animation:vilPoke .96s cubic-bezier(.3,.8,.25,1) both; }
+@keyframes vilPoke{
+  0%{ transform:translateY(0) rotate(0deg) scale(1,1); }
+  9%{ transform:translateY(5%) rotate(0deg) scale(1.1,.88); }
+  22%{ transform:translateY(-32%) rotate(-11deg) scale(.94,1.09); }
+  32%{ transform:translateY(-38%) rotate(9deg) scale(1,1); }
+  42%{ transform:translateY(-36%) rotate(-8deg) scale(1.02,.98); }
+  52%{ transform:translateY(-33%) rotate(7deg) scale(1,1); }
+  62%{ transform:translateY(-30%) rotate(-4deg) scale(1,1); }
+  72%{ transform:translateY(-2%) rotate(0deg) scale(1.13,.87); }
+  82%{ transform:translateY(-15%) rotate(0deg) scale(.95,1.05); }
+  91%{ transform:translateY(0) rotate(0deg) scale(1.05,.95); }
+  100%{ transform:translateY(0) rotate(0deg) scale(1,1); }
+}
+.vil-poke-fx{ position:absolute; left:50%; bottom:100%; width:0; height:0; z-index:6; pointer-events:none; }
+.vil-poke-fx i{
+  position:absolute; left:0; bottom:0; font-style:normal; line-height:1;
+  font-size:calc(var(--u) * .30);
+  animation:vilPokeFx .98s ease-out forwards;
+}
+.vil-poke-fx i:nth-child(1){ margin-left:calc(var(--u) * -.34); }
+.vil-poke-fx i:nth-child(2){ margin-left:calc(var(--u) * .06); animation-delay:.07s; }
+.vil-poke-fx i:nth-child(3){ margin-left:calc(var(--u) * -.14); animation-delay:.14s; font-size:calc(var(--u) * .22); }
+@keyframes vilPokeFx{
+  0%{ opacity:0; transform:translateY(8px) scale(.55); }
+  22%{ opacity:1; transform:translateY(-10px) scale(1.06); }
+  100%{ opacity:0; transform:translateY(-46px) scale(.9); }
+}
 @keyframes vilIdle{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4%)} }
 @keyframes vilWalk{
   0%,100%{transform:translateY(0) rotate(-1.6deg)}
@@ -1569,7 +1600,7 @@ select.q-xp, #wishWho{
   .vil-count{ flex:1 1 100%; margin-left:0; text-align:center; font-size:11px; }
 }
 @media (prefers-reduced-motion:reduce){
-  .vil-pet .vil-in, .vil-fx i, .vil-emo, .vil-umb, .vil-puddle{ animation:none !important; }
+  .vil-pet .vil-in, .vil-pet.poke .vil-jig, .vil-poke-fx i, .vil-fx i, .vil-emo, .vil-umb, .vil-puddle{ animation:none !important; }
 }
 
 /* form modal */
@@ -1974,7 +2005,7 @@ body.gift-open{ overflow:hidden; }
   .qdel, .dday-del, .wish-del, .ev-del, .wish-del, .msg-del{ opacity:.5; }
 }
 /* ============ ☁️ 캐릭터 아트 (공식 아트워크 + SVG fallback) ============ */
-.art{ display:grid; place-items:center; width:100%; height:100%; }
+.art{ display:grid; grid-template-columns:100%; grid-template-rows:100%; place-items:center; width:100%; height:100%; }
 .art .art-img{ width:100%; height:100%; object-fit:contain; display:block; -webkit-user-drag:none; }
 .art .art-svg{ display:none; width:100%; height:100%; }
 .art.fallback .art-svg{ display:grid; place-items:center; }
@@ -3145,6 +3176,254 @@ body.gift-open{ overflow:hidden; }
 /* =========================================================
    도감 캐릭터 — 전부 인라인 SVG (인터넷 없어도 100% 표시)
    ========================================================= */
+/* ── 디즈니 공주 6명 — 전신 아트 (인라인 SVG · 투명 배경) ─────────────
+   도감 카드와 빌리지에서 같은 그림을 써요. 발끝이 viewBox 아래(195)에 닿아
+   길 위에 설 때 반쪽만 떠 보이지 않고, 걷기 애니메이션도 자연스러워요.
+   ================================================================ */
+function princessArt(o){
+  const id = o.id;
+  const skin = o.skin || '#FCE2D0', skinS = o.skinS || '#EFB69F';
+  const hair = o.hair, hairD = o.hairD, hairL = o.hairL;
+  const dress = o.dress, dressD = o.dressD, dressL = o.dressL;
+  const bod = o.bod, bodD = o.bodD, belt = o.belt || bodD;
+  const shoe = o.shoe, shoeD = o.shoeD, eye = o.eye;
+  const armIn = o.gloves || skin, armInS = o.gloves ? (o.glovesS || '#E8DCD2') : skinS;
+  const g = n => `url(#${id}-${n})`;
+  const ARM_L = 'M45.6 82 C38.6 93 39.4 109 46.6 118.6';
+  const ARM_R = 'M74.4 82 C81.4 93 80.6 109 73.4 118.6';
+
+  return `<svg viewBox="0 0 120 200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <defs>
+    <linearGradient id="${id}-hair" x1=".2" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="${hairL}"/><stop offset=".45" stop-color="${hair}"/><stop offset="1" stop-color="${hairD}"/>
+    </linearGradient>
+    <linearGradient id="${id}-dress" x1=".05" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="${dressL}"/><stop offset=".42" stop-color="${dress}"/><stop offset="1" stop-color="${dressD}"/>
+    </linearGradient>
+    <linearGradient id="${id}-bod" x1=".1" y1="0" x2=".5" y2="1">
+      <stop offset="0" stop-color="${bod}"/><stop offset="1" stop-color="${bodD}"/>
+    </linearGradient>
+  </defs>
+  ${o.back || ''}
+  <ellipse cx="60" cy="40" rx="28.5" ry="28.5" fill="${g('hair')}"/>
+  ${o.hairBack || ''}
+  <rect x="52" y="156" width="7.6" height="34" rx="3.8" fill="${skinS}"/>
+  <rect x="60.4" y="156" width="7.6" height="34" rx="3.8" fill="${skinS}"/>
+  <rect x="52.5" y="156" width="6.6" height="33" rx="3.3" fill="${skin}"/>
+  <rect x="60.9" y="156" width="6.6" height="33" rx="3.3" fill="${skin}"/>
+  <ellipse cx="55.6" cy="190" rx="7.8" ry="4.9" fill="${shoeD}"/>
+  <ellipse cx="64.4" cy="190" rx="7.8" ry="4.9" fill="${shoeD}"/>
+  <ellipse cx="55.6" cy="189.3" rx="7" ry="4.2" fill="${shoe}"/>
+  <ellipse cx="64.4" cy="189.3" rx="7" ry="4.2" fill="${shoe}"/>
+  <path d="M49.4 186.4 q6.2 -2.2 12.4 0 M58.6 186.4 q6.2 -2.2 12.4 0" fill="none" stroke="${shoeD}" stroke-width="1.2" opacity=".45"/>
+  <path d="M46 101 C38.6 120 26.6 148 19.6 166 Q60 179 100.4 166 C93.4 148 81.4 120 74 101 Z" fill="${g('dress')}"/>
+  <path d="M19.6 166 Q60 179 100.4 166 Q60 187 19.6 166 Z" fill="${dressD}" opacity=".4"/>
+  <path d="M46.6 104 C41 126 35 150 31 166" stroke="${dressL}" stroke-width="3.4" opacity=".38" fill="none" stroke-linecap="round"/>
+  <path d="M58 104 C54 126 50 150 48 168" stroke="${dressD}" stroke-width="1.8" opacity=".24" fill="none" stroke-linecap="round"/>
+  <path d="M69 104 C73 126 77 150 80 167" stroke="${dressD}" stroke-width="1.8" opacity=".24" fill="none" stroke-linecap="round"/>
+  <path d="M78 104 C84 126 91 148 95 164" stroke="${dressL}" stroke-width="2.6" opacity=".32" fill="none" stroke-linecap="round"/>
+  ${o.skirt || ''}
+  <path d="M41 82 Q60 74.6 79 82 L77 103 Q60 108 43 103 Z" fill="${g('bod')}"/>
+  <path d="M41 82 Q60 74.6 79 82 L78.5 85 Q60 78 41.5 85 Z" fill="${dressL}" opacity=".5"/>
+  <path d="M44 101 Q60 106 76 101 L76 105.6 Q60 110.6 44 105.6 Z" fill="${belt}"/>
+  ${o.bodice || ''}
+  <path d="M54 60 h12 v19 q-6 4.4 -12 0 Z" fill="${skinS}"/>
+  <path d="M54 60 h12 v15 q-6 4.4 -12 0 Z" fill="${skin}" opacity=".55"/>
+  <path d="M60 11 C76.4 11 87 24 87 41 C87 56 79.6 66.5 68.4 70 Q60 72.6 51.6 70 C40.4 66.5 33 56 33 41 C33 24 43.6 11 60 11 Z" fill="${skin}"/>
+  <ellipse cx="33.2" cy="46" rx="4.2" ry="5" fill="${skinS}"/>
+  <ellipse cx="86.8" cy="46" rx="4.2" ry="5" fill="${skinS}"/>
+  ${o.hairFront}
+  <ellipse cx="50.4" cy="44.5" rx="5.8" ry="7.4" fill="#fff"/>
+  <ellipse cx="69.6" cy="44.5" rx="5.8" ry="7.4" fill="#fff"/>
+  <ellipse cx="50.6" cy="45.2" rx="4.5" ry="6.2" fill="${eye}"/>
+  <ellipse cx="69.4" cy="45.2" rx="4.5" ry="6.2" fill="${eye}"/>
+  <ellipse cx="50.6" cy="45.6" rx="2.1" ry="3.2" fill="#2A2338"/>
+  <ellipse cx="69.4" cy="45.6" rx="2.1" ry="3.2" fill="#2A2338"/>
+  <circle cx="52" cy="42.6" r="1.9" fill="#fff"/>
+  <circle cx="70.8" cy="42.6" r="1.9" fill="#fff"/>
+  <circle cx="49.4" cy="48.4" r="1" fill="#fff" opacity=".85"/>
+  <circle cx="68.2" cy="48.4" r="1" fill="#fff" opacity=".85"/>
+  <path d="M44.8 36.6 Q50.4 33.4 56 36.4" fill="none" stroke="${hairD}" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>
+  <path d="M64 36.4 Q69.6 33.4 75.2 36.6" fill="none" stroke="${hairD}" stroke-width="1.5" stroke-linecap="round" opacity=".75"/>
+  <ellipse cx="42.8" cy="53.4" rx="4.8" ry="2.9" fill="#F58FA8" opacity=".40"/>
+  <ellipse cx="77.2" cy="53.4" rx="4.8" ry="2.9" fill="#F58FA8" opacity=".40"/>
+  <path d="M56.2 57 Q60 60.8 63.8 57" fill="none" stroke="#C4605E" stroke-width="1.5" stroke-linecap="round"/>
+  ${o.face || ''}
+  <path d="${ARM_L}" fill="none" stroke="${armInS}" stroke-width="9.8" stroke-linecap="round"/>
+  <path d="${ARM_R}" fill="none" stroke="${armInS}" stroke-width="9.8" stroke-linecap="round"/>
+  <path d="${ARM_L}" fill="none" stroke="${armIn}" stroke-width="7.9" stroke-linecap="round"/>
+  <path d="${ARM_R}" fill="none" stroke="${armIn}" stroke-width="7.9" stroke-linecap="round"/>
+  <ellipse cx="46.9" cy="120" rx="5" ry="5.4" fill="${armInS}"/>
+  <ellipse cx="73.1" cy="120" rx="5" ry="5.4" fill="${armInS}"/>
+  <ellipse cx="46.9" cy="119.6" rx="4.2" ry="4.6" fill="${armIn}"/>
+  <ellipse cx="73.1" cy="119.6" rx="4.2" ry="4.6" fill="${armIn}"/>
+  ${o.sleeves || `<ellipse cx="44" cy="84" rx="7.2" ry="7.8" fill="${g('bod')}"/><ellipse cx="76" cy="84" rx="7.2" ry="7.8" fill="${g('bod')}"/>`}
+  ${o.front || ''}
+  <g fill="#FFFFFF">
+    <path d="M26 134 l1.4 3.6 3.6 1.4 -3.6 1.4 -1.4 3.6 -1.4 -3.6 -3.6 -1.4 3.6 -1.4 Z" opacity=".5"/>
+    <path d="M94 120 l1.1 2.9 2.9 1.1 -2.9 1.1 -1.1 2.9 -1.1 -2.9 -2.9 -1.1 2.9 -1.1 Z" opacity=".4"/>
+  </g>
+</svg>`;
+}
+
+const PRINCESS_ART = {
+  /* 신데렐라 — 하늘색 드레스 · 진주 귀걸이 · 검은 초커 */
+  cinderella: princessArt({
+    id:'cinderella',
+    hair:'#F7D274', hairD:'#DDAE45', hairL:'#FDE9AC',
+    dress:'#C2DEF5', dressD:'#8EBBE0', dressL:'#EDF8FF',
+    bod:'#9CC8EE', bodD:'#6FA6D6',
+    shoe:'#DDF1FB', shoeD:'#AFCFE0', eye:'#4E8FD2', belt:'#7DAFDF',
+    hairFront:`<path d="M33 41 C31 22 44 11 60 11 C76 11 89 22 87 41 C83 29 76 24.5 66 24.5 C58 24.5 53 28 49 34 C45 28.5 38 30.5 33 41 Z" fill="url(#cinderella-hair)"/>
+      <path d="M34 40 C30 52 31 63 36 71 C40 63 39 50 39 40 Z" fill="url(#cinderella-hair)"/>
+      <path d="M86 40 C90 52 89 63 84 71 C80 63 81 50 81 40 Z" fill="url(#cinderella-hair)"/>
+      <path d="M36 24 Q60 7 84 24" fill="none" stroke="#CBE5F8" stroke-width="5" stroke-linecap="round"/>
+      <path d="M36 24 Q60 7 84 24" fill="none" stroke="#EFF9FF" stroke-width="1.6" stroke-linecap="round" opacity=".8"/>`,
+    hairBack:`<ellipse cx="60" cy="14" rx="14" ry="9.5" fill="url(#cinderella-hair)"/>
+      <path d="M32 42 C33 56 35 66 40 74 C46 70 48 62 46 54 Z" fill="url(#cinderella-hair)"/>
+      <path d="M88 42 C87 56 85 66 80 74 C74 70 72 62 74 54 Z" fill="url(#cinderella-hair)"/>`,
+    face:`<circle cx="34.4" cy="53" r="1.7" fill="#F3E4CC"/><circle cx="85.6" cy="53" r="1.7" fill="#F3E4CC"/>
+      <path d="M54 74 h12" stroke="#2E2B3A" stroke-width="3.4" stroke-linecap="round"/>`,
+    sleeves:`<ellipse cx="44" cy="84" rx="8.4" ry="8.8" fill="url(#cinderella-dress)"/>
+      <ellipse cx="76" cy="84" rx="8.4" ry="8.8" fill="url(#cinderella-dress)"/>
+      <path d="M36.4 82 q7.6 4 15.2 0 M68.4 82 q7.6 4 15.2 0" fill="none" stroke="#EDF8FF" stroke-width="1.4" opacity=".85"/>`,
+    bodice:`<path d="M44 84 Q60 94 76 84" fill="none" stroke="#EDF8FF" stroke-width="2.2" opacity=".9"/>
+      <path d="M57.4 88 l2.6 4 2.6 -4" fill="none" stroke="#5E8FC0" stroke-width="1.5"/>
+      <path d="M47 86 q3 6 2 12 M73 86 q-3 6 -2 12" fill="none" stroke="#EDF8FF" stroke-width="1.2" opacity=".7"/>`,
+    skirt:`<path d="M23 159 Q60 171 97 159" fill="none" stroke="#EDF8FF" stroke-width="4.4" opacity=".8"/>
+      <path d="M35 116 Q46 128 43 148" fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity=".5"/>`
+  }),
+  /* 라푼젤 — 긴 금발 땋은머리 · 보랏빛 드레스 */
+  rapunzel: princessArt({
+    id:'rapunzel',
+    hair:'#F8DA83', hairD:'#D9B14D', hairL:'#FEEBAE',
+    dress:'#C9A9E8', dressD:'#A382CC', dressL:'#E7D8F7',
+    bod:'#A98BD4', bodD:'#8767B8',
+    shoe:'#C38B63', shoeD:'#9A6A49', eye:'#6BAF6E', belt:'#7C5CAB',
+    hairFront:`<path d="M33 41 C31 22 44 11 60 11 C76 11 89 22 87 41 C83 29 76 24.5 66 24.5 C58 24.5 53 28 49 34 C45 28.5 38 30.5 33 41 Z" fill="url(#rapunzel-hair)"/>
+      <path d="M34 40 C30 52 31 63 36 71 C40 63 39 50 39 40 Z" fill="url(#rapunzel-hair)"/>`,
+    hairBack:`<path d="M32 40 C28.5 64 30 92 33.5 116 C40 112 41.6 94 41 74 L41 44 Z" fill="url(#rapunzel-hair)"/>
+      <path d="M88 40 C91.5 64 90 92 86.5 116 C80 112 78.4 94 79 74 L79 44 Z" fill="url(#rapunzel-hair)"/>`,
+    front:`<g>
+        <path d="M79 56 C91 74 91 106 84 132 C77 124 73 102 75 78 Z" fill="url(#rapunzel-hair)"/>
+        <path d="M82.6 90 h-8.4 M83.6 100 h-10 M83.6 110 h-10 M82.6 120 h-8.4" stroke="#D9B14D" stroke-width="1.5" opacity=".55"/>
+        <circle cx="84" cy="132" r="4.2" fill="#F8DA83"/><circle cx="79" cy="138" r="3.2" fill="#F8DA83"/>
+      </g>
+      <g fill="#F7A8C6"><circle cx="37" cy="30" r="2.5"/><circle cx="43" cy="25.5" r="2"/><circle cx="83" cy="28" r="2.3"/><circle cx="78" cy="24" r="1.8"/></g>
+      <g fill="#FFE47A"><circle cx="37" cy="30" r=".9"/><circle cx="43" cy="25.5" r=".75"/><circle cx="83" cy="28" r=".8"/><circle cx="78" cy="24" r=".65"/></g>`,
+    sleeves:`<ellipse cx="44" cy="84" rx="7.4" ry="7.4" fill="#EFE3FA"/><ellipse cx="76" cy="84" rx="7.4" ry="7.4" fill="#EFE3FA"/>`,
+    bodice:`<path d="M49 86 Q60 96 71 86" fill="none" stroke="#E7D8F7" stroke-width="2.2"/>
+      <path d="M56 90 l8 7 M64 90 l-8 7 M56 97 l8 7 M64 97 l-8 7" stroke="#7C5CAB" stroke-width="1.2" opacity=".7"/>`,
+    skirt:`<path d="M25 157 Q60 169 95 157" fill="none" stroke="#EFE3FA" stroke-width="4.4" opacity=".8"/>
+      <path d="M60 108 v52" stroke="#A98BD4" stroke-width="1.2" opacity=".3" stroke-dasharray="4 4"/>`
+  }),
+  /* 벨 — 노란 공주 드레스 · 흰 장갑 · 장미 */
+  belle: princessArt({
+    id:'belle',
+    hair:'#6B4429', hairD:'#4E2F1B', hairL:'#8C5D3A',
+    dress:'#F6D465', dressD:'#D9AC3E', dressL:'#FDEDB2',
+    bod:'#EFC24E', bodD:'#C1932A',
+    shoe:'#E8C25A', shoeD:'#BE9430', eye:'#8A5A2B', belt:'#C1932A',
+    gloves:'#FFF8F2', glovesS:'#E6D6C8',
+    hairFront:`<path d="M33 41 C31 22 44 11 60 11 C76 11 89 22 87 41 C83 29 76 24.5 66 24.5 C58 24.5 53 28 49 34 C45 28.5 38 30.5 33 41 Z" fill="url(#belle-hair)"/>
+      <path d="M35 38 C30 48 30 58 34 66 C39 58 39 46 39 38 Z" fill="url(#belle-hair)"/>
+      <path d="M85 38 C90 48 90 58 86 66 C81 58 81 46 81 38 Z" fill="url(#belle-hair)"/>`,
+    hairBack:`<ellipse cx="60" cy="14.5" rx="13" ry="9.5" fill="url(#belle-hair)"/>
+      <path d="M37 54 C41 68 50 76 60 76 C70 76 79 68 83 54 C75 61 45 61 37 54 Z" fill="url(#belle-hair)"/>`,
+    face:`<g transform="translate(74,17)">
+        <circle cx="0" cy="0" r="4.4" fill="#C8434E"/>
+        <path d="M-1 -3.6 C-5.6 -6.4 -8.4 -4.6 -8.4 -4.6 C-8.4 -4.6 -5.6 -1 -1.6 -1 Z" fill="#A6323C"/>
+        <path d="M1 -3.6 C5.6 -6.4 8.4 -4.6 8.4 -4.6 C8.4 -4.6 5.6 -1 1.6 -1 Z" fill="#A6323C"/>
+        <circle cx="0" cy="0" r="2.1" fill="#8E2A33"/>
+      </g>`,
+    sleeves:`<path d="M35 81 q9.5 -6.5 19 -2 q-2 8.5 -10.5 8.5 q-7.4 0 -8.5 -6.5 Z" fill="#FCE28A"/>
+      <path d="M85 81 q-9.5 -6.5 -19 -2 q2 8.5 10.5 8.5 q7.4 0 8.5 -6.5 Z" fill="#FCE28A"/>
+      <path d="M35 81 q9.5 -3.4 19 -1.2 M85 81 q-9.5 -3.4 -19 -1.2" fill="none" stroke="#FDEDB2" stroke-width="1.4"/>`,
+    bodice:`<path d="M42 82 Q60 95 78 82" fill="none" stroke="#FDEDB2" stroke-width="3"/>
+      <path d="M60 92 C63.6 96 63.6 100 60 104" fill="none" stroke="#A87A18" stroke-width="1.5" opacity=".6"/>
+      <path d="M48 88 q4 5 3 12 M72 88 q-4 5 -3 12" fill="none" stroke="#FDEDB2" stroke-width="1.3" opacity=".55"/>`,
+    skirt:`<path d="M21 159 Q60 173 99 159" fill="none" stroke="#FDEDB2" stroke-width="4.8" opacity=".8"/>
+      <path d="M33 118 Q47 132 43 154" fill="none" stroke="#FDEDB2" stroke-width="1.8" opacity=".5"/>
+      <path d="M87 118 Q73 132 77 154" fill="none" stroke="#FDEDB2" stroke-width="1.8" opacity=".5"/>`
+  }),
+  /* 에리얼 — 빨간 긴 머리 · 조개 몸통 · 물결 드레스 */
+  ariel: princessArt({
+    id:'ariel',
+    hair:'#E0493F', hairD:'#B9332B', hairL:'#F5766A',
+    dress:'#4BC6AA', dressD:'#2E9B84', dressL:'#93E7D3',
+    bod:'#9B6BC6', bodD:'#71439C',
+    shoe:'#8ED8C6', shoeD:'#5FB8A4', eye:'#2FA37F', belt:'#71439C',
+    hairFront:`<path d="M33 41 C31 22 44 11 60 11 C76 11 89 22 87 41 C83 29 76 24.5 66 24.5 C58 24.5 53 28 49 34 C45 28.5 38 30.5 33 41 Z" fill="url(#ariel-hair)"/>
+      <path d="M63 12 C72 12 78 16 80 22 C84 34 82 46 86 54 C80 48 76 40 76 30 C76 22 72 16 63 12 Z" fill="url(#ariel-hair)"/>`,
+    hairBack:`<path d="M31 42 C24 66 24 94 30 118 C36 108 34 92 34 78 L36 48 Z" fill="url(#ariel-hair)"/>
+      <path d="M89 42 C96 66 96 94 90 118 C84 108 86 92 86 78 L84 48 Z" fill="url(#ariel-hair)"/>
+      <path d="M38 66 C30 78 32 92 38 100 C40 90 40 78 42 70 Z" fill="url(#ariel-hair)" opacity=".92"/>
+      <path d="M82 66 C90 78 88 92 82 100 C80 90 80 78 78 70 Z" fill="url(#ariel-hair)" opacity=".92"/>`,
+    face:`<g transform="translate(36.5,22) rotate(-16)">
+        <path d="M0 0 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 Z" fill="#FFE27A"/>
+        <circle cx="0" cy="0" r="1.3" fill="#FF9E5E"/>
+      </g>
+      <g fill="#FFF6E2"><circle cx="55" cy="73.6" r="1.4"/><circle cx="60" cy="75" r="1.4"/><circle cx="65" cy="73.6" r="1.4"/></g>`,
+    bodice:`<g fill="#BB8FE0"><ellipse cx="50" cy="89" rx="5.4" ry="4.6"/><ellipse cx="70" cy="89" rx="5.4" ry="4.6"/><ellipse cx="60" cy="94" rx="5.4" ry="4.6"/></g>
+      <g fill="#71439C" opacity=".55"><ellipse cx="50" cy="90" rx="1.7" ry="1.4"/><ellipse cx="70" cy="90" rx="1.7" ry="1.4"/><ellipse cx="60" cy="95" rx="1.7" ry="1.4"/></g>`,
+    skirt:`<path d="M20.6 162 q9.8 -9 19.6 0 q9.8 -9 19.6 0 q9.8 -9 19.6 0 q9.8 -9 19.6 0" fill="none" stroke="#93E7D3" stroke-width="5.2" stroke-linecap="round" opacity=".9"/>`
+  }),
+  /* 백설공주 — 까만 단발 · 빨간 리본 · 파란 몸통 + 노란 치마 */
+  snowwhite: princessArt({
+    id:'snowwhite',
+    hair:'#312D38', hairD:'#1B1920', hairL:'#4E4856',
+    dress:'#F7D25C', dressD:'#DEB137', dressL:'#FDEBAE',
+    bod:'#3F6FC8', bodD:'#2A4F9B',
+    shoe:'#B4763F', shoeD:'#8A562A', eye:'#3E3A47', belt:'#2A4F9B',
+    hairFront:`<path d="M33 41 C31 22 44 11 60 11 C76 11 89 22 87 41 C83 29 76 24.5 66 24.5 C58 24.5 53 28 49 34 C45 28.5 38 30.5 33 41 Z" fill="url(#snowwhite-hair)"/>
+      <path d="M34 40 C30 52 31 64 36 72 C40 64 39 50 39 40 Z" fill="url(#snowwhite-hair)"/>
+      <path d="M86 40 C90 52 89 64 84 72 C80 64 81 50 81 40 Z" fill="url(#snowwhite-hair)"/>`,
+    hairBack:`<path d="M32 42 C32 60 36 72 44 80 C52 82 56 76 56 68 L64 68 C64 76 68 82 76 80 C84 72 88 60 88 42 Z" fill="url(#snowwhite-hair)"/>`,
+    face:`<g transform="translate(60,13)">
+        <path d="M0 4 C-9.4 4 -12.6 -2 -12.6 -2 C-12.6 -2 -6.2 -4.6 -1 -1.4 Z" fill="#D8394A"/>
+        <path d="M0 4 C9.4 4 12.6 -2 12.6 -2 C12.6 -2 6.2 -4.6 1 -1.4 Z" fill="#D8394A"/>
+        <path d="M0 3.4 C-3.4 0 -3.4 -5.4 0 -8 C3.4 -5.4 3.4 0 0 3.4 Z" fill="#E8505F"/>
+        <circle cx="0" cy="3.6" r="2.2" fill="#B22636"/>
+        <path d="M-11.4 -1.4 q-3.4 1.4 -4.6 4.2 M11.4 -1.4 q3.4 1.4 4.6 4.2" fill="none" stroke="#D8394A" stroke-width="1.6" stroke-linecap="round"/>
+      </g>`,
+    sleeves:`<ellipse cx="44" cy="86" rx="9" ry="9.4" fill="#D8394A"/>
+      <ellipse cx="76" cy="86" rx="9" ry="9.4" fill="#D8394A"/>
+      <path d="M36 82 q8 5 16 1 M68 83 q8 4 16 -1" fill="none" stroke="#F7D25C" stroke-width="1.6" opacity=".85"/>
+      <path d="M37 90 q7 4 14 0 M69 90 q7 4 14 0" fill="none" stroke="#F7D25C" stroke-width="1.6" opacity=".85"/>`,
+    bodice:`<path d="M42 82 Q60 74 78 82 L78 90 Q60 84 42 90 Z" fill="#FFFFFF"/>
+      <path d="M42 82 l4 8 M78 82 l-4 8" stroke="#E9E4F2" stroke-width="1.2"/>
+      <path d="M43 90 Q60 85 77 90" fill="none" stroke="#F7D25C" stroke-width="1.6" opacity=".9"/>`,
+    skirt:`<path d="M40 112 Q60 121 80 112 L85 164 Q60 175 35 164 Z" fill="#FFF7EC" opacity=".95"/>
+      <path d="M40 112 Q60 121 80 112" fill="none" stroke="#F3E6D6" stroke-width="1.2"/>`
+  }),
+  /* 엘사 — 백금발 옆땋은머리 · 얼음 드레스 · 망토 */
+  elsa: princessArt({
+    id:'elsa',
+    hair:'#F2E4BE', hairD:'#D6BF8E', hairL:'#FBF3DD',
+    dress:'#BFE6F8', dressD:'#88C6E6', dressL:'#EAF9FF',
+    bod:'#A5D9F2', bodD:'#74B2D6',
+    shoe:'#CDEBF9', shoeD:'#96C8DA', eye:'#4F9BD0', belt:'#8CC9E8',
+    back:`<path d="M46 86 C26 106 20 150 24 178 C56 191 88 186 96 174 C100 142 94 104 74 86 Z" fill="#D8F0FB" opacity=".62"/>
+      <path d="M42 94 C31 126 30 158 32 174" fill="none" stroke="#FFFFFF" stroke-width="1.6" opacity=".7"/>
+      <path d="M78 94 C89 126 90 158 88 174" fill="none" stroke="#FFFFFF" stroke-width="1.4" opacity=".55"/>`,
+    hairFront:`<path d="M33 41 C31 22 44 11 60 11 C76 11 89 22 87 41 C83 29 76 24.5 66 24.5 C58 24.5 53 28 49 34 C45 28.5 38 30.5 33 41 Z" fill="url(#elsa-hair)"/>
+      <path d="M34 40 C30 52 31 63 36 71 C40 63 39 50 39 40 Z" fill="url(#elsa-hair)"/>`,
+    hairBack:`<path d="M32 42 C32 58 34 68 40 76 C46 72 48 62 46 52 Z" fill="url(#elsa-hair)"/>`,
+    front:`<g>
+        <path d="M79 56 C90 74 90 104 84 128 C77 120 73 100 75 78 Z" fill="url(#elsa-hair)"/>
+        <path d="M82.4 88 h-8.4 M83.4 98 h-10 M83.4 108 h-10 M82.4 118 h-8.4" stroke="#D6BF8E" stroke-width="1.4" opacity=".6"/>
+        <circle cx="84" cy="128" r="4" fill="#F2E4BE"/><circle cx="79" cy="134" r="3" fill="#F2E4BE"/>
+      </g>
+      <path d="M35 26 l1 2.6 2.6 1 -2.6 1 -1 2.6 -1 -2.6 -2.6 -1 2.6 -1 Z" fill="#FFFFFF" opacity=".95"/>`,
+    sleeves:`<ellipse cx="44" cy="84" rx="6.6" ry="7" fill="#D9F0FB"/><ellipse cx="76" cy="84" rx="6.6" ry="7" fill="#D9F0FB"/>`,
+    bodice:`<path d="M42 82 Q60 94 78 82" fill="none" stroke="#EAF9FF" stroke-width="2.6"/>
+      <path d="M53 94 l2 4 2 -4 M63 94 l2 4 2 -4" fill="none" stroke="#FFFFFF" stroke-width="1.3" opacity=".9"/>
+      <g fill="#FFFFFF" opacity=".9"><circle cx="57" cy="104" r="1.2"/><circle cx="66" cy="108" r="1"/><circle cx="52" cy="114" r="1.1"/></g>`,
+    skirt:`<path d="M21 160 Q60 174 99 160" fill="none" stroke="#EAF9FF" stroke-width="4.8" opacity=".9"/>
+      <g fill="#FFFFFF" opacity=".85"><circle cx="42" cy="132" r="1.5"/><circle cx="72" cy="126" r="1.3"/><circle cx="60" cy="146" r="1.6"/><circle cx="34" cy="152" r="1.2"/></g>`
+  })
+};
+
 const CREATURES = [
   /* 1. 파이리 */
   {
@@ -3292,7 +3571,7 @@ const CREATURES = [
   },
   /* 5. 엘사 */
   {
-    key:'elsa', name:'엘사', img:'assets/disney/elsa.png', emoji:'❄️'
+    key:'elsa', name:'엘사', svg: PRINCESS_ART.elsa, emoji:'❄️'
   },
   /* 6. 꼬부기 */
   {
@@ -3370,7 +3649,7 @@ const CREATURES = [
   },
   /* 8. 신데렐라 */
   {
-    key:'cinderella', name:'신데렐라', img:'assets/disney/cinderella.png', emoji:'👠'
+    key:'cinderella', name:'신데렐라', svg: PRINCESS_ART.cinderella, emoji:'👠'
   },
   /* 9. 이상해씨 */
   {
@@ -3442,7 +3721,7 @@ const CREATURES = [
   },
   /* 11. 라푼젤 */
   {
-    key:'rapunzel', name:'라푼젤', img:'assets/disney/rapunzel.png', emoji:'🌷'
+    key:'rapunzel', name:'라푼젤', svg: PRINCESS_ART.rapunzel, emoji:'🌷'
   },
   /* 12. 이브이 */
   {
@@ -3512,7 +3791,7 @@ const CREATURES = [
   },
   /* 14. 벨 */
   {
-    key:'belle', name:'벨', img:'assets/disney/belle.png', emoji:'🌹'
+    key:'belle', name:'벨', svg: PRINCESS_ART.belle, emoji:'🌹'
   },
   /* 15. 피카츄 */
   {
@@ -3591,11 +3870,11 @@ const CREATURES = [
   },
   /* 17. 에리얼 */
   {
-    key:'ariel', name:'에리얼', img:'assets/disney/ariel.png', emoji:'🐚'
+    key:'ariel', name:'에리얼', svg: PRINCESS_ART.ariel, emoji:'🐚'
   },
   /* 18. 백설공주 */
   {
-    key:'snowwhite', name:'백설공주', img:'assets/disney/snowwhite.png', emoji:'🍎'
+    key:'snowwhite', name:'백설공주', svg: PRINCESS_ART.snowwhite, emoji:'🍎'
   },
   /* 19. 푸린 */
   {
@@ -6010,6 +6289,8 @@ function vilSkyArt(kind, night, ground, hill) {
    · 오늘 날씨(맑음·비·눈·안개…)를 그대로 마을에 반영해요
    ========================================================= */
 const VILLAGE_LV = 10;
+/* 전신 아트로 바뀐 디즈니 공주 — 그림자가 좁아야 발밑이 자연스러워요 */
+const VIL_PRINCESS = ['cinderella', 'rapunzel', 'belle', 'ariel', 'snowwhite', 'elsa'];
 
 const VIL_SIZE = {
   caterpie: 0.52, pichu: 0.6, bebenyang: 0.62, mew: 0.68, ditto: 0.7, jigglypuff: 0.72, pochacco: 0.74,
@@ -6017,8 +6298,8 @@ const VIL_SIZE = {
   ainyang: 0.84, ttokttoknyang: 0.84, daldalnyang: 0.84, ippeunyang: 0.84, reobeunyang: 0.84,
   kokonyang: 0.88, helssinyang: 0.88, kuromi: 0.9, mymelody: 0.9,
   squirtle: 0.92, bulbasaur: 0.95, pikachu: 0.95, psyduck: 0.95, charmander: 1.0,
-  ariel: 1.1, snowwhite: 1.1, cinderella: 1.12, rapunzel: 1.12, belle: 1.12,
-  samurott: 1.15, genesect: 1.15, elsa: 1.2,
+  ariel: 1.18, snowwhite: 1.18, cinderella: 1.2, rapunzel: 1.2, belle: 1.2,
+  samurott: 1.15, genesect: 1.15, elsa: 1.28,
   sharpedomega: 1.32, charizardmegax: 1.34, charizardmegay: 1.34, snorlax: 1.4,
   hooh: 1.44, giratina: 1.46, palkia: 1.46, steelixmega: 1.48, dialga: 1.48,
   totoro: 1.5, groudonprimal: 1.52, kyogreprimal: 1.54, arceus: 1.56
@@ -6670,9 +6951,13 @@ function renderVillage(newSeed) {
       inner.className = 'vil-in';
       const flip = document.createElement('span');
       flip.className = 'vil-flip';
+      const jig = document.createElement('span');
+      jig.className = 'vil-jig';
       const art = artBox(it.f.c, { lazy: true });
       if (it.f.c.img && it.f.c.img.indexOf('wishcat') >= 0) art.classList.add('vil-sticker');
-      flip.appendChild(art);
+      if (VIL_PRINCESS.indexOf(it.f.c.key) >= 0) btn.classList.add('is-princess');
+      jig.appendChild(art);
+      flip.appendChild(jig);
       inner.appendChild(flip);
       btn.append(shadow, inner);
       if (wet) {
@@ -6682,7 +6967,7 @@ function renderVillage(newSeed) {
         umb.innerHTML = '<svg viewBox="0 0 40 34"><path d="M20 6 C10 6 3 13 2 20 q9 -4 18 -4 q9 0 18 4 C37 13 30 6 20 6 Z" fill="#F2A6C4"/><path d="M20 6 C14 6 8 11 5 18 q8 -3 15 -3 Z" fill="#FFF0F6" opacity=".75"/><path d="M20 6 V26 q0 5 -5 5 q-4 0 -4 -4" stroke="#8B6A4A" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="20" cy="5" r="1.8" fill="#8B6A4A"/></svg>';
         btn.appendChild(umb);
       }
-      btn.addEventListener('click', e => { e.stopPropagation(); vilSay(btn, it.f.c, vilKidName, theme); });
+      btn.addEventListener('click', e => { e.stopPropagation(); vilPoke(btn, p); vilSay(btn, it.f.c, vilKidName, theme); });
       world.appendChild(btn);
       const p = {
         el: btn, inner, flip, key: it.f.c.key, name: it.f.c.name, c: it.f.c,
@@ -6838,6 +7123,31 @@ function vilStopLoop() {
   vilAnim.running = false;
   if (vilAnim.raf) cancelAnimationFrame(vilAnim.raf);
   vilAnim.raf = 0;
+}
+/* 콕 누르면 그 자리에서 꺼풀 뛰어 빙그르르 — 말풍선과 함께 신나게 반응해요 */
+function vilPoke(btn, p) {
+  if (!btn) return;
+  btn.classList.remove('poke');
+  void btn.offsetWidth;                 /* 같은 친구를 연달아 눌러도 처음부터 다시 */
+  btn.classList.add('poke');
+  const fx = document.createElement('span');
+  fx.className = 'vil-poke-fx';
+  fx.setAttribute('aria-hidden', 'true');
+  fx.innerHTML = '<i>💗</i><i>✨</i><i>⭐</i>';
+  btn.appendChild(fx);
+  clearTimeout(btn._pokeT);
+  btn._pokeT = setTimeout(() => { btn.classList.remove('poke'); fx.remove(); }, 1000);
+  if (p) {
+    if (p.state === 'walk') {           /* 걷다가도 멈춰 서서 인사 */
+      p.state = 'pause';
+      p.tUntil = performance.now() + 1600;
+      p.el.classList.remove('walking');
+      vilClearAct(p);
+      p.el.setAttribute('aria-label', `${p.name} — 신나게 인사하는 중`);
+    } else {
+      p.tUntil = Math.min(p.tUntil || 0, performance.now() + 1200);
+    }
+  }
 }
 /* 친구를 콕 누르면 인사해요 — 걸어 다니는 중에도 그 자리에서 말풍선 */
 function vilSay(btn, c, kidName, theme) {
