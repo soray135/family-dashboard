@@ -1251,18 +1251,49 @@ select.q-xp, #wishWho{
 .vil-entry.shake{ animation:vilShake .45s ease; }
 @keyframes vilShake{ 0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 40%{transform:translateX(4px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(2px)} }
 
-.vil-sheet{ max-width:760px; }
+.vil-sheet{ max-width:860px; }
 .vil-stage{
-  --u: clamp(32px, 7.6vw, 64px);
+  --u: clamp(22px, 4.2vw, 40px);
   position:relative; width:100%; aspect-ratio:16/10;
   border-radius:20px; overflow:hidden;
   background:#DDEFFB;
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 12px 26px rgba(90,80,140,.16);
 }
 .vil-bg, .vil-fx, .vil-world{ position:absolute; inset:0; }
-.vil-bg svg{ width:100%; height:100%; display:block; }
+.vil-sky{ position:absolute; left:0; right:0; top:0; overflow:hidden; }
+.vil-sky svg{ width:100%; height:auto; display:block; }
+.vil-ground{ position:absolute; left:0; right:0; bottom:0; }
 .vil-fx{ pointer-events:none; overflow:hidden; z-index:2; }
 .vil-world{ z-index:3; overflow:hidden; }
+
+/* 길 · 횡단보도 */
+.vil-road{
+  position:absolute; z-index:2;
+  background:linear-gradient(180deg,#F2EBDB,#E4DAC5);
+  box-shadow:inset 0 0 0 1px rgba(150,132,104,.2), inset 0 2px 3px rgba(255,255,255,.55);
+}
+.vil-road::after{
+  content:''; position:absolute; left:5%; right:5%; top:50%; height:2px; transform:translateY(-50%);
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.9) 0 9px,transparent 9px 21px);
+  border-radius:2px; opacity:.8;
+}
+.vil-road.v{ background:linear-gradient(90deg,#F2EBDB,#E4DAC5); }
+.vil-road.v::after{
+  left:50%; right:auto; top:5%; bottom:5%; width:2px; height:auto; transform:translateX(-50%);
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.9) 0 9px,transparent 9px 21px);
+}
+.vil-cross{
+  position:absolute; z-index:3; border-radius:2px;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.96) 0 5px,rgba(255,255,255,0) 5px 11px);
+}
+
+/* 집 — 친구마다 하나씩 */
+.vil-house{
+  position:absolute; transform:translate(-50%,-100%);
+  width:calc(var(--u) * var(--hw)); z-index:var(--z); pointer-events:none;
+  filter:drop-shadow(0 4px 6px rgba(70,60,100,.15));
+}
+.vil-house svg{ width:100%; height:auto; display:block; }
 .vil-prop{ position:absolute; transform:translate(-50%,-100%); filter:drop-shadow(0 3px 5px rgba(70,60,100,.14)); }
 .vil-prop svg{ width:100%; height:auto; display:block; }
 .vil-pet{
@@ -1272,8 +1303,8 @@ select.q-xp, #wishWho{
   z-index:var(--z); cursor:pointer; -webkit-tap-highlight-color:transparent;
 }
 .vil-pet .vil-shadow{
-  position:absolute; left:9%; right:9%; bottom:-4%; height:16%;
-  background:radial-gradient(closest-side, rgba(60,50,95,.28), rgba(60,50,95,0));
+  position:absolute; left:8%; right:8%; bottom:-3%; height:15%;
+  background:radial-gradient(closest-side, rgba(60,50,95,.3), rgba(60,50,95,0));
   border-radius:50%;
 }
 .vil-pet .vil-in{
@@ -1283,23 +1314,34 @@ select.q-xp, #wishWho{
   animation-iteration-count:infinite; animation-timing-function:ease-in-out;
   animation-name:vilIdle;
 }
+.vil-pet .vil-flip{
+  display:block; width:100%; height:100%;
+  transform:scaleX(var(--fx,1));
+}
 .vil-pet .vil-sticker{ background:#fff; border-radius:50%; padding:5%; box-shadow:0 2px 6px rgba(70,60,100,.2); overflow:hidden; }
 .vil-pet .art{ filter:drop-shadow(0 2px 3px rgba(52,62,102,.22)); }
+.vil-pet.walking .vil-in{ animation-name:vilWalk; animation-duration:.54s; animation-timing-function:linear; }
 .vil-pet.act-bounce .vil-in{ animation-name:vilBounce; }
-.vil-pet.act-stroll .vil-in{ animation-name:vilStroll; }
 .vil-pet.act-dance .vil-in{ animation-name:vilDance; }
 .vil-pet.act-sing .vil-in{ animation-name:vilSing; }
 .vil-pet.act-sparkle .vil-in{ animation-name:vilSparkle; }
 .vil-pet.act-heart .vil-in{ animation-name:vilHeart; }
 .vil-pet.act-nap .vil-in{ animation-name:vilNap; }
+.vil-pet.act-look .vil-in{ animation-name:vilLook; }
 @keyframes vilIdle{ 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4%)} }
+@keyframes vilWalk{
+  0%,100%{transform:translateY(0) rotate(-1.6deg)}
+  25%{transform:translateY(-7%) rotate(0deg)}
+  50%{transform:translateY(0) rotate(1.6deg)}
+  75%{transform:translateY(-7%) rotate(0deg)}
+}
 @keyframes vilBounce{ 0%,100%{transform:translateY(0) scaleY(1)} 40%{transform:translateY(-20%) scaleY(1.04)} 52%{transform:translateY(-20%) scaleY(.98)} 74%{transform:translateY(0)} }
-@keyframes vilStroll{ 0%{transform:translateX(-26%) rotate(-2deg)} 50%{transform:translateX(26%) translateY(-4%) rotate(2deg)} 100%{transform:translateX(-26%) rotate(-2deg)} }
 @keyframes vilDance{ 0%,100%{transform:rotate(-8deg) translateY(0)} 50%{transform:rotate(8deg) translateY(-5%)} }
 @keyframes vilNap{ 0%,100%{transform:rotate(-15deg) translateY(3%) scale(.98)} 50%{transform:rotate(-14deg) translateY(1%) scale(1)} }
 @keyframes vilSing{ 0%,100%{transform:rotate(-3deg) translateY(0)} 35%{transform:rotate(3deg) translateY(-9%)} 70%{transform:rotate(-2deg) translateY(-3%)} }
 @keyframes vilSparkle{ 0%,100%{transform:scale(1); filter:brightness(1)} 50%{transform:scale(1.07); filter:brightness(1.14) drop-shadow(0 0 7px rgba(255,228,150,.9))} }
 @keyframes vilHeart{ 0%,100%{transform:translateY(0) scale(1)} 32%{transform:translateY(-12%) scale(1.05)} 62%{transform:translateY(-2%) scale(1)} }
+@keyframes vilLook{ 0%,100%{transform:translateX(-3%) rotate(-2deg)} 50%{transform:translateX(3%) rotate(2deg)} }
 .vil-emo{
   position:absolute; left:50%; top:0; z-index:40;
   transform:translate(-50%,-92%);
@@ -5207,12 +5249,12 @@ function equipCreature(kidId, key) {
 
 /* =========================================================
    🏡 빌리지 — 도감 Lv.10을 모으면 열리는 작은 마을
-   · 열 때마다 테마(배경·시간·계절)와 소품, 친구들의 자리·노는 방식이 달라져요
-   · 실제 체감 크기를 반영: 작은 친구는 아담하게, 큰 친구는 뒤쪽에 큼직하게
+   · 여태 레벨로 해금한 친구만 마을에 나와요 (Lv.10이면 13명)
+   · 친구마다 자기 집이 하나씩 있고, 집 앞 길을 걸어 다녀요
+   · 열 때마다 테마(배경·계절)와 집 배치가 달라져요
    ========================================================= */
 const VILLAGE_LV = 10;
 
-/* 1 = 파이리 정도. 실제 설정/체감 크기를 반영한 상대 크기 */
 const VIL_SIZE = {
   caterpie: 0.52, pichu: 0.6, bebenyang: 0.62, mew: 0.68, ditto: 0.7, jigglypuff: 0.72, pochacco: 0.74,
   cinnamoroll: 0.8, hellokitty: 0.82, pompompurin: 0.82, eevee: 0.85,
@@ -5246,7 +5288,7 @@ const VIL_PROPS = {
   rock: { w: 0.85, art: '<svg viewBox="0 0 46 26"><path d="M4 22 C4 12 12 4 22 4 C34 4 42 12 42 22 Z" fill="#B9B4C6"/><path d="M12 20 C12 13 17 8 23 8 C23 14 19 18 12 20 Z" fill="#CBC7D8" opacity=".8"/></svg>' },
   shell: { w: 0.75, art: '<svg viewBox="0 0 40 26"><path d="M20 22 C8 22 2 14 6 8 C10 2 30 2 34 8 C38 14 32 22 20 22 Z" fill="#FFD8C9"/><g stroke="#F2A88F" stroke-width="1.4" fill="none"><path d="M20 22 V6"/><path d="M20 22 L12 8"/><path d="M20 22 L28 8"/></g></svg>' },
   palm: { w: 1.55, art: '<svg viewBox="0 0 70 92"><path d="M34 90 C33 66 36 48 44 34" stroke="#C69A62" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="#57A86E"><path d="M44 33 C52 20 64 16 70 20 C60 24 54 30 50 38 Z"/><path d="M44 33 C36 18 24 14 17 18 C27 22 34 28 38 37 Z"/><path d="M45 34 C40 24 42 12 48 8 C50 18 50 26 47 34 Z"/><path d="M43 36 C34 32 24 34 19 40 C28 42 36 41 42 39 Z"/><path d="M46 36 C55 32 65 35 70 41 C60 43 52 41 46 40 Z"/></g><circle cx="44" cy="35" r="3.4" fill="#8B6239"/></svg>' },
-  snowman: { w: 0.95, art: '<svg viewBox="0 0 46 62"><ellipse cx="23" cy="55" rx="17" ry="6" fill="#DCE9F5" opacity=".7"/><circle cx="23" cy="42" r="14" fill="#fff"/><circle cx="23" cy="24" r="10" fill="#fff"/><circle cx="19.5" cy="22" r="1.5" fill="#4A4A5A"/><circle cx="26.5" cy="22" r="1.5" fill="#4A4A5A"/><path d="M23 25 l6 2 -6 2 z" fill="#F09A5A"/><path d="M12 18 C16 12 30 12 34 18" stroke="#7FB7D9" stroke-width="3" fill="none"/><path d="M33 18 l6 -6" stroke="#7FB7D9" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="38" r="1.6" fill="#8FA6BC"/><circle cx="23" cy="45" r="1.6" fill="#8FA6BC"/></svg>' }
+  snowman: { w: 0.95, art: '<svg viewBox="0 0 46 62"><ellipse cx="23" cy="55" rx="17" ry="6" fill="#DCE9F5" opacity=".7"/><circle cx="23" cy="42" r="14" fill="#fff"/><circle cx="23" cy="24" r="10" fill="#fff"/><circle cx="19.5" cy="22" r="1.5" fill="#4A4A5A"/><circle cx="26.5" cy="22" r="1.5" fill="#4A4A5A"/><path d="M23 25 l6 2 -6 2 z" fill="#F09A5A"/><path d="M12 18 C16 12 30 12 34 18" stroke="#7FB7D9" stroke-width="3" fill="none"/><path d="M33 18 l6 -6" stroke="#7FB7D9" stroke-width="3" stroke-linecap="round"/><circle cx="23" cy="38" r="1.6" fill="#8FA6BC"/><circle cx="23" cy="45" r="1.6" fill="#8FA6BC"/></svg>' },
 };
 
 /* 마을 테마 — 배경 그림(시간·계절)과 어울리는 소품·환경 효과 */
@@ -5290,14 +5332,91 @@ const VIL_THEMES = [
 ];
 
 /* 노는 방식 — 열 때마다 골고루 섞여요 */
-const VIL_ACTS = {
-  bounce: { label: '통통 뛰는 중', emo: '', w: 24, dur: [1.5, 2.3] },
-  stroll: { label: '산책하는 중', emo: '', w: 21, dur: [5.5, 8.5] },
-  dance: { label: '흔들흔들 춤추는 중', emo: '🎵', w: 16, dur: [1.6, 2.4] },
-  sing: { label: '노래하는 중', emo: '🎶', w: 14, dur: [2.4, 3.4] },
-  sparkle: { label: '반짝이는 중', emo: '✨', w: 12, dur: [2.0, 3.0] },
-  heart: { label: '신나 하는 중', emo: '💛', w: 8, dur: [2.2, 3.2] },
-  nap: { label: '낮잠 자는 중', emo: '💤', w: 7, dur: [4.5, 6.5] }
+
+/* ── 집 · 길 · 호수 ───────────────────────────────────────── */
+/* 집 색감 — 친구마다 늘 같은 집이 되도록 key 해시로 고정해요 */
+const VIL_HOUSE_PALS = [
+  { wall: '#FFF3DE', roof: '#EF8D74', dark: '#D9715A', door: '#A9764E', win: '#C7E7F8' },
+  { wall: '#EAF4FF', roof: '#7FB2E6', dark: '#6394CC', door: '#8F7A63', win: '#FFF1C6' },
+  { wall: '#FFF0F6', roof: '#F0A2C4', dark: '#DB85AC', door: '#B5885F', win: '#CDEBF8' },
+  { wall: '#F2F0FF', roof: '#A697EC', dark: '#8A7AD6', door: '#9C7B5C', win: '#FFE7B8' },
+  { wall: '#F2FBE9', roof: '#8CC97B', dark: '#71AD61', door: '#A9784F', win: '#CFEAF9' },
+  { wall: '#FFF9E7', roof: '#F0C35C', dark: '#D6A742', door: '#A5754D', win: '#CBE7F7' },
+  { wall: '#FBF2E9', roof: '#C99C7B', dark: '#AF8469', door: '#8E6644', win: '#D3EAF7' },
+  { wall: '#EDFAFB', roof: '#6FC7D9', dark: '#55AEC1', door: '#8F7A65', win: '#FFEDC2' }
+];
+function vilHash(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+/* 작은 집 — 지붕·문·창문·굴뚝·문패. 친구마다 색과 지붕 모양이 조금씩 달라요 */
+function vilHouseArt(key, name) {
+  const p = VIL_HOUSE_PALS[vilHash(key) % VIL_HOUSE_PALS.length];
+  const v = vilHash(key + '#roof') % 3;
+  const roof = v === 0
+    ? '<path d="M3 51 L50 7 L97 51 Z" fill="' + p.roof + '" stroke="' + p.dark + '" stroke-width="2.6" stroke-linejoin="round"/>'
+    : v === 1
+      ? '<path d="M5 51 C5 23 25 8 50 8 C75 8 95 23 95 51 Z" fill="' + p.roof + '" stroke="' + p.dark + '" stroke-width="2.6" stroke-linejoin="round"/>'
+      : '<path d="M2 51 L50 9 L98 51 Z" fill="' + p.roof + '" stroke="' + p.dark + '" stroke-width="2.6" stroke-linejoin="round"/>' +
+        '<path d="M50 9 L98 51 L50 51 Z" fill="' + p.dark + '" opacity=".16"/>';
+  const label = String(name || '');
+  const fs = 7.6;
+  const natural = label.length * fs;
+  const fit = natural > 44 ? ' textLength="44" lengthAdjust="spacingAndGlyphs"' : '';
+  return '<svg viewBox="0 0 100 110" aria-hidden="true">' +
+    '<ellipse cx="50" cy="105" rx="40" ry="4.4" fill="#4A3E66" opacity=".16"/>' +
+    '<rect x="66" y="17" width="11" height="24" rx="3" fill="' + p.dark + '"/>' +
+    '<rect x="63.5" y="14" width="16" height="6" rx="3" fill="' + p.dark + '"/>' +
+    '<rect x="14" y="47" width="72" height="56" rx="7" fill="' + p.wall + '"/>' +
+    roof +
+    '<rect x="10" y="48" width="80" height="6.5" rx="3.2" fill="' + p.dark + '" opacity=".26"/>' +
+    '<rect x="23" y="55" width="54" height="12.5" rx="6.2" fill="#FFFFFF" fill-opacity=".92" stroke="' + p.dark + '" stroke-opacity=".45" stroke-width="1.1"/>' +
+    '<text x="50" y="63.9" text-anchor="middle" font-size="' + fs + '" font-weight="700" fill="#5A5068"' + fit + '>' + escapeXml(label) + '</text>' +
+    '<rect x="18" y="73" width="15" height="13" rx="4" fill="' + p.win + '" stroke="' + p.dark + '" stroke-width="1.5" stroke-opacity=".5"/>' +
+    '<rect x="67" y="73" width="15" height="13" rx="4" fill="' + p.win + '" stroke="' + p.dark + '" stroke-width="1.5" stroke-opacity=".5"/>' +
+    '<path d="M25.5 74 v11 M19 79.5 h13 M74.5 74 v11 M68 79.5 h13" stroke="' + p.dark + '" stroke-width="1" opacity=".3"/>' +
+    '<rect x="42" y="75" width="16" height="28" rx="8" fill="' + p.door + '"/>' +
+    '<circle cx="54.4" cy="89" r="1.7" fill="#FFF6E6"/>' +
+    '<rect x="38.5" y="99" width="23" height="4" rx="2" fill="#FFFFFF" opacity=".55"/>' +
+    '</svg>';
+}
+function escapeXml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' }[c]));
+}
+/* 마을 소품 — 전부 인라인 SVG(인터넷 없어도 표시) */
+const VIL_EXTRA_PROPS = {
+  lake: {
+    w: 2.7,
+    art: '<svg viewBox="0 0 130 46"><ellipse cx="65" cy="27" rx="60" ry="16" fill="#8FD3E8"/>' +
+      '<ellipse cx="65" cy="25" rx="51" ry="12" fill="#B7E6F3" opacity=".78"/>' +
+      '<ellipse cx="42" cy="21" rx="13" ry="4" fill="#7FC0DC" opacity=".5"/>' +
+      '<ellipse cx="88" cy="32" rx="15" ry="4" fill="#7FC0DC" opacity=".42"/>' +
+      '<ellipse cx="99" cy="18" rx="6.5" ry="3" fill="#A8DE8E"/>' +
+      '<ellipse cx="30" cy="33" rx="5" ry="2.6" fill="#A8DE8E" opacity=".85"/>' +
+      '<g stroke="#6FAE5C" stroke-width="2" fill="none" stroke-linecap="round">' +
+      '<path d="M14 24 V12"/><path d="M14 15 l-5 -4"/><path d="M14 18 l5 -4"/>' +
+      '<path d="M120 26 V15"/><path d="M120 18 l-4 -4"/><path d="M120 21 l4 -3"/></g>' +
+      '<ellipse cx="65" cy="25" rx="51" ry="12" fill="none" stroke="#fff" stroke-width="1.4" opacity=".55"/></svg>'
+  }
+};
+
+
+/* 마을 바닥색 — 배경 그림 아래쪽 땅색과 이어져요 */
+const VIL_SOIL = {
+  spring: '#98D881', beach: '#F2D69B', night: '#3D6353',
+  autumn: '#D7A96D', winter: '#E6F1FC', rainbow: '#95D67F'
+};
+
+/* 노는 방식 — 걷지 않을 때 골고루 섞여요 */
+const VIL_IDLE = {
+  bounce: { label: '통통 뛰는 중', emo: '' },
+  dance: { label: '흔들흔들 춤추는 중', emo: '🎵' },
+  sing: { label: '노래하는 중', emo: '🎶' },
+  sparkle: { label: '반짝이는 중', emo: '✨' },
+  heart: { label: '신나 하는 중', emo: '💛' },
+  nap: { label: '낮잠 자는 중', emo: '💤' },
+  look: { label: '두리번거리는 중', emo: '' }
 };
 
 const VIL_LINES = [
@@ -5308,6 +5427,7 @@ const VIL_LINES = [
   () => '간식 먹고 싶다 🍪',
   () => '숨바꼭질 할 사람?',
   () => '여기 진짜 예쁘지? ✨',
+  () => '우리 집 구경할래?',
   (n, kid) => `${kid} 오늘도 최고! 💛`
 ];
 const VIL_SPECIAL_LINES = {
@@ -5318,7 +5438,8 @@ const VIL_SPECIAL_LINES = {
   elsa: '렛잇고~ ❄️', ariel: '바다에서 왔어 🐚'
 };
 
-let vilKid = null, vilSeed = 0, vilThemeId = '';
+let vilKid = null, vilSeed = 0, vilThemeId = '', vilKidName = '';
+const vilAnim = { pets: [], raf: 0, running: false, last: 0, u: 40, W: 720, gap: 24 };
 
 function vilRand(seed) {
   let a = seed >>> 0;
@@ -5332,6 +5453,7 @@ function vilRand(seed) {
 }
 function vilSize(c) { return VIL_SIZE[c.key] || 0.92; }
 function vilCanOpen(kidId) { const k = state.kids[kidId]; return !!k && Number(k.level) >= VILLAGE_LV; }
+function vilProp(kind) { return VIL_PROPS[kind] || VIL_EXTRA_PROPS[kind]; }
 
 /* 도감 창의 빌리지 버튼 — Lv.10 전에는 잠금 안내 */
 function updateVillageEntry(kidId) {
@@ -5346,7 +5468,7 @@ function updateVillageEntry(kidId) {
   btn.querySelector('.ve-ico').textContent = open ? '🏡' : '🔒';
   btn.querySelector('.ve-txt b').textContent = open ? '빌리지' : `빌리지 (Lv.${VILLAGE_LV} 해금)`;
   btn.querySelector('.ve-txt small').textContent = open
-    ? '여태 모은 친구들이 마을에서 신나게 놀고 있어요'
+    ? '여태 모은 친구들이 저마다 집에서 마을을 걸어 다녀요'
     : `레벨 ${VILLAGE_LV}이 되면 여태 모은 친구들이 노는 마을이 열려요 · ${left}레벨 남았어요`;
   btn.querySelector('.ve-go').textContent = open ? '들어가기 ›' : '잠김';
 }
@@ -5355,6 +5477,7 @@ function openVillage(kidId) {
   const k = state.kids[kidId];
   if (!k || Number(k.level) < VILLAGE_LV) return;
   vilKid = kidId;
+  vilKidName = k.name;
   if (vilThemeId === '') vilSeed = 0;
   openModal('#villageModal');
   renderVillage(true);
@@ -5463,7 +5586,7 @@ function vilFx(list, theme, rnd) {
   }
 }
 
-/* 친구를 콕 누르면 인사해요 */
+/* 친구를 콕 누르면 인사해요 — 걸어 다니는 중에도 그 자리에서 말풍선 */
 function vilSay(btn, c, kidName) {
   btn.querySelectorAll('.vil-bubble').forEach(b => b.remove());
   const special = VIL_SPECIAL_LINES[c.key];
@@ -5497,124 +5620,409 @@ function vilSay(btn, c, kidName) {
   }, 2100);
 }
 
-/* 마을 그리기 — 열 때마다 새 시드로 배경·소품·친구 자리·행동을 다시 섞어요 */
+/* 마을 크기 맞추기 — 친구가 많아지면 집·친구를 조금씩 줄이고 마을을 조금씩 키워요 */
+const VIL_HOUSE_W = 1.38;          /* 집 너비 (--u 배수) */
+const VIL_HOUSE_H = VIL_HOUSE_W * 1.09;
+function vilNeedH(u, rows, W) {
+  const hh = u * VIL_HOUSE_H;
+  return W * 0.33 + u * 0.30 + (rows - 1) * (hh + u * 1.02) + hh + u * 0.98;
+}
+function vilFit(n, W) {
+  const narrow = W < 520;
+  const vh = window.innerHeight || 900;
+  const base = narrow ? Math.min(32, Math.max(21, W * 0.095)) : Math.min(42, Math.max(26, W * 0.052));
+  const maxH = narrow ? Math.max(320, vh * 0.70) : Math.max(340, Math.min(vh * 0.72, W * 0.95));
+  let u = base, cand = null;
+  for (let i = 0; i < 26; i++) {
+    const margin = u * 1.75;
+    const perRow = Math.max(2, Math.floor((W - margin * 2) / (u * (VIL_HOUSE_W + 0.62))));
+    const rows = Math.max(1, Math.ceil(Math.max(1, n) / perRow));
+    const H = vilNeedH(u, rows, W);
+    const fits = H <= maxH + 0.5;
+    cand = { u, rows, perRow, H, fits };
+    if (fits) break;
+    u *= 0.955;
+    if (u < (narrow ? 12 : 15)) break;
+  }
+  return cand;
+}
+
+/* 집 사이가 최소 간격보다 가깝지 않게 자리를 고르게 펴요 */
+function vilSpread(xs, lo, hi, minGap) {
+  const out = xs.slice().sort((a, b) => a - b);
+  for (let i = 0; i < out.length; i++) out[i] = Math.min(hi, Math.max(lo, out[i]));
+  for (let i = 1; i < out.length; i++) if (out[i] - out[i - 1] < minGap) out[i] = out[i - 1] + minGap;
+  for (let i = out.length - 1; i >= 0; i--) {
+    const cap = i === out.length - 1 ? hi : out[i + 1] - minGap;
+    if (out[i] > cap) out[i] = cap;
+  }
+  if (out.length > 1 && out[0] < lo - 0.5) {
+    const span = (hi - lo) / (out.length - 1);
+    for (let i = 0; i < out.length; i++) out[i] = lo + span * i;
+  } else if (out.length === 1) {
+    out[0] = (lo + hi) / 2;
+  }
+  return out;
+}
+
+/* 마을 그리기 — 열 때마다 새 시드로 테마·집 배치를 다시 섞어요 */
 function renderVillage(newSeed) {
   const k = state.kids[vilKid];
   const stage = $('#vilStage'), world = $('#vilWorld');
   if (!k || !stage || !world) return;
   if (!vilCanOpen(vilKid)) return;
+  vilStopLoop();
   if (newSeed) vilSeed = ((Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 1e9)) >>> 0;
   const rnd = vilRand(vilSeed);
 
-  const pool = VIL_THEMES.filter(t => t.id !== vilThemeId);
-  const theme = pool[Math.floor(rnd() * pool.length)] || VIL_THEMES[0];
-  vilThemeId = theme.id;
+  /* 테마 — '다른 모습 보기'면 지금 테마를 뺀 나머지에서 고르고, 다시 그리기(창 크기 변경)는 그대로 */
+  let theme;
+  if (newSeed || !vilThemeId) {
+    const pool = VIL_THEMES.filter(t => t.id !== vilThemeId);
+    theme = pool[Math.floor(rnd() * pool.length)] || VIL_THEMES[0];
+    vilThemeId = theme.id;
+  } else {
+    theme = VIL_THEMES.find(t => t.id === vilThemeId) || VIL_THEMES[0];
+  }
 
-  const friends = k.dexOpen.map(key => CREATURE_MAP[key]).filter(Boolean)
-    .map(c => ({ c, s: vilSize(c) }))
-    .sort((a, b) => b.s - a.s);
-
-  $('#vilBg').innerHTML = theme.bg;
-  vilFx(theme.fx, theme, rnd);
-  world.replaceChildren();
+  /* 여태 레벨로 해금한 친구만 — 저장된 목록이 레벨보다 많아도 레벨만큼만 나와요 (Lv.10이면 13명) */
+  const seq = kidDexSeq(vilKid);
+  const openKeys = new Set(Array.isArray(k.dexOpen) ? k.dexOpen : []);
+  const goal = Math.max(STARTER_KEYS.length, dexGoal(vilKid, k.level));
+  let friends = seq.filter(c => openKeys.has(c.key));
+  if (friends.length > goal) friends = friends.slice(0, goal);
+  friends = friends.map(c => ({ c, s: vilSize(c) })).sort((a, b) => b.s - a.s);
 
   const W = stage.clientWidth || 720;
-  const narrow = W < 470;
-  const g = theme.ground;
-  /* 친구가 적으면 줄 수를 줄여 한 줄에 조금 더 넓게 (큰 화면 4줄 · 폰 5줄까지) */
-  const nb = Math.max(2, Math.min(narrow ? 5 : 4, Math.ceil(friends.length / (narrow ? 4 : 6))));
-  const startY = g + 0.045;
-  const endY = Math.min(0.965, startY + 0.30);
-  const bandTops = Array.from({ length: nb }, (_, i) => nb === 1 ? startY : startY + (endY - startY) * i / (nb - 1));
-  const bandScales = bandTops.map((_, i) => nb === 1 ? 0.95 : 0.84 + 0.22 * i / (nb - 1));
+  const fit = vilFit(friends.length, W);
+  const u = fit.u;
+  const hw = u * VIL_HOUSE_W, hh = u * VIL_HOUSE_H;
+  const rows = Math.max(1, Math.min(fit.rows, friends.length || 1));
+  const skyH = Math.round(W * 0.33);
+  const H = Math.round(vilNeedH(u, rows, W));
+  stage.style.height = H + 'px';
+  stage.style.setProperty('--u', u.toFixed(2) + 'px');
 
-  /* 소품 배치 — 같은 소품이 잔뜩 깔리지 않도록 한 바퀴 돌며 고르고, 친구들을 가리지 않게 뒤쪽에 그려요 */
-  const nProps = 6 + Math.floor(rnd() * 3);
-  const kinds = [theme.props[0]];
-  const bag = theme.props.slice(1);
-  while (kinds.length < nProps && theme.props.length) {
-    if (!bag.length) bag.push(...theme.props.slice(1));
-    kinds.push(bag.splice(Math.floor(rnd() * bag.length), 1)[0]);
+  const x0 = u * 1.75, x1 = W - u * 1.75;
+  const laneLo = u * 0.95, laneHi = W - u * 0.95;
+  const laneDx = u * 0.40;
+  const bandTop = skyH + u * 0.30;
+  const rowGap = hh + u * 1.02;
+
+  /* 배경 — 위쪽은 그림(찬 소나무·노을·별), 아래는 그 땅색으로 이어지는 마을 바닥 */
+  const soil = VIL_SOIL[theme.id] || '#98D881';
+  $('#vilBg').innerHTML = `<div class="vil-sky" style="height:${skyH}px">${theme.bg}</div>` +
+    `<div class="vil-ground" style="top:${skyH}px;background:linear-gradient(180deg,${soil} 0%,${soil} 58%,rgba(52,40,80,.07) 100%)"></div>`;
+  vilFx(theme.fx, theme, rnd);
+  world.replaceChildren();
+  vilAnim.pets = [];
+  vilAnim.u = u;
+  vilAnim.W = W;
+  vilAnim.gap = u * 0.66;          /* 친구 사이 최소 빈틈 */
+
+  /* 줄마다 집 자리 — 큰 친구가 뒤쪽 줄에 서요 */
+  const groups = [];
+  {
+    let left = friends.length, i = 0;
+    for (let r = 0; r < rows; r++) {
+      const n = Math.max(1, Math.ceil(left / (rows - r)));
+      groups.push(friends.slice(i, i + n));
+      i += n; left -= n;
+    }
   }
-  kinds.forEach((kind, i) => {
-    const def = VIL_PROPS[kind];
+  const rowInfo = groups.map((group, r) => {
+    const base = bandTop + hh + r * rowGap;
+    const n = group.length;
+    const slot = (x1 - x0) / Math.max(1, n);
+    let xs = group.map((_, i) => x0 + slot * (i + 0.5) + (rnd() - 0.5) * Math.min(slot * 0.12, u * 0.35));
+    xs = vilSpread(xs, x0 + hw / 2, x1 - hw / 2, hw + u * 0.55);
+    return { group, base, xs };
+  });
+
+  /* ── 길 · 횡단보도 ── */
+  rowInfo.forEach(({ base }, r) => {
+    const road = document.createElement('div');
+    road.className = 'vil-road';
+    road.style.cssText = `left:${(u * 0.4).toFixed(1)}px;top:${(base + u * 0.12).toFixed(1)}px;` +
+      `width:${(W - u * 0.8).toFixed(1)}px;height:${(u * 0.56).toFixed(1)}px;border-radius:${(u * 0.28).toFixed(1)}px`;
+    world.appendChild(road);
+    const crossAt = r % 2 === 0 ? [0.24, 0.76] : [0.5, 0.88];
+    crossAt.forEach(fx => {
+      const c = document.createElement('div');
+      c.className = 'vil-cross';
+      c.style.cssText = `left:${(W * fx - u * 0.55).toFixed(1)}px;top:${(base + u * 0.13).toFixed(1)}px;` +
+        `width:${(u * 1.1).toFixed(1)}px;height:${(u * 0.54).toFixed(1)}px`;
+      world.appendChild(c);
+    });
+  });
+
+  /* ── 집 ── */
+  rowInfo.forEach(({ group, base, xs }) => {
+    group.forEach((it, i) => {
+      const el = document.createElement('div');
+      el.className = 'vil-house';
+      el.dataset.key = it.c.key;
+      el.style.cssText = `left:${xs[i].toFixed(1)}px;top:${base.toFixed(1)}px;` +
+        `--hw:${VIL_HOUSE_W.toFixed(3)};--z:${Math.round(base * 2.2)}`;
+      el.innerHTML = vilHouseArt(it.c.key, it.c.name);
+      world.appendChild(el);
+    });
+  });
+
+  /* ── 집 사이 빈 곳 — 호수 · 나무 · 풀꽃 ── */
+  const gaps = [];
+  rowInfo.forEach(({ base, xs }) => {
+    const edges = [x0 - hw / 2].concat(xs, [x1 + hw / 2]);
+    for (let i = 0; i < edges.length - 1; i++) {
+      const a = edges[i] + (i === 0 ? 0 : hw / 2), b = edges[i + 1] - (i === edges.length - 2 ? 0 : hw / 2);
+      if (b - a > u * 0.7) gaps.push({ base, a, b, w: b - a });
+    }
+  });
+  gaps.sort((p, q) => q.w - p.w);
+  const putProp = (kind, x, baseY, width, zBack) => {
+    const def = vilProp(kind);
     if (!def) return;
-    const depth = i === 0 ? rnd() * 0.3 : rnd();
-    const y = (g + 0.035 + depth * (0.97 - g - 0.035)) * 100;
     const el = document.createElement('span');
     el.className = 'vil-prop';
     el.dataset.kind = kind;
-    const w = (def.w * (0.78 + depth * 0.5 + rnd() * 0.12)).toFixed(2);
-    el.style.cssText = `left:${(4 + rnd() * 92).toFixed(1)}%;top:${y.toFixed(1)}%;width:calc(var(--u) * ${w});z-index:${Math.round(y * 2.2) - 4}`;
+    el.style.cssText = `left:${x.toFixed(1)}px;top:${baseY.toFixed(1)}px;width:${width.toFixed(1)}px;` +
+      `z-index:${Math.max(6, Math.round(baseY * 2.2) - (zBack ? 5 : 3))}`;
     el.innerHTML = def.art;
     world.appendChild(el);
-  });
-
-  /* 친구들 — 큰 친구는 뒤쪽 줄에, 작은 친구는 앞쪽 줄에 (서로 가리지 않게) */
-  const groups = Array.from({ length: nb }, () => []);
-  friends.forEach((it, i) => {
-    groups[Math.min(nb - 1, Math.floor(i * nb / friends.length))].push(it);
-  });
-
-  const kidName = k.name;
-  groups.forEach((group, bi) => {
-    for (let i = group.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      const t = group[i]; group[i] = group[j]; group[j] = t;
+  };
+  /* 호수 하나 — 가장 넓은 빈 곳에 */
+  const lakeGap = gaps.length ? gaps[0] : null;
+  if (lakeGap) {
+    putProp('lake', (lakeGap.a + lakeGap.b) / 2, lakeGap.base + u * 0.10,
+      Math.min(lakeGap.w * 0.96, u * 3.5), true);
+  }
+  /* 나무 — 마을 뒤쪽(첫 줄 위)과 집 사이 빈 곳에 */
+  const treeKinds = theme.props.filter(p => p === 'tree' || p === 'pine' || p === 'snowpine' || p === 'palm');
+  const trees = treeKinds.length ? treeKinds : ['tree'];
+  putProp(trees[0], u * 1.05 + rnd() * u * 0.3, bandTop + u * 0.16, u * 1.0, true);
+  putProp(trees[trees.length - 1], W - u * 1.05 - rnd() * u * 0.3, bandTop + u * 0.16, u * 0.92, true);
+  const freeGaps = gaps.filter(g => g !== lakeGap && g.w > u * 1.0);
+  for (let i = 0; i < 2 && freeGaps.length; i++) {
+    const g = freeGaps.splice(Math.floor(rnd() * freeGaps.length), 1)[0];
+    const w = Math.min(g.w * 0.7, u * 1.0);
+    putProp(trees[i % trees.length], g.a + g.w / 2 + (rnd() - 0.5) * (g.w - w) * 0.6, g.base + u * 0.06, w, true);
+  }
+  /* 길가 풀꽃 — 집이 없는 자리에 작게 */
+  const weedKinds = ['bush', 'flowers'].filter(p => VIL_PROPS[p]);
+  rowInfo.forEach(({ base, xs }) => {
+    if (!weedKinds.length) return;
+    const free = [];
+    let cur = u * 0.7;
+    xs.forEach(x => {
+      if (x - hw / 2 - cur > u * 0.55) free.push([cur, x - hw / 2]);
+      cur = Math.max(cur, x + hw / 2);
+    });
+    if (W - u * 0.7 - cur > u * 0.55) free.push([cur, W - u * 0.7]);
+    for (let i = 0; i < 2 && free.length; i++) {
+      const f = free.splice(Math.floor(rnd() * free.length), 1)[0];
+      const cx = f[0] + (f[1] - f[0]) * (0.3 + rnd() * 0.4);
+      putProp(weedKinds[Math.floor(rnd() * weedKinds.length)], cx, base + u * 0.04,
+        Math.min(u * 0.55, (f[1] - f[0]) * 0.7), true);
     }
-    const n = group.length || 1;
+  });
+
+  /* 테마 소품 — 집 사이 빈 곳에 작게 */
+  const bag = theme.props.filter(p => p !== 'hut' && p !== 'pond' && trees.indexOf(p) < 0);
+  for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); const t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+  const openGaps = gaps.filter(g => g.w > u * 0.8);
+  bag.slice(0, 6).forEach((kind, i) => {
+    const def = vilProp(kind);
+    if (!def) return;
+    const g = openGaps.length ? openGaps[Math.floor(rnd() * openGaps.length)] : null;
+    if (g) {
+      const w = Math.min(g.w * 0.7, u * def.w * 0.95);
+      putProp(kind, g.a + g.w / 2 + (rnd() - 0.5) * (g.w - w) * 0.55, g.base + u * 0.05, w, false);
+    } else {
+      putProp(kind, x0 + rnd() * (x1 - x0), rowInfo[i % rowInfo.length].base + u * 0.05, u * def.w * 0.85, false);
+    }
+  });
+
+  /* ── 친구들 — 자기 집 앞 길에서 걷고 쉬어요 ── */
+  rowInfo.forEach(({ group, base, xs }, r) => {
+    const laneY = base + laneDx;
     group.forEach((it, i) => {
-      const slotX = (i + 0.5) / n * 100;
-      const x = Math.min(93, Math.max(7, slotX + (rnd() - 0.5) * (30 / n)));
-      const top = bandTops[bi] * 100 + (rnd() - 0.5) * 1.8;
-      const scale = it.s * bandScales[bi];
-      const act = vilPickAct(rnd);
-      const dur = (act.dur[0] + rnd() * (act.dur[1] - act.dur[0])).toFixed(2);
+      const size = u * 0.82 * it.s;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `vil-pet act-${act.key}`;
+      btn.className = 'vil-pet';
       btn.dataset.key = it.c.key;
-      btn.setAttribute('aria-label', `${it.c.name} — ${act.label}`);
       btn.title = it.c.name;
-      btn.style.cssText = `left:${x.toFixed(1)}%;top:${top.toFixed(1)}%;--s:${scale.toFixed(3)};--z:${Math.round(top * 2.2) + 1};--dur:${dur}s;--del:-${(rnd() * 2.5).toFixed(2)}s`;
+      btn.style.cssText = `left:${xs[i].toFixed(1)}px;top:${laneY.toFixed(1)}px;` +
+        `--s:${(size / u).toFixed(3)};--z:${Math.round(laneY * 2.2) + 1}`;
       const shadow = document.createElement('i');
       shadow.className = 'vil-shadow';
       shadow.setAttribute('aria-hidden', 'true');
       const inner = document.createElement('span');
       inner.className = 'vil-in';
+      const flip = document.createElement('span');
+      flip.className = 'vil-flip';
       const art = artBox(it.c, { lazy: true });
       if (it.c.img && it.c.img.indexOf('wishcat') >= 0) art.classList.add('vil-sticker');
-      inner.appendChild(art);
+      flip.appendChild(art);
+      inner.appendChild(flip);
       btn.append(shadow, inner);
-      if (act.emo) {
-        const emo = document.createElement('span');
-        emo.className = 'vil-emo';
-        emo.setAttribute('aria-hidden', 'true');
-        emo.textContent = act.emo;
-        emo.style.animationDelay = '-' + (rnd() * 3).toFixed(1) + 's';
-        btn.appendChild(emo);
-      }
-      btn.addEventListener('click', e => { e.stopPropagation(); vilSay(btn, it.c, kidName); });
+      btn.addEventListener('click', e => { e.stopPropagation(); vilSay(btn, it.c, vilKidName); });
       world.appendChild(btn);
+
+      const p = {
+        el: btn, inner, flip, key: it.c.key, name: it.c.name, c: it.c,
+        row: r, x: xs[i], laneY, w: Math.max(size, u * 0.45),
+        homeX: Math.min(W - size / 2 - 2, Math.max(size / 2 + 2, xs[i] + (rnd() < 0.5 ? -1 : 1) * hw * 0.42)),
+        laneLo: Math.max(laneLo, size / 2 + 2), laneHi: Math.min(laneHi, W - size / 2 - 2),
+        dir: rnd() < 0.5 ? -1 : 1,
+        speed: u * (0.5 + rnd() * 0.5),
+        target: xs[i], state: 'pause', tUntil: performance.now() + 150 + rnd() * 2400
+      };
+      if (p.laneHi < p.laneLo + 1) p.laneHi = p.laneLo + 1;
+      vilSetFacing(p);
+      vilSetIdle(p, rnd);
+      vilAnim.pets.push(p);
     });
   });
 
   $('#vilNote').textContent = `${theme.emoji} ${theme.name}`;
-  $('#villageTitle').innerHTML = `${escapeHtml(kidName)}의 빌리지<small>${escapeHtml(theme.name)} · 친구 ${friends.length}명이 놀고 있어요</small>`;
+  $('#villageTitle').innerHTML = `${escapeHtml(k.name)}의 빌리지<small>${escapeHtml(theme.name)} · 친구 ${friends.length}명이 저마다 집에서 지내요</small>`;
   const cnt = $('#vilCount');
-  if (cnt) cnt.textContent = `친구 ${friends.length}명 · 친구를 콕 눌러 보세요`;
+  if (cnt) cnt.textContent = `친구 ${friends.length}명 · 집 앞 길을 걸어 다녀요 · 콕 누르면 인사해요`;
+  vilStartLoop();
 }
 
-function vilPickAct(rnd) {
-  const keys = Object.keys(VIL_ACTS);
-  const total = keys.reduce((s, k) => s + VIL_ACTS[k].w, 0);
-  let r = rnd() * total;
-  for (const key of keys) {
-    r -= VIL_ACTS[key].w;
-    if (r <= 0) return { key, label: VIL_ACTS[key].label, emo: VIL_ACTS[key].emo, dur: VIL_ACTS[key].dur };
-  }
-  return { key: 'bounce', label: VIL_ACTS.bounce.label, emo: '', dur: VIL_ACTS.bounce.dur };
+/* ── 걷기 ──────────────────────────────────────────────── */
+function vilSetFacing(p) {
+  p.el.style.setProperty('--fx', p.dir < 0 ? '-1' : '1');
 }
+function vilClearAct(p) {
+  Array.from(p.el.classList).forEach(c => { if (c.indexOf('act-') === 0) p.el.classList.remove(c); });
+  const emo = p.el.querySelector('.vil-emo');
+  if (emo) emo.remove();
+}
+function vilSetIdle(p, rnd) {
+  p.el.classList.remove('walking');
+  vilClearAct(p);
+  const keys = Object.keys(VIL_IDLE);
+  const key = keys[Math.floor((typeof rnd === 'function' ? rnd() : Math.random()) * keys.length)] || 'look';
+  const a = VIL_IDLE[key];
+  p.el.classList.add('act-' + key);
+  p.el.style.setProperty('--dur', (1.8 + Math.random() * 1.8).toFixed(2) + 's');
+  if (a.emo) {
+    const emo = document.createElement('span');
+    emo.className = 'vil-emo';
+    emo.setAttribute('aria-hidden', 'true');
+    emo.textContent = a.emo;
+    emo.style.animationDelay = '-' + (Math.random() * 3).toFixed(1) + 's';
+    p.el.appendChild(emo);
+  }
+  p.el.setAttribute('aria-label', `${p.name} — ${a.label}`);
+}
+function vilBlocker(p) {
+  const need = (o) => (p.w + o.w) / 2 + vilAnim.gap;
+  let worst = null, worstD = Infinity;
+  for (const o of vilAnim.pets) {
+    if (o === p || o.row !== p.row) continue;
+    const dx = (o.x - p.x) * p.dir;
+    if (dx <= 0) continue;
+    if (dx < need(o) && dx < worstD) { worst = o; worstD = dx; }
+  }
+  return worst;
+}
+function vilClearAt(p, x, others) {
+  let clear = Infinity;
+  for (const o of others) clear = Math.min(clear, Math.abs(x - o.x) - (p.w + o.w) / 2);
+  return clear;
+}
+function vilChoose(p) {
+  const u = vilAnim.u;
+  const others = vilAnim.pets.filter(o => o !== p && o.row === p.row);
+  const home = Math.random() < 0.24 ? p.homeX : null;
+  let best = null, bestScore = -1e9;
+  for (let i = 0; i < 16; i++) {
+    const x = (i === 0 && home != null) ? home : p.laneLo + Math.random() * (p.laneHi - p.laneLo);
+    if (Math.abs(x - p.x) < u * 1.0) continue;
+    const clear = vilClearAt(p, x, others);
+    if (clear < vilAnim.gap * 1.1) continue;
+    const score = Math.min(clear, u * 4.5) + Math.random() * u * 0.9 - Math.abs(x - p.x) * 0.05;
+    if (score > bestScore) { bestScore = score; best = x; }
+  }
+  return best;
+}
+function vilGo(p, now) {
+  const x = vilChoose(p);
+  if (x == null || Math.abs(x - p.x) < 0.6) {
+    p.tUntil = now + 1200 + Math.random() * 1800;
+    return;
+  }
+  p.target = x;
+  p.dir = x > p.x ? 1 : -1;
+  p.speed = vilAnim.u * (0.5 + Math.random() * 0.55);
+  p.state = 'walk';
+  p.el.classList.add('walking');
+  vilSetFacing(p);
+  vilClearAct(p);
+  p.el.setAttribute('aria-label', `${p.name} — 걷고 있어요`);
+}
+function vilTick(ts) {
+  if (!vilAnim.running) return;
+  const modal = document.getElementById('villageModal');
+  if (!modal || !modal.classList.contains('open')) { vilStopLoop(); return; }
+  const now = ts || performance.now();
+  const dt = vilAnim.last ? Math.min(0.06, (now - vilAnim.last) / 1000) : 0.016;
+  vilAnim.last = now;
+
+  for (const p of vilAnim.pets) {
+    if (p.state === 'walk') {
+      if (vilBlocker(p)) {
+        p.state = 'pause';
+        p.tUntil = now + 900 + Math.random() * 1800;
+        p.dir = -p.dir;
+        vilSetFacing(p);
+        vilSetIdle(p, Math.random);
+        continue;
+      }
+      let nx = p.x + p.dir * p.speed * dt;
+      let arrived = false;
+      if (p.dir > 0 ? nx >= p.target : nx <= p.target) { nx = p.target; arrived = true; }
+      p.x = nx;
+      if (p.x < p.laneLo) { p.x = p.laneLo; p.dir = 1; vilSetFacing(p); }
+      if (p.x > p.laneHi) { p.x = p.laneHi; p.dir = -1; vilSetFacing(p); }
+      p.el.style.left = p.x.toFixed(1) + 'px';
+      if (arrived) {
+        p.state = 'pause';
+        p.tUntil = now + 1500 + Math.random() * 3400;
+        vilSetIdle(p, Math.random);
+      }
+    } else if (now >= p.tUntil) {
+      vilGo(p, now);
+    }
+  }
+  vilAnim.raf = requestAnimationFrame(vilTick);
+}
+function vilStartLoop() {
+  if (vilAnim.running) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  vilAnim.running = true;
+  vilAnim.last = 0;
+  vilAnim.raf = requestAnimationFrame(vilTick);
+}
+function vilStopLoop() {
+  vilAnim.running = false;
+  if (vilAnim.raf) cancelAnimationFrame(vilAnim.raf);
+  vilAnim.raf = 0;
+}
+/* 창 크기가 바뀌면 마을을 같은 테마로 다시 맞춰요 */
+let vilResizeTimer = 0;
+window.addEventListener('resize', () => {
+  if (!vilKid) return;
+  const m = document.getElementById('villageModal');
+  if (!m || !m.classList.contains('open')) return;
+  clearTimeout(vilResizeTimer);
+  vilResizeTimer = setTimeout(() => renderVillage(false), 240);
+});
+
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
