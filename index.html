@@ -5334,6 +5334,11 @@ const VIL_THEMES = [
 /* 노는 방식 — 열 때마다 골고루 섞여요 */
 
 /* ── 집 · 길 · 호수 ───────────────────────────────────────── */
+function vilMix(a, b, t) {
+  const pa = [1, 3, 5].map(i => parseInt(a.substr(i, 2), 16));
+  const pb = [1, 3, 5].map(i => parseInt(b.substr(i, 2), 16));
+  return '#' + pa.map((v, i) => Math.round(v + (pb[i] - v) * t).toString(16).padStart(2, '0')).join('');
+}
 /* 집 색감 — 친구마다 늘 같은 집이 되도록 key 해시로 고정해요 */
 const VIL_HOUSE_PALS = [
   { wall: '#FFF3DE', roof: '#EF8D74', dark: '#D9715A', door: '#A9764E', win: '#C7E7F8' },
@@ -5712,8 +5717,11 @@ function renderVillage(newSeed) {
 
   /* 배경 — 위쪽은 그림(찬 소나무·노을·별), 아래는 그 땅색으로 이어지는 마을 바닥 */
   const soil = VIL_SOIL[theme.id] || '#98D881';
+  const soilUp = vilMix(soil, '#ffffff', 0.22);
   $('#vilBg').innerHTML = `<div class="vil-sky" style="height:${skyH}px">${theme.bg}</div>` +
-    `<div class="vil-ground" style="top:${skyH}px;background:linear-gradient(180deg,${soil} 0%,${soil} 58%,rgba(52,40,80,.07) 100%)"></div>`;
+    `<div class="vil-ground" style="top:${skyH}px;background:` +
+    `linear-gradient(180deg,${soilUp} 0%,${soil} 42%,${soil} 100%),` +
+    `linear-gradient(180deg,rgba(52,40,80,0) 55%,rgba(52,40,80,.07) 100%)"></div>`;
   vilFx(theme.fx, theme, rnd);
   world.replaceChildren();
   vilAnim.pets = [];
