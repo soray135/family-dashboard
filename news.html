@@ -58,7 +58,7 @@ a{ color:#0f2557; }
 }
 
 /* ── 종이 ── */
-.stage{ width:210mm; margin:16px auto 40px; }
+.stage{ width:210mm; margin:16px auto 10px; }
 .paper{
   position:relative;
   width:210mm; height:296.8mm;
@@ -298,11 +298,64 @@ a{ color:#0f2557; }
 }
 .err b{ color:#0f2557; }
 
+/* ── 신문 맨 아래: '다 읽었어요' 버튼 (화면에서만 · 인쇄에서는 안 보임) ── */
+.foot{
+  position:relative;
+  width:210mm; max-width:100%; margin:10px auto 44px;
+  display:flex; flex-direction:column; align-items:center; gap:9px;
+  padding:16px 18px 14px;
+  background:#fff; border:1px solid #dfe3ea; border-radius:14px;
+  box-shadow:0 10px 26px rgba(20,30,60,.10);
+}
+.foot .rd{
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-width:250px; padding:13px 32px;
+  border:0; border-radius:14px; cursor:pointer;
+  background:linear-gradient(180deg,#173a7a 0%,#0f2557 100%);
+  color:#fff; font:inherit; font-size:16px; font-weight:800; letter-spacing:-.02em;
+  box-shadow:0 6px 16px rgba(15,37,87,.28), inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .12s ease, box-shadow .18s ease, background .22s ease, color .22s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.foot .rd:hover{ transform:translateY(-1px); box-shadow:0 10px 22px rgba(15,37,87,.34), inset 0 1px 0 rgba(255,255,255,.18); }
+.foot .rd:active{ transform:translateY(1px) scale(.985); }
+.foot .rd:focus-visible{ outline:3px solid #9db8ef; outline-offset:3px; }
+.foot .rd .ico{ font-size:1.1em; line-height:1; }
+.foot .rd[aria-pressed="true"]{
+  background:linear-gradient(180deg,#128a55 0%,#0a6b40 100%);
+  box-shadow:0 6px 16px rgba(10,107,64,.30), inset 0 1px 0 rgba(255,255,255,.20);
+}
+.foot .rd.readpop{ animation:rdPop .52s cubic-bezier(.2,.9,.3,1.3); }
+@keyframes rdPop{ 0%{ transform:scale(1); } 38%{ transform:scale(1.07); } 100%{ transform:scale(1); } }
+.foot .note{ margin:0; font-size:12.5px; font-weight:650; line-height:1.45; color:#6b7280; text-align:center; }
+.foot .note b{ color:#0f2557; }
+.foot .spark{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:3; }
+.foot .st{
+  position:absolute; font-size:17px; line-height:1;
+  animation:stPop 1s ease-out forwards;
+  will-change:transform, opacity;
+}
+@keyframes stPop{
+  0%{ opacity:0; transform:translate(-50%,-50%) scale(.4) rotate(-14deg); }
+  22%{ opacity:1; }
+  68%{ opacity:1; }
+  100%{ opacity:0; transform:translate(-50%,-150%) scale(1.18) rotate(12deg); }
+}
+@media (max-width:560px){
+  .foot{ padding:13px 12px 12px; gap:8px; }
+  .foot .rd{ min-width:0; width:100%; padding:13px 16px; font-size:15.5px; }
+  .foot .note{ font-size:11.8px; }
+}
+@media (prefers-reduced-motion:reduce){
+  .foot .rd.readpop{ animation:none; }
+  .foot .st{ animation-duration:.01s; }
+}
+
 /* ── 인쇄 ── */
 @page{ size:A4; margin:0; }
 @media print{
   body{ background:#fff; }
-  .bar,.pop{ display:none !important; }
+  .bar,.pop,.foot{ display:none !important; }
   .stage{ width:210mm; margin:0; height:auto; }
   .paper{
     width:210mm; height:296.8mm; box-shadow:none; transform:none !important;
@@ -327,6 +380,14 @@ a{ color:#0f2557; }
   <article class="paper" id="paper" aria-live="polite">
     <div class="pad" id="pad"></div>
   </article>
+</div>
+
+<div class="foot" id="foot">
+  <div class="spark" id="spark" aria-hidden="true"></div>
+  <button type="button" class="rd" id="readBtn" aria-pressed="false">
+    <span class="ico" aria-hidden="true">📰</span><span class="txt">다 읽었어요!</span>
+  </button>
+  <p class="note" id="readNote" aria-live="polite"></p>
 </div>
 
 <div class="err" id="err" hidden></div>
@@ -537,6 +598,7 @@ function render(ed, cut){
   }
   bindDict();
   fitScreen();
+  renderRead(ed.date);
 }
 
 /* 글이 한 장에 꼭 들어가도록 본문 크기를 조금씩 줄여 봅니다 */
@@ -555,6 +617,7 @@ function fitScreen(){
   if (window.matchMedia('print').matches) return;
   const stage = document.getElementById('stage');
   const paper = document.getElementById('paper');
+  const foot = document.getElementById('foot');
   paper.style.transform = '';
   stage.style.height = '';
   const avail = Math.min((document.documentElement.clientWidth || window.innerWidth) - 16, 900);
@@ -568,7 +631,73 @@ function fitScreen(){
   } else {
     stage.style.width = '210mm';
   }
+  /* 아래 '다 읽었어요' 버튼도 종이와 폭을 맞춥니다 */
+  if (foot) foot.style.width = (k < 1 ? (w * k) + 'px' : '210mm');
 }
+
+/* ── 신문 맨 아래 '다 읽었어요' 버튼 ──
+   · 읽은 호는 이 기기에 localStorage 로 남겨 둡니다(kidsNewsRead: {날짜: 눌렀을 때 시각})
+   · file:// 로 연 단독 파일에서는 저장이 막힐 수 있어서, 그때도 화면에서는 눌린 채로 동작합니다 */
+const READ_KEY = 'kidsNewsRead';
+let readSeen = (() => { try { return JSON.parse(localStorage.getItem(READ_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+let readDate = null;
+function saveRead(){
+  try { localStorage.setItem(READ_KEY, JSON.stringify(readSeen)); return true; } catch (e) { return false; }
+}
+function renderRead(date){
+  readDate = date;
+  const btn = document.getElementById('readBtn');
+  if (!btn) return;
+  const done = !!readSeen[date];
+  btn.setAttribute('aria-pressed', done ? 'true' : 'false');
+  btn.querySelector('.ico').textContent = done ? '✅' : '📰';
+  btn.querySelector('.txt').textContent = done ? '신문 다 읽었어요!' : '다 읽었어요!';
+  document.getElementById('readNote').innerHTML = done
+    ? '<b>' + date + '</b> 신문은 다 읽었어요! 다시 누르면 표시를 풀 수 있어요.'
+    : '끝까지 다 읽었으면 이 버튼을 눌러요. 누른 호는 이 기기에 기록돼요.';
+}
+function sparkle(){
+  const host = document.getElementById('spark');
+  const foot = document.getElementById('foot');
+  const btn = document.getElementById('readBtn');
+  if (!host || !foot || !btn) return;
+  const fr = foot.getBoundingClientRect(), br = btn.getBoundingClientRect();
+  const cx = br.left - fr.left + br.width / 2, cy = br.top - fr.top + br.height / 2;
+  const stars = ['✨', '⭐', '🌟', '✦', '💫'];
+  host.innerHTML = '';
+  for (let i = 0; i < 14; i++){
+    const s = document.createElement('span');
+    s.className = 'st';
+    s.textContent = stars[i % stars.length];
+    const a = Math.random() * Math.PI * 2, d = 34 + Math.random() * 62;
+    s.style.left = (cx + Math.cos(a) * d * 1.7).toFixed(1) + 'px';
+    s.style.top = (cy + Math.sin(a) * d * 0.62).toFixed(1) + 'px';
+    s.style.animationDelay = (Math.random() * 0.18).toFixed(2) + 's';
+    s.style.fontSize = (13 + Math.random() * 8).toFixed(1) + 'px';
+    host.appendChild(s);
+  }
+  setTimeout(() => { host.innerHTML = ''; }, 1500);
+}
+function toggleRead(){
+  if (!readDate) return;
+  const btn = document.getElementById('readBtn');
+  const wasDone = !!readSeen[readDate];
+  if (wasDone) delete readSeen[readDate];
+  else readSeen[readDate] = new Date().toISOString();
+  /* 오래된 기록은 60호까지만 남깁니다 */
+  const keys = Object.keys(readSeen).sort();
+  while (keys.length > 60) delete readSeen[keys.shift()];
+  saveRead();
+  renderRead(readDate);
+  if (btn && !wasDone){
+    btn.classList.remove('readpop');
+    void btn.offsetWidth;
+    btn.classList.add('readpop');
+    sparkle();
+  }
+}
+const readBtnEl = document.getElementById('readBtn');
+if (readBtnEl) readBtnEl.addEventListener('click', toggleRead);
 
 /* 낱말을 누르면 뜻 풍선 */
 const pop = document.getElementById('pop');
