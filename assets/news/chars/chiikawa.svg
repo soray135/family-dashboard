@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="치이카와">
+  <g stroke="#5A4A44" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 귀 -->
+    <circle cx="64" cy="62" r="20" fill="#FFFFFF"/>
+    <circle cx="136" cy="62" r="20" fill="#FFFFFF"/>
+    <circle cx="64" cy="62" r="9" fill="#FFD4DE" stroke="none"/>
+    <circle cx="136" cy="62" r="9" fill="#FFD4DE" stroke="none"/>
+    <!-- 몸통 -->
+    <path d="M100 44 C144 44 168 74 168 114 C168 150 140 168 100 168 C60 168 32 150 32 114 C32 74 56 44 100 44 Z" fill="#FFFFFF"/>
+    <!-- 팔 -->
+    <path d="M40 118 q-9 8 -3 16" fill="#FFFFFF"/>
+    <path d="M160 118 q9 8 3 16" fill="#FFFFFF"/>
+    <!-- 발 -->
+    <ellipse cx="76" cy="168" rx="15" ry="8" fill="#FFFFFF"/>
+    <ellipse cx="124" cy="168" rx="15" ry="8" fill="#FFFFFF"/>
+    <!-- 얼굴 -->
+    <ellipse cx="79" cy="104" rx="7" ry="9" fill="#5A4A44" stroke="none"/>
+    <ellipse cx="121" cy="104" rx="7" ry="9" fill="#5A4A44" stroke="none"/>
+    <circle cx="81.5" cy="101" r="2.4" fill="#FFFFFF" stroke="none"/>
+    <circle cx="123.5" cy="101" r="2.4" fill="#FFFFFF" stroke="none"/>
+    <!-- 입 -->
+    <path d="M94 120 q6 7 12 0" fill="none"/>
+    <path d="M100 128 q0 5 0 5" fill="none"/>
+    <!-- 볼 -->
+    <ellipse cx="60" cy="120" rx="10" ry="6" fill="#FFC2D0" stroke="none" opacity="0.9"/>
+    <ellipse cx="140" cy="120" rx="10" ry="6" fill="#FFC2D0" stroke="none" opacity="0.9"/>
+  </g>
+</svg>
