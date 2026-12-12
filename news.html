@@ -142,6 +142,7 @@ a{ color:#0f2557; }
 .col + .col{ border-left:.5pt solid #dbe0e9; padding-left:4mm; }
 .art{ flex:0 0 auto; margin:0 0 2.2mm; }
 .art:last-child{ margin-bottom:0; }
+.art::after{ content:""; display:block; clear:both; }
 .art-title{
   margin:0 0 1.2mm;
   font-size:calc(var(--fs) * 1.34);
@@ -175,21 +176,21 @@ a{ color:#0f2557; }
 }
 .w:focus-visible{ outline:1.5pt solid #0f2557; outline-offset:1px; }
 
-/* 사진 */
-.ph{ margin:1.1mm 0 1.4mm; }
-.ph.sq{
-  float:right; width:30mm; margin:.4mm 0 1.4mm 2.4mm;
+/* 사진 — 모두 정사각형(1:1), 기사 글 옆으로 흐르게 */
+.ph{
+  float:right; width:30mm;
+  margin:.5mm 0 1.8mm 2.8mm;
 }
-.ph.sq img{ height:26mm; object-position:center center; }
-.ph.sq figcaption{ font-size:5.4pt; }
+.ph.left{ float:left; margin:.5mm 2.8mm 1.8mm 0; }
 .ph img{
-  display:block; width:100%; height:16mm; object-fit:cover; object-position:center 26%;
+  display:block; width:100%; height:auto; aspect-ratio:1 / 1;
+  object-fit:cover; object-position:var(--pp, 50% 50%);
   border:.6pt solid #d5dae3; background:#f3f4f6;
 }
 .ph figcaption{
-  margin-top:.6mm; font-size:5.7pt; line-height:1.32; color:#4b5563;
+  margin-top:.7mm; font-size:5.05pt; line-height:1.3; color:#4b5563;
 }
-.ph .credit{ color:#8b93a3; }
+.ph .credit{ display:block; color:#8b93a3; }
 
 /* 표 */
 .tbl{ width:100%; margin:1mm 0 1.2mm; border-collapse:collapse; font-size:6.05pt; }
@@ -422,8 +423,10 @@ function articleHTML(a, words){
   let s = '<section class="art">';
   s += '<h2 class="art-title"><span class="tag">' + esc(a.emoji || '') + ' ' + esc(a.section) + '</span>' + esc(a.title) + '</h2>';
   if (a.photo){
-    s += '<figure class="ph' + (a.photo.shape === 'square' ? ' sq' : '') + '"><img src="' + esc(a.photo.src) + '" alt="' + esc(a.photo.caption) + '" loading="eager">' +
-         '<figcaption>' + esc(a.photo.caption) + (a.photo.credit ? ' <span class="credit">' + esc(a.photo.credit) + '</span>' : '') + '</figcaption></figure>';
+    s += '<figure class="ph' + (a.photo.side === 'left' ? ' left' : '') + '">' +
+         '<img src="' + esc(a.photo.src) + '" alt="' + esc(a.photo.caption) + '" loading="eager"' +
+         (a.photo.pos ? ' style="--pp:' + esc(a.photo.pos) + '"' : '') + '>' +
+         '<figcaption>' + esc(a.photo.caption) + (a.photo.credit ? '<span class="credit">' + esc(a.photo.credit) + '</span>' : '') + '</figcaption></figure>';
   }
   s += a.body.map(p => '<p>' + bodyHTML(p, words) + '</p>').join('');
   if (a.table) s += tableHTML(a.table);
