@@ -33,7 +33,10 @@ news-data/
 
    기사에 넣을 수 있는 것
    - `photo`: `{ "src": "assets/news/<날짜>/<파일>.jpg", "caption": "...", "credit": "사진: ..." }`
-     — `"shape": "square"` 를 더하면 본문 옆에 떠 있는 네모 사진이 됩니다(세로로 긴 사진에 좋아요).
+     — 사진은 **언제나 정사각형(1:1)** 으로 기사 오른쪽에 떠서 본문이 옆으로 흐릅니다(2026-12-12 소라 님 요청).
+     세로로 긴 사진은 잘려 보이지 않게 1:1 로 잘라서 `assets/` 에 넣는 것이 가장 깔끔합니다.
+     - `"pos": "50% 0%"` — 정사각형 안에서 어느 부분을 보여 줄지(`object-position`). 인물 사진은 `50% 0%`(위쪽 기준)로 두면 얼굴이 잘리지 않습니다.
+     - `"side": "left"` — 사진을 왼쪽에 두고 싶을 때(기본은 오른쪽).
    - `table`: `{ "title", "head": [...], "rows": [[...]], "note" }`
    - `chart`: `{ "title", "unit", "max", "series": [{ "label", "value", "color" }], "note" }`
 
@@ -50,7 +53,11 @@ news-data/
    ```
    python3 build_standalone.py     # downloads/우리집_가족_대시보드.html 갱신(신문도 안에 들어감)
    git add -A && git commit -m "📰 2026-12-13 어린이 신문 2호" && git push origin main
-   git push origin main:gh-pages
+   # gh-pages 는 히스토리가 달라서 `main:gh-pages` 로 바로 못 올립니다 → main 내용을 새 커밋으로 얹습니다
+   git fetch origin gh-pages:refs/remotes/origin/gh-pages
+   git checkout -B ghpages-sync origin/gh-pages && git read-tree -u --reset origin/main
+   git commit -m "gh-pages를 main과 같은 내용으로 맞춤 (📰 2026-12-13 2호)" && git push origin ghpages-sync:gh-pages
+   git checkout main && git branch -D ghpages-sync
    ```
 
 ## 화면에서는
