@@ -13,9 +13,23 @@ from playwright.sync_api import sync_playwright
 
 ROOT = "/workspace/work-famdash"
 PORT = int(os.environ.get("NEWS_PORT", "8833"))
-PDF_OUT = "/workspace/downloads/하성이_어린이_일간신문_2026-12-12.pdf"
-PNG_OUT = "/workspace/downloads/하성이_어린이_일간신문_2026-12-12.png"
 SHOT_DIR = "/workspace/work-famdash/_news_shots"
+
+
+def latest_date():
+    """news-data/index.json 의 가장 최근 호 날짜(없으면 오늘)."""
+    import json
+    try:
+        idx = json.load(open(os.path.join(ROOT, "news-data", "index.json"), encoding="utf-8"))
+        return idx["editions"][-1]["date"]
+    except Exception:
+        import datetime
+        return datetime.date.today().isoformat()
+
+
+DATE = next((a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--date=")), None) or latest_date()
+PDF_OUT = f"/workspace/downloads/하성이_어린이_일간신문_{DATE}.pdf"
+PNG_OUT = f"/workspace/downloads/하성이_어린이_일간신문_{DATE}.png"
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -74,7 +88,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch()
         page = browser.new_page(viewport={"width": 1000, "height": 1400}, device_scale_factor=3)
-        page.goto(f"http://127.0.0.1:{PORT}/news.html", wait_until="load")
+        page.goto(f"http://127.0.0.1:{PORT}/news.html?date={DATE}", wait_until="load")
         page.wait_for_selector(".art", timeout=15000)
         page.wait_for_function("() => !!window.__fit && document.images.length >= 3")
         page.wait_for_timeout(800)

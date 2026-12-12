@@ -741,13 +741,17 @@ function splitArticles(articles, words){
 /* 두 단의 높이가 비슷해지도록 기사를 나누는 자리를 찾습니다 */
 function balanceIndex(pad, n){
   const hs = [];
-  pad.querySelectorAll('.col').forEach(col => col.querySelectorAll('.art').forEach(a => hs.push(a.getBoundingClientRect().height + 8)));
+  const cols = pad.querySelectorAll('.col');
+  cols.forEach(col => col.querySelectorAll('.art').forEach(a => hs.push(a.getBoundingClientRect().height + 8)));
   if (hs.length !== n || n < 2) return null;
+  /* 오른쪽 단 끝에는 '오늘의 잡학' 상자가 늘 붙으므로, 그 높이까지 넣어야 두 단이 고르게 나뉩니다 */
+  const tbox = cols[1] && cols[1].querySelector('.tbox');
+  const extra = tbox ? tbox.getBoundingClientRect().height : 0;
   const total = hs.reduce((x, y) => x + y, 0);
   let acc = 0, best = 1, bestDiff = Infinity;
   for (let k = 1; k < n; k++){
     acc += hs[k - 1];
-    const d = Math.abs(acc - (total - acc));
+    const d = Math.abs(acc - ((total - acc) + extra));
     if (d < bestDiff){ bestDiff = d; best = k; }
   }
   return best;
@@ -782,7 +786,7 @@ function render(ed, cut){
         '<div class="logo">어린이 일간신문</div>' +
         '<div class="mast-meta"><b>제' + esc(ed.issue) + '호</b> · ' + dateKor + ' ' + esc(ed.weekday) +
           ' · <b>' + esc(ed.kid) + '</b> 맞춤 신문</div>' +
-        '<div class="mast-wx">🌤️ ' + esc(ed.weather || '') + '</div>' +
+        '<div class="mast-wx">' + esc(ed.weatherEmoji || '🌤️') + ' ' + esc(ed.weather || '') + '</div>' +
       '</div>' +
       '<div class="mast-r"><img class="mascot" src="' + esc(chars[0].src) + '" alt="' + esc(chars[0].name) + '"></div>' +
     '</header>' +
@@ -826,7 +830,7 @@ function render(ed, cut){
     '</section>' +
     '<div class="band-foot">' +
       '<p class="credits"><b>출처</b> ' + (ed.sources || []).map(esc).join(' · ') + '<br>' +
-        '<b>사진</b> 위키미디어 공용(안세영 CC BY-SA 4.0, 마르코니 퍼블릭 도메인) · NASA/JHUAPL(수성) · 캐릭터 그림은 집에서만 보는 놀이용이에요.</p>' +
+        '<b>사진</b> ' + esc(ed.photoCredit || '위키미디어 공용 · 캐릭터 그림은 집에서만 보는 놀이용이에요.') + '</p>' +
       '<img class="mascot band" src="' + esc(chars[2].src) + '" alt="' + esc(chars[2].name) + '">' +
     '</div>';
 
