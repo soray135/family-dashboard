@@ -131,16 +131,33 @@ a{ color:#0f2557; }
 }
 .mission b{ color:#a35c00; }
 
+/* ── 오늘의 잡학 상자 (몸·영양·생활 상식을 오른쪽 단 끝에) ── */
+.tbox{
+  margin-top:auto; padding-top:2.4mm;
+}
+.tbox-in{
+  border:.7pt solid #cfe3d6; background:#f2f8f4; border-radius:1.4mm;
+  padding:1.6mm 2.4mm 1.5mm;
+}
+.tbox h4{
+  margin:0 0 1.1mm; font-size:7.1pt; font-weight:900; letter-spacing:-.01em; color:#0b6b4f;
+}
+.tbox ul{ margin:0; padding:0 0 0 3.4mm; list-style:disc; }
+.tbox li{ font-size:6.75pt; line-height:1.44; color:#1f2937; margin-bottom:.9mm; word-break:keep-all; }
+.tbox li:last-child{ margin-bottom:0; }
+.tbox li::marker{ color:#0b6b4f; }
+.tbox .src{ margin-top:1mm; font-size:5.7pt; color:#6b7280; font-weight:600; }
+
 /* ── 두 단 ── */
 .cols{
   flex:0 0 auto;
   display:grid; grid-template-columns:1fr 1fr; gap:0 2mm;
-  margin-top:2.6mm;
+  margin-top:2.2mm;
   min-height:0;
 }
 .col{ display:flex; flex-direction:column; min-width:0; }
 .col + .col{ border-left:.5pt solid #dbe0e9; padding-left:4mm; }
-.art{ flex:0 0 auto; margin:0 0 2.2mm; }
+.art{ flex:0 0 auto; margin:0 0 1.9mm; }
 .art:last-child{ margin-bottom:0; }
 .art::after{ content:""; display:block; clear:both; }
 .art-title{
@@ -156,6 +173,17 @@ a{ color:#0f2557; }
   padding:.5mm 1.4mm; border-radius:.8mm;
   font-family:"Noto Sans KR",sans-serif;
 }
+/* 분야 배지 색 — 지리·세계사·위인과 몸·영양·잡학은 따로 색을 줘서 한눈에 구분돼요 */
+.tag.eco{ background:#0b6b4f; }
+.tag.cult{ background:#6b3fa0; }
+.tag.geo{ background:#0e7490; }
+.tag.hist{ background:#8a4b12; }
+.tag.sport{ background:#a63d2f; }
+.tag.sci{ background:#1d4ed8; }
+.tag.body{ background:#b03a6a; }   /* 건강·몸·신체기관 */
+.tag.nutri{ background:#a86a0a; }  /* 음식·영양소 */
+.tag.trivia{ background:#4b5563; } /* 상식·잡학 */
+.tag.nature{ background:#2f7d32; } /* 자연·동식물 */
 .art p{
   margin:0 0 .95mm; font-size:var(--fs); line-height:1.49; color:var(--ink);
   word-break:keep-all; overflow-wrap:break-word; text-align:left;
@@ -178,7 +206,7 @@ a{ color:#0f2557; }
 
 /* 사진 — 모두 정사각형(1:1), 기사 글 옆으로 흐르게 */
 .ph{
-  float:right; width:30mm;
+  float:right; width:27mm;
   margin:.5mm 0 1.8mm 2.8mm;
 }
 .ph.left{ float:left; margin:.5mm 2.8mm 1.8mm 0; }
@@ -667,9 +695,21 @@ function tableHTML(t){
   return s;
 }
 
+/* 분야 → 배지 색 클래스 (news-data 의 section 이름 그대로 찾습니다) */
+const TAG_CLS = {
+  '경제':'eco', '문화':'cult', '지리':'geo',
+  '역사':'hist', '세계사':'hist', '세계사·위인':'hist', '위인':'hist', '역사·위인':'hist',
+  '스포츠':'sport', '과학':'sci',
+  '건강·몸':'body', '건강':'body', '몸':'body', '신체기관':'body',
+  '영양':'nutri', '영양소':'nutri', '음식·영양':'nutri',
+  '상식':'trivia', '잡학':'trivia', '생활상식':'trivia',
+  '자연':'nature', '동식물':'nature'
+};
+
 function articleHTML(a, words){
   let s = '<section class="art">';
-  s += '<h2 class="art-title"><span class="tag">' + esc(a.emoji || '') + ' ' + esc(a.section) + '</span>' + esc(a.title) + '</h2>';
+  const tagCls = TAG_CLS[a.section] ? ' ' + TAG_CLS[a.section] : '';
+  s += '<h2 class="art-title"><span class="tag' + tagCls + '">' + esc(a.emoji || '') + ' ' + esc(a.section) + '</span>' + esc(a.title) + '</h2>';
   if (a.photo){
     s += '<figure class="ph' + (a.photo.side === 'left' ? ' left' : '') + '">' +
          '<img src="' + esc(a.photo.src) + '" alt="' + esc(a.photo.caption) + '" loading="eager"' +
@@ -683,7 +723,7 @@ function articleHTML(a, words){
   return s;
 }
 
-/* 기사 6개를 두 단에 순서대로 나누되, 높이가 비슷해지도록 자릅니다 */
+/* 기사들을 두 단에 순서대로 나누되, 높이가 비슷해지도록 자릅니다 */
 function splitArticles(articles, words){
   const weight = a => (a.title.length * 1.9 + a.body.join('').length * 1.0 +
                        (a.photo ? 44 : 0) + (a.table ? 30 : 0) + (a.chart ? 40 : 0));
@@ -711,6 +751,18 @@ function balanceIndex(pad, n){
     if (d < bestDiff){ bestDiff = d; best = k; }
   }
   return best;
+}
+
+function triviaHTML(t, words){
+  if (!t) return '';
+  const items = (Array.isArray(t.items) && t.items.length) ? t.items
+    : (t.text ? [{ text: t.text }] : []);
+  if (!items.length) return '';
+  return '<div class="tbox"><div class="tbox-in">' +
+    '<h4>💡 ' + esc(t.label || '오늘의 잡학') + '</h4>' +
+    '<ul>' + items.map(i => '<li>' + bodyHTML(i.text, words) + '</li>').join('') + '</ul>' +
+    (t.source ? '<div class="src">' + esc(t.source) + '</div>' : '') +
+    '</div></div>';
 }
 
 function render(ed, cut){
@@ -746,7 +798,7 @@ function render(ed, cut){
     '</div>' +
     '<div class="cols">' +
       '<div class="col">' + A.map(a => articleHTML(a, words)).join('') + '</div>' +
-      '<div class="col">' + B.map(a => articleHTML(a, words)).join('') + '</div>' +
+      '<div class="col">' + B.map(a => articleHTML(a, words)).join('') + triviaHTML(ed.trivia, words) + '</div>' +
     '</div>' +
     '<section class="band">' +
       '<div>' +

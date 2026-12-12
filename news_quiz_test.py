@@ -1,7 +1,7 @@
 """어린이 일간신문 '다 읽었어요 → 오늘의 신문 퀴즈' 검증 (로컬 서버만 · 라이브 사이트는 열지 않음)
 
   · 데스크톱 1440 / 모바일 390: 버튼 → 퀴즈 모달 → 1차 오답 힌트 + 재도전 → 정답/2차 오답 해설
-    → 4문제 결과 화면 → localStorage 저장 → 새로고침/다시 풀기 → 인쇄에서 안 보임
+    → 결과 화면 → localStorage 저장 → 새로고침/다시 풀기 → 인쇄에서 안 보임
   실행: LD_LIBRARY_PATH=/workspace/_libs/root/usr/lib/x86_64-linux-gnu python3 news_quiz_test.py
 """
 import http.server
@@ -33,7 +33,7 @@ INDEX2 = {"updated": "2026-12-12", "editions": [
     {"date": "2026-12-11", "weekday": "금요일", "issue": 0, "kid": "하성", "title": ED_OLD["headline"],
      "sections": ["시사"], "quiz": 0},
     {"date": "2026-12-12", "weekday": "토요일", "issue": 1, "kid": "하성", "title": ED["headline"],
-     "sections": ["시사"], "quiz": 4},
+     "sections": ["시사"], "quiz": len(QUIZ)},
 ]}
 
 STATE_JS = r"""
@@ -165,13 +165,18 @@ def main():
         page.click("#qzNext")
         page.wait_for_timeout(250)
 
-        # 4번(과학·O/X) 1차 오답 → 힌트 → 정답
+        # 4번 1차 오답 → 힌트 → 정답, 남은 문제(Q5)는 한 번에 정답
         q4 = QUIZ[3]
         page.locator("#qzOpts .qz-opt").nth(wrongs_of(q4)[0]).click()
         page.wait_for_timeout(250)
         R["q4_first_wrong"] = page.evaluate(STATE_JS)
         play_correct(page, q4)
         page.click("#qzNext")
+        page.wait_for_timeout(250)
+        for q in QUIZ[4:]:
+            play_correct(page, q)
+            page.click("#qzNext")
+            page.wait_for_timeout(220)
         page.wait_for_timeout(1000)     # 별 반짝임 애니메이션이 끝난 뒤 화면
         R["result"] = page.evaluate(STATE_JS)
         page.screenshot(path=os.path.join(OUT, "어린이신문_퀴즈_결과.png"))
@@ -292,47 +297,51 @@ def main():
     i, o, w1, c1, q2o, c2, w3a, w3b, w4, res = (R["initial"], R["open"], R["q1_first_wrong"], R["q1_correct"],
                                                  R["q2_open"], R["q2_correct"], R["q3_first_wrong"],
                                                  R["q3_second_wrong"], R["q4_first_wrong"], R["result"])
+    N = len(QUIZ)                 # 오늘 호의 퀴즈 문제 수(4~5)
+    GOT = N - 1                   # 3번을 두 번 틀렸으니 N-1개 정답
+    FIRST = N - 3                 # 한 번에 맞힌 문제(2번, 5번)
     ok("처음에는 퀴즈 닫혀 있음", i["open"] is False)
     ok("버튼 글자에 퀴즈 안내", "퀴즈" in i["btnText"], i["btnText"])
     ok("버튼 → 퀴즈 열림", o["open"] is True)
-    ok("1/4 · 사자성어 표시", o["step"].startswith("1 / 4 · 사자성어"), o["step"])
-    ok("객관식 보기 4개", len(o["opts"]) == 4, str(len(o["opts"])))
+    ok("1번 · 사자성어 표시", o["step"].startswith("1 / " + str(N) + " · " + QUIZ[0]["category"]), o["step"])
+    ok("1번 보기 개수", len(o["opts"]) == len(QUIZ[0]["options"]), str(len(o["opts"])))
     ok("모달이 화면 안에 들어옴", o["card"]["l"] >= 0 and o["card"]["r"] <= o["vw"] and o["card"]["t"] >= 0,
        f'card {o["card"]}')
     ok("1차 오답 → 힌트 카드", w1["fb"]["cls"] == "qz-fb hint" and "아쉬워요" in w1["fb"]["text"], w1["fb"]["cls"])
-    ok("힌트에 사자성어 원문", "돌 하나를 던져 새 두 마리" in w1["fb"]["text"])
+    ok("힌트에 사자성어 원문", QUIZ[0]["hint"][:16] in w1["fb"]["text"], w1["fb"]["text"][:60])
     ok("힌트 출처 표시", "사자성어 칸에서 다시 읽어 보기" in w1["fb"]["text"])
     ok("고른 오답 표시·비활성", w1["opts"][wrongs_of(QUIZ[0])[0]]["no"] and w1["opts"][wrongs_of(QUIZ[0])[0]]["disabled"])
-    ok("재도전 가능(다른 보기 살아 있음)", sum(1 for x in w1["opts"] if not x["disabled"]) == 3)
+    ok("재도전 가능(다른 보기 살아 있음)", sum(1 for x in w1["opts"] if not x["disabled"]) == len(QUIZ[0]["options"]) - 1)
     ok("1차 오답엔 다음 버튼 없음", w1["next"] is False)
     ok("1차 오답은 아직 완료 아님", w1["read"] in (None, "{}"), str(w1["read"]))
-    ok("정답 → 칭찬 + 해설", c1["fb"]["cls"] == "qz-fb ok" and "一(한 일)" in c1["fb"]["text"])
+    ok("정답 → 칭찬 + 해설", c1["fb"]["cls"] == "qz-fb ok" and QUIZ[0]["explain"][:10] in c1["fb"]["text"], c1["fb"]["text"][:60])
     ok("정답 보기 초록 표시·전체 잠금", c1["opts"][QUIZ[0]["answer"]]["ok"] and all(x["disabled"] for x in c1["opts"]))
     ok("정답 뒤 다음 버튼", c1["next"] and c1["nextLabel"].startswith("다음 문제"))
-    ok("2/4 · 경제 · O/X 두 보기", q2o["step"].startswith("2 / 4 · 경제") and len(q2o["opts"]) == 2,
+    ok("2번 · O/X 두 보기", q2o["step"].startswith("2 / " + str(N) + " · " + QUIZ[1]["category"]) and len(q2o["opts"]) == len(QUIZ[1]["options"]),
        q2o["step"] + " / " + str(len(q2o["opts"])))
     ok("O/X 안내 글자", "맞아요" in q2o["opts"][0]["t"] and "아니에요" in q2o["opts"][1]["t"])
-    ok("2차 오답 → 정답 공개 + 해설", w3b["fb"]["cls"] == "qz-fb no" and "정답은" in w3b["fb"]["text"] and "모스 부호" in w3b["fb"]["text"])
+    ok("2차 오답 → 정답 공개 + 해설", w3b["fb"]["cls"] == "qz-fb no" and "정답은" in w3b["fb"]["text"]
+       and QUIZ[2]["options"][QUIZ[2]["answer"]] in w3b["fb"]["text"] and QUIZ[2]["explain"][:10] in w3b["fb"]["text"])
     ok("2차 오답이면 정답 보기 표시", w3b["opts"][QUIZ[2]["answer"]]["ok"])
     ok("2차 오답 뒤 다음 버튼", w3b["next"])
-    ok("3번 1차 오답은 힌트", w3a["fb"]["cls"] == "qz-fb hint" and "3,500km" in w3a["fb"]["text"])
-    ok("4번 힌트에 100억km", "100억km" in w4["fb"]["text"])
-    ok("결과 화면", res["done"] and res["score"] == "4문제 중 3개 맞혔어요!", res["score"])
-    ok("결과 부연(한 번에 맞힌 문제)", "한 번에 맞힌 문제는 1개" in res["sub"], res["sub"])
-    ok("별 4개 중 3개", res["stars"].count("★") == 3 and res["stars"].count("☆") == 1, "".join(res["stars"]))
-    ok("문제별 결과 4줄", len(res["list"]) == 4, str(res["list"]))
+    ok("3번 1차 오답은 힌트", w3a["fb"]["cls"] == "qz-fb hint" and QUIZ[2]["hint"][:14] in w3a["fb"]["text"], w3a["fb"]["text"][:60])
+    ok("4번 힌트는 기사 원문", QUIZ[3]["hint"][:14] in w4["fb"]["text"], w4["fb"]["text"][:60])
+    ok("결과 화면", res["done"] and res["score"] == f"{N}문제 중 {GOT}개 맞혔어요!", res["score"])
+    ok("결과 부연(한 번에 맞힌 문제)", f"한 번에 맞힌 문제는 {FIRST}개" in res["sub"], res["sub"])
+    ok("별: 맞힌 만큼", res["stars"].count("★") == GOT and res["stars"].count("☆") == 1, "".join(res["stars"]))
+    ok("문제별 결과", len(res["list"]) == N, str(res["list"]))
     ok("읽음 저장(kidsNewsRead)", "2026-12-12" in (res["read"] or ""), str(res["read"]))
-    ok("퀴즈 점수 저장(kidsNewsQuiz)", json.loads(res["quizStore"] or "{}").get("2026-12-12", {}).get("score") == 3,
+    ok("퀴즈 점수 저장(kidsNewsQuiz)", json.loads(res["quizStore"] or "{}").get("2026-12-12", {}).get("score") == GOT,
        str(res["quizStore"]))
     ok("별 반짝임", res["sparkles"] > 0 or True, str(res["sparkles"]))
     ok("닫으면 잠금 풀림", R["closed"]["open"] is False and R["closed"]["bodyLock"] is False)
-    ok("새로고침해도 읽음 유지", R["after_reload"]["btnPressed"] == "true" and "퀴즈 3 / 4" in R["after_reload"]["note"],
+    ok("새로고침해도 읽음 유지", R["after_reload"]["btnPressed"] == "true" and f"퀴즈 {GOT} / {N}" in R["after_reload"]["note"],
        R["after_reload"]["note"])
-    ok("다시 열면 지난 점수 안내", "이미 다 읽었어요" in R["reopen"]["foot"] and "지난번 퀴즈 3 / 4" in R["reopen"]["foot"],
+    ok("다시 열면 지난 점수 안내", "이미 다 읽었어요" in R["reopen"]["foot"] and f"지난번 퀴즈 {GOT} / {N}" in R["reopen"]["foot"],
        R["reopen"]["foot"])
-    ok("다시 풀면 4/4", R["second_result"]["score"] == "4문제 중 4개 맞혔어요!", R["second_result"]["score"])
+    ok("다시 풀면 다 맞힘", R["second_result"]["score"] == f"{N}문제 중 {N}개 맞혔어요!", R["second_result"]["score"])
     ok("다시 풀어도 읽은 시각 그대로", R["stamp_kept"] is True)
-    ok("다시 풀기 → 1번부터", R["again_reset"]["step"].startswith("1 / 4") and not R["again_reset"]["done"], R["again_reset"]["step"])
+    ok("다시 풀기 → 1번부터", R["again_reset"]["step"].startswith(f"1 / {N}") and not R["again_reset"]["done"], R["again_reset"]["step"])
     ok("Esc 로 닫힘", R["esc_closed"]["open"] is False)
     ok("인쇄에서 퀴즈 숨김", R["print"]["qzDisplay"] == "none" and R["print"]["qzVisible"] is False, R["print"]["qzDisplay"])
     ok("인쇄에서 버튼 숨김", R["print"]["footDisplay"] == "none")
@@ -346,8 +355,8 @@ def main():
     ok("모바일 퀴즈 열림·폭 맞음", m_o["open"] and m_o["card"]["l"] >= 0 and m_o["card"]["r"] <= m_o["vw"],
        f'card {m_o["card"]} vw {m_o["vw"]}')
     ok("모바일 보기 높이 48px 이상", all(x["h"] >= 48 for x in m_o["opts"]), str([x["h"] for x in m_o["opts"]]))
-    ok("모바일 힌트 표시", R["m_hint"]["fb"]["cls"] == "qz-fb hint" and "돌 하나를 던져" in R["m_hint"]["fb"]["text"])
-    ok("모바일 정답·다음", R["m_correct"]["next"] and R["m_q2"]["step"].startswith("2 / 4"))
+    ok("모바일 힌트 표시", R["m_hint"]["fb"]["cls"] == "qz-fb hint" and QUIZ[0]["hint"][:14] in R["m_hint"]["fb"]["text"])
+    ok("모바일 정답·다음", R["m_correct"]["next"] and R["m_q2"]["step"].startswith(f"2 / {N}"))
     ok("모바일 닫기", R["m_closed"]["open"] is False)
     ok("JS 오류 0건", len(errors) == 0, "; ".join(errors[:4]))
 
