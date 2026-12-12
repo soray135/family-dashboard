@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img" aria-label="몰랑이">
+  <g stroke="#4B3B36" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- 귀 -->
+    <ellipse cx="66" cy="52" rx="17" ry="15" fill="#FFFDF8"/>
+    <ellipse cx="134" cy="52" rx="17" ry="15" fill="#FFFDF8"/>
+    <!-- 몸통(몰랑한 덩어리) -->
+    <path d="M100 46 C150 46 176 82 176 122 C176 156 146 172 100 172 C54 172 24 156 24 122 C24 82 50 46 100 46 Z" fill="#FFFDF8"/>
+    <!-- 팔 -->
+    <path d="M36 118 C26 124 24 136 30 143" fill="#FFFDF8"/>
+    <path d="M164 118 C174 124 176 136 170 143" fill="#FFFDF8"/>
+    <!-- 발 -->
+    <ellipse cx="74" cy="172" rx="17" ry="9" fill="#FFFDF8"/>
+    <ellipse cx="126" cy="172" rx="17" ry="9" fill="#FFFDF8"/>
+    <!-- 얼굴 -->
+    <ellipse cx="78" cy="112" rx="6.5" ry="8" fill="#4B3B36" stroke="none"/>
+    <ellipse cx="122" cy="112" rx="6.5" ry="8" fill="#4B3B36" stroke="none"/>
+    <path d="M92 128 q8 8 16 0" fill="none"/>
+    <!-- 볼 -->
+    <ellipse cx="60" cy="128" rx="11" ry="7" fill="#FFB3C7" stroke="none" opacity="0.85"/>
+    <ellipse cx="140" cy="128" rx="11" ry="7" fill="#FFB3C7" stroke="none" opacity="0.85"/>
+    <!-- 코/입 주변 -->
+    <ellipse cx="100" cy="118" rx="4" ry="3" fill="#F5A9BE" stroke="none"/>
+  </g>
+</svg>

@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>어린이 일간신문 · 우리집</title>
+<style>
+/* ============================================================
+   어린이 일간신문 (news.html)
+   · A4 1장(210×297mm) 2단 신문
+   · 인쇄용 색: 제목 #0f2557, 본문 #111827, 바탕 #ffffff
+   · 기사는 news-data/{날짜}.json 에서 읽어 옵니다
+   ============================================================ */
+*,*::before,*::after{ box-sizing:border-box; }
+html,body{ margin:0; padding:0; }
+body{
+  background:#eef0f4;
+  font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo","Helvetica Neue",Arial,sans-serif;
+  color:#111827;
+  -webkit-text-size-adjust:100%;
+}
+a{ color:#0f2557; }
+
+/* ── 화면 상단 막대 (인쇄에서는 안 보임) ── */
+.bar{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+  padding:10px 14px;
+  background:rgba(255,255,255,.94);
+  border-bottom:1px solid #dfe3ea;
+  font-size:13.5px; font-weight:650;
+  backdrop-filter:blur(6px);
+}
+.bar .back{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 13px; border-radius:10px; text-decoration:none;
+  background:#f2f4f8; border:1px solid #e0e4ec; color:#2b3346;
+}
+.bar .back:hover{ background:#e9edf4; }
+.bar .sp{ margin-left:auto; }
+.bar select{
+  padding:7px 10px; border-radius:10px; border:1px solid #dfe3ea;
+  background:#fff; font:inherit; font-weight:600; color:#2b3346;
+}
+.bar button{
+  padding:8px 15px; border-radius:10px; border:0; cursor:pointer;
+  background:#0f2557; color:#fff; font:inherit; font-weight:750;
+}
+.bar .hint{ color:#6b7280; font-weight:600; font-size:12.5px; }
+@media (max-width:560px){
+  .bar{ gap:7px; padding:8px 10px; font-size:12.5px; }
+  .bar .hint{ display:none; }
+  .bar .sp{ margin-left:0; }
+  .bar select{ order:3; flex:1 1 100%; min-width:0; font-size:12.5px; padding:6px 8px; text-overflow:ellipsis; }
+  .bar button{ order:2; margin-left:auto; padding:7px 11px; font-size:12.5px; }
+  .bar .back{ padding:6px 10px; }
+}
+
+/* ── 종이 ── */
+.stage{ width:210mm; margin:16px auto 40px; }
+.paper{
+  position:relative;
+  width:210mm; height:296.8mm;
+  background:#ffffff;
+  box-shadow:0 18px 50px rgba(20,30,60,.18);
+  overflow:hidden;
+  --fs:7.9pt;
+  --ink:#111827;
+  --navy:#0f2557;
+  --line:#c7cdd8;
+  --soft:#4b5563;
+}
+.pad{
+  position:relative;
+  height:100%;
+  padding:6.4mm 8.6mm 5mm;
+  display:flex; flex-direction:column;
+}
+
+/* ── 머리글 ── */
+.mast{ display:flex; align-items:flex-end; gap:4mm; }
+.mast-l{ flex:1 1 auto; min-width:0; }
+.kicker{
+  font-size:6.6pt; font-weight:750; letter-spacing:.12em; color:#8b93a3;
+}
+.logo{
+  margin:.4mm 0 .6mm -0.4mm;
+  font-family:"Nanum Myeongjo","Noto Serif KR",serif;
+  font-size:21.5pt; font-weight:900; letter-spacing:-.035em; line-height:1;
+  color:var(--navy);
+}
+.mast-meta{ font-size:7.2pt; font-weight:600; color:#374151; }
+.mast-meta b{ color:var(--navy); }
+.mast-r{ flex:0 0 auto; text-align:right; }
+.mascot{ display:block; height:14mm; width:auto; }
+.mascot.mini{ height:8.5mm; }
+.mascot.band{ height:11mm; }
+.mast-wx{
+  margin-top:1.2mm; font-size:6.4pt; color:#6b7280; font-weight:600;
+}
+.rule-a{ margin:2.2mm 0 0; border:0; border-top:2.2pt solid var(--navy); }
+.rule-b{ margin:.7mm 0 0; border:0; border-top:.6pt solid var(--navy); }
+
+/* ── 큰 제목 ── */
+.lede{ padding:2.2mm 0 1.8mm; }
+.headline{
+  margin:0;
+  font-family:"Nanum Myeongjo","Noto Serif KR",serif;
+  font-size:17pt; font-weight:900; letter-spacing:-.045em; line-height:1.2;
+  color:var(--navy);
+}
+.dek{
+  margin:1.2mm 0 0; font-size:7.4pt; line-height:1.42; color:#374151; font-weight:600;
+  padding-left:3mm; border-left:2.4pt solid #dbe1ec;
+}
+
+/* ── 응원 + 미션 띠 ── */
+.cheer{
+  display:flex; align-items:center; gap:3mm;
+  padding:1.5mm 2.6mm;
+  background:#f5f7fb;
+  border-top:.6pt solid #d8dee9; border-bottom:.6pt solid #d8dee9;
+}
+.cheer-txt{ flex:1 1 auto; margin:0; font-size:6.9pt; font-weight:700; color:#1f2937; }
+.cheer-txt b{ color:var(--navy); }
+.mission{
+  flex:1 1 auto; margin:0; font-size:6.9pt; font-weight:700; color:#6d3b00;
+  background:#fff6e5; border:.6pt solid #f0d7a8; border-radius:1.2mm;
+  padding:1mm 2mm;
+}
+.mission b{ color:#a35c00; }
+
+/* ── 두 단 ── */
+.cols{
+  flex:0 0 auto;
+  display:grid; grid-template-columns:1fr 1fr; gap:0 2mm;
+  margin-top:2.6mm;
+  min-height:0;
+}
+.col{ display:flex; flex-direction:column; min-width:0; }
+.col + .col{ border-left:.5pt solid #dbe0e9; padding-left:4mm; }
+.art{ flex:0 0 auto; margin:0 0 2.2mm; }
+.art:last-child{ margin-bottom:0; }
+.art-title{
+  margin:0 0 1.2mm;
+  font-size:calc(var(--fs) * 1.34);
+  font-weight:800; letter-spacing:-.03em; line-height:1.26;
+  color:var(--navy);
+}
+.tag{
+  display:inline-block; margin-right:1.2mm; transform:translateY(-.2mm);
+  font-size:6.2pt; font-weight:800; letter-spacing:.02em;
+  color:#fff; background:var(--navy);
+  padding:.5mm 1.4mm; border-radius:.8mm;
+  font-family:"Noto Sans KR",sans-serif;
+}
+.art p{
+  margin:0 0 .95mm; font-size:var(--fs); line-height:1.49; color:var(--ink);
+  word-break:keep-all; overflow-wrap:break-word; text-align:left;
+}
+.art p:last-child{ margin-bottom:0; }
+.art p.lead::first-letter{ font-weight:800; }
+
+/* 낱말(미니 사전) */
+.w{
+  font-weight:700; cursor:pointer;
+  border-bottom:.5pt dotted #7b8494;
+  color:inherit;
+}
+.w::after{
+  content:attr(data-n);
+  font-size:.6em; font-weight:800; vertical-align:super; line-height:0;
+  color:#0f2557; margin-left:.25mm;
+}
+.w:focus-visible{ outline:1.5pt solid #0f2557; outline-offset:1px; }
+
+/* 사진 */
+.ph{ margin:1.1mm 0 1.4mm; }
+.ph.sq{
+  float:right; width:30mm; margin:.4mm 0 1.4mm 2.4mm;
+}
+.ph.sq img{ height:26mm; object-position:center center; }
+.ph.sq figcaption{ font-size:5.4pt; }
+.ph img{
+  display:block; width:100%; height:16mm; object-fit:cover; object-position:center 26%;
+  border:.6pt solid #d5dae3; background:#f3f4f6;
+}
+.ph figcaption{
+  margin-top:.6mm; font-size:5.7pt; line-height:1.32; color:#4b5563;
+}
+.ph .credit{ color:#8b93a3; }
+
+/* 표 */
+.tbl{ width:100%; margin:1mm 0 1.2mm; border-collapse:collapse; font-size:6.05pt; }
+.tbl .cap{
+  font-size:6.2pt; font-weight:800; color:var(--navy); margin-bottom:.7mm;
+}
+.tbl th,.tbl td{
+  border:.5pt solid #b9c1cf; padding:.35mm 1.1mm; text-align:left; line-height:1.2;
+}
+.tbl th{ background:var(--navy); color:#fff; font-weight:750; }
+.tbl tr:nth-child(even) td{ background:#f5f7fb; }
+.tbl td:last-child{ font-weight:700; }
+.tbl .note{ margin-top:.6mm; font-size:5.9pt; color:#8b93a3; }
+
+/* 그래프 */
+.chart{ margin:1.1mm 0 1.4mm; }
+.chart .cap{ font-size:6.2pt; font-weight:800; color:var(--navy); margin-bottom:1mm; }
+.chart svg{ display:block; width:100%; height:auto; }
+.chart .note{ margin-top:.6mm; font-size:5.9pt; color:#8b93a3; }
+
+/* ── 아래 띠: 낱말 사전 + 사자성어 + 속담 ── */
+.band{
+  flex:0 0 auto;
+  margin-top:auto;
+  padding-top:2.2mm;
+  border-top:1.6pt solid var(--navy);
+  display:grid; grid-template-columns:1.14fr 1fr; gap:0 4.5mm;
+  align-items:start;
+}
+.band h3{
+  margin:0 0 1.2mm; font-size:7.2pt; font-weight:800; color:var(--navy);
+  letter-spacing:-.01em;
+}
+.band h3 .sub{ font-size:6pt; font-weight:700; color:#8b93a3; margin-left:1.4mm; }
+.dict-list{
+  display:grid; grid-template-columns:1fr 1fr; gap:.3mm 3.4mm;
+  margin:0; padding:0; list-style:none;
+  font-size:6.15pt; line-height:1.34;
+}
+.dict-list li{ display:flex; gap:1mm; }
+.dict-list .no{
+  flex:0 0 auto; font-weight:800; color:var(--navy);
+  font-size:5.6pt; padding-top:.2mm;
+}
+.dict-list .wd{ font-weight:800; color:#111827; }
+.dict-list .mn{ color:#374151; }
+.dict-list a{ color:#1d4ed8; text-decoration:none; margin-left:.6mm; font-weight:700; }
+.wise{ display:flex; flex-direction:column; gap:1.5mm; }
+.wise .box{
+  border:.6pt solid #d8dee9; border-radius:1.2mm; padding:1.1mm 1.6mm;
+}
+.wise .name{
+  font-size:7.4pt; font-weight:900; color:var(--navy); letter-spacing:-.02em;
+}
+.wise .hanja{
+  margin:.5mm 0 .6mm; font-size:5.9pt; color:#4b5563; line-height:1.3;
+}
+.wise .hanja b{ color:#111827; font-size:7pt; }
+.wise .hanja span{ white-space:nowrap; margin-right:1.6mm; }
+.wise p{ margin:0 0 .4mm; font-size:5.95pt; line-height:1.32; color:#111827; }
+.wise p:last-child{ margin-bottom:0; }
+.wise .ex{ color:#4b5563; }
+.wise .ex b{ color:#0f2557; }
+
+.band-foot{
+  display:flex; align-items:flex-end; gap:3mm;
+  margin-top:1.4mm; padding-top:1mm; border-top:.5pt solid #dfe3ea;
+}
+.credits{
+  flex:1 1 auto; margin:0; font-size:5.05pt; line-height:1.36; color:#8b93a3;
+}
+.credits b{ color:#6b7280; }
+
+/* ── 낱말 풍선(화면에서만) ── */
+.pop{
+  position:fixed; z-index:60; max-width:64mm;
+  background:#0f2557; color:#fff;
+  border-radius:3mm; padding:2.2mm 2.8mm;
+  box-shadow:0 10px 26px rgba(10,20,45,.32);
+  font-size:8.6pt; line-height:1.42;
+  opacity:0; transform:translateY(2px); transition:opacity .12s, transform .12s;
+  pointer-events:none;
+}
+.pop.on{ opacity:1; transform:translateY(0); pointer-events:auto; }
+.pop .pw{ font-weight:900; font-size:9.6pt; letter-spacing:-.02em; }
+.pop .pm{ margin-top:.6mm; color:#dbe4f6; font-weight:600; }
+.pop a{
+  display:inline-block; margin-top:1.4mm; color:#a8c6ff; font-weight:800;
+  text-decoration:none; font-size:8.2pt;
+}
+.pop a:hover{ text-decoration:underline; }
+.pop::after{
+  content:""; position:absolute; left:var(--ax,12mm); bottom:-2.1mm;
+  width:0; height:0; border-left:2.2mm solid transparent; border-right:2.2mm solid transparent;
+  border-top:2.2mm solid #0f2557;
+}
+.pop.below::after{
+  bottom:auto; top:-2.1mm;
+  border-top:0; border-bottom:2.2mm solid #0f2557;
+}
+
+.err{
+  margin:20mm auto; max-width:120mm; padding:6mm 7mm; background:#fff;
+  border:1px solid #e2e6ee; border-radius:14px; font-size:13px; line-height:1.6;
+}
+.err b{ color:#0f2557; }
+
+/* ── 인쇄 ── */
+@page{ size:A4; margin:0; }
+@media print{
+  body{ background:#fff; }
+  .bar,.pop{ display:none !important; }
+  .stage{ width:210mm; margin:0; height:auto; }
+  .paper{
+    width:210mm; height:296.8mm; box-shadow:none; transform:none !important;
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .dict-list a{ display:none; }
+  .w{ cursor:auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="bar" role="navigation" aria-label="신문 도구">
+  <a class="back" href="index.html">← <span>대시보드</span></a>
+  <span class="hint">📰 어린이 일간신문</span>
+  <label class="sp hint" for="issueSel">호 고르기</label>
+  <select id="issueSel" aria-label="호 고르기"></select>
+  <button type="button" id="printBtn">🖨️ 인쇄 · PDF</button>
+</div>
+
+<div class="stage" id="stage">
+  <article class="paper" id="paper" aria-live="polite">
+    <div class="pad" id="pad"></div>
+  </article>
+</div>
+
+<div class="err" id="err" hidden></div>
+<div class="pop" id="pop" role="dialog" aria-label="낱말 뜻" hidden></div>
+
+<script>
+/* ============================================================
+   자료: news-data/index.json  →  news-data/{날짜}.json
+   (file:// 로 열었거나 인터넷이 없으면 build_standalone.py 가
+    넣어 둔 window.__NEWS_ALL 을 씁니다)
+   ============================================================ */
+const DATA_DIR = 'news-data/';
+const DICT_URL = 'https://ko.dict.naver.com/#/search?query=';
+
+/* 날짜별로 다른 캐릭터 3종 (포켓몬·산리오·몰랑이·치이카와) */
+const CHARS = [
+  { src:'assets/news/chars/pokemon-charmander.png', name:'파이리' },
+  { src:'assets/news/chars/pokemon-squirtle.png',   name:'꼬부기' },
+  { src:'assets/news/chars/pokemon-pichu.png',      name:'피츄' },
+  { src:'assets/news/chars/pokemon-pikachu.png',    name:'피카츄' },
+  { src:'assets/news/chars/sanrio-cinnamoroll.png', name:'시나모롤' },
+  { src:'assets/news/chars/sanrio-mymelody.png',    name:'마이멜로디' },
+  { src:'assets/news/chars/sanrio-pochacco.png',    name:'포차코' },
+  { src:'assets/news/chars/sanrio-pompompurin.png', name:'폼폼푸린' },
+  { src:'assets/news/chars/sanrio-hellokitty.png',  name:'헬로키티' },
+  { src:'assets/news/chars/sanrio-kuromi.png',      name:'쿠로미' },
+  { src:'assets/news/chars/mollang.svg',            name:'몰랑이' },
+  { src:'assets/news/chars/chiikawa.svg',           name:'치이카와' }
+];
+
+function hash32(s){
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619) >>> 0;
+  return h >>> 0;
+}
+/* 날짜 글자로 그날의 캐릭터 3종을 고정 (매일 조합이 달라져요) */
+function pickChars(dateStr){
+  const pool = CHARS.slice();
+  const out = [];
+  let h = hash32(dateStr);
+  for (let i = 0; i < 3 && pool.length; i++){
+    h = (Math.imul(h, 1664525) + 1013904223) >>> 0;
+    out.push(pool.splice(h % pool.length, 1)[0]);
+  }
+  return out;
+}
+
+const esc = s => String(s == null ? '' : s)
+  .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* 본문의 [[낱말]] → 미니 사전 번호가 붙은 밑줄 낱말 */
+function bodyHTML(text, words){
+  const map = new Map(words.map((w, i) => [w.w, i + 1]));
+  return esc(text).replace(/\[\[(.+?)\]\]/g, (m, word) => {
+    const n = map.get(word);
+    if (!n) return '<span class="w">' + word + '</span>';
+    return '<span class="w" tabindex="0" role="button" data-n="' + n + '" data-w="' + word +
+           '" aria-label="' + word + ' 뜻 보기">' + word + '</span>';
+  });
+}
+
+function chartSVG(c){
+  const rows = c.series || [];
+  const max = c.max || Math.max(...rows.map(r => r.value)) * 1.15;
+  const W = 188, top = 4, base = 24, barW = 21;
+  const gap = (W - 40 - rows.length * barW) / Math.max(1, rows.length - 1);
+  let s = '<svg viewBox="0 0 188 35" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(c.title) + '">';
+  s += '<line x1="4" y1="' + base + '" x2="184" y2="' + base + '" stroke="#9aa3b2" stroke-width=".7"/>';
+  rows.forEach((r, i) => {
+    const x = 20 + i * (barW + gap);
+    const hgt = Math.max(1.5, (r.value / max) * (base - top));
+    s += '<rect x="' + x.toFixed(1) + '" y="' + (base - hgt).toFixed(1) + '" width="' + barW + '" height="' + hgt.toFixed(1) +
+         '" rx="1.4" fill="' + (r.color || '#0f2557') + '"/>';
+    s += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (base - hgt - 2.2).toFixed(1) +
+         '" text-anchor="middle" font-size="8.8" fill="#0f2557" font-family="sans-serif" font-weight="800">' +
+         esc(r.value) + esc(c.unit || '') + '</text>';
+    s += '<text x="' + (x + barW / 2).toFixed(1) + '" y="' + (base + 7) +
+         '" text-anchor="middle" font-size="6.6" fill="#374151" font-family="sans-serif" font-weight="700">' + esc(r.label) + '</text>';
+  });
+  s += '</svg>';
+  return '<div class="chart"><div class="cap">📊 ' + esc(c.title) + '</div>' + s +
+         (c.note ? '<div class="note">' + esc(c.note) + '</div>' : '') + '</div>';
+}
+
+function tableHTML(t){
+  let s = '<div class="tbl-wrap"><table class="tbl"><caption class="cap" style="text-align:left">📋 ' + esc(t.title) + '</caption>';
+  s += '<thead><tr>' + t.head.map(h => '<th scope="col">' + esc(h) + '</th>').join('') + '</tr></thead><tbody>';
+  t.rows.forEach(r => { s += '<tr>' + r.map((c, i) => (i === 0 ? '<th scope="row" style="background:#fff;color:#111827">' : '<td>') + esc(c) + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>'; });
+  s += '</tbody></table>' + (t.note ? '<div class="note" style="font-size:5.9pt;color:#8b93a3">' + esc(t.note) + '</div>' : '') + '</div>';
+  return s;
+}
+
+function articleHTML(a, words){
+  let s = '<section class="art">';
+  s += '<h2 class="art-title"><span class="tag">' + esc(a.emoji || '') + ' ' + esc(a.section) + '</span>' + esc(a.title) + '</h2>';
+  if (a.photo){
+    s += '<figure class="ph' + (a.photo.shape === 'square' ? ' sq' : '') + '"><img src="' + esc(a.photo.src) + '" alt="' + esc(a.photo.caption) + '" loading="eager">' +
+         '<figcaption>' + esc(a.photo.caption) + (a.photo.credit ? ' <span class="credit">' + esc(a.photo.credit) + '</span>' : '') + '</figcaption></figure>';
+  }
+  s += a.body.map(p => '<p>' + bodyHTML(p, words) + '</p>').join('');
+  if (a.table) s += tableHTML(a.table);
+  if (a.chart) s += chartSVG(a.chart);
+  s += '</section>';
+  return s;
+}
+
+/* 기사 6개를 두 단에 순서대로 나누되, 높이가 비슷해지도록 자릅니다 */
+function splitArticles(articles, words){
+  const weight = a => (a.title.length * 1.9 + a.body.join('').length * 1.0 +
+                       (a.photo ? 44 : 0) + (a.table ? 30 : 0) + (a.chart ? 40 : 0));
+  const ws = articles.map(weight);
+  const total = ws.reduce((x, y) => x + y, 0);
+  let best = 1, bestDiff = Infinity, acc = 0;
+  for (let i = 1; i < articles.length; i++){
+    acc += ws[i - 1];
+    const diff = Math.abs(acc - (total - acc));
+    if (diff < bestDiff){ bestDiff = diff; best = i; }
+  }
+  return [articles.slice(0, best), articles.slice(best)];
+}
+
+/* 두 단의 높이가 비슷해지도록 기사를 나누는 자리를 찾습니다 */
+function balanceIndex(pad, n){
+  const hs = [];
+  pad.querySelectorAll('.col').forEach(col => col.querySelectorAll('.art').forEach(a => hs.push(a.getBoundingClientRect().height + 8)));
+  if (hs.length !== n || n < 2) return null;
+  const total = hs.reduce((x, y) => x + y, 0);
+  let acc = 0, best = 1, bestDiff = Infinity;
+  for (let k = 1; k < n; k++){
+    acc += hs[k - 1];
+    const d = Math.abs(acc - (total - acc));
+    if (d < bestDiff){ bestDiff = d; best = k; }
+  }
+  return best;
+}
+
+function render(ed, cut){
+  const chars = (ed.chars && ed.chars.length >= 2) ? ed.chars.map(n => CHARS.find(c => c.name === n) || CHARS[0]) : pickChars(ed.date);
+  const words = ed.words || [];
+  const all = ed.articles || [];
+  const k = cut || Math.ceil(all.length / 2);
+  const A = all.slice(0, k), B = all.slice(k);
+  const d = new Date(ed.date + 'T00:00:00');
+  const dateKor = d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+
+  const pad = document.getElementById('pad');
+  pad.innerHTML =
+    '<header class="mast">' +
+      '<div class="mast-l">' +
+        '<div class="kicker">우리집 어린이 신문 · 매일 아침 8시 새 호</div>' +
+        '<div class="logo">어린이 일간신문</div>' +
+        '<div class="mast-meta"><b>제' + esc(ed.issue) + '호</b> · ' + dateKor + ' ' + esc(ed.weekday) +
+          ' · <b>' + esc(ed.kid) + '</b> 맞춤 신문</div>' +
+        '<div class="mast-wx">🌤️ ' + esc(ed.weather || '') + '</div>' +
+      '</div>' +
+      '<div class="mast-r"><img class="mascot" src="' + esc(chars[0].src) + '" alt="' + esc(chars[0].name) + '"></div>' +
+    '</header>' +
+    '<hr class="rule-a"><hr class="rule-b">' +
+    '<section class="lede">' +
+      '<h1 class="headline">' + esc(ed.headline) + '</h1>' +
+      '<p class="dek">' + esc(ed.dek) + '</p>' +
+    '</section>' +
+    '<div class="cheer">' +
+      '<img class="mascot mini" src="' + esc(chars[1].src) + '" alt="' + esc(chars[1].name) + '">' +
+      '<p class="cheer-txt"><b>💌 응원 한마디</b> ' + esc(ed.cheer) + '</p>' +
+      '<p class="mission"><b>오늘의 미션 ✏️</b> ' + esc(ed.mission) + '</p>' +
+    '</div>' +
+    '<div class="cols">' +
+      '<div class="col">' + A.map(a => articleHTML(a, words)).join('') + '</div>' +
+      '<div class="col">' + B.map(a => articleHTML(a, words)).join('') + '</div>' +
+    '</div>' +
+    '<section class="band">' +
+      '<div>' +
+        '<h3>📖 오늘의 낱말 사전 <span class="sub">밑줄 친 낱말을 누르면 뜻이 나와요</span></h3>' +
+        '<ol class="dict-list">' + words.map((w, i) =>
+          '<li><span class="no">' + (i + 1) + '</span><span><span class="wd">' + esc(w.w) + '</span> ' +
+          '<span class="mn">' + esc(w.mean) + '</span>' +
+          '<a href="' + DICT_URL + encodeURIComponent(w.w) + '" target="_blank" rel="noopener" title="국어사전에서 보기">사전</a></span></li>'
+        ).join('') + '</ol>' +
+      '</div>' +
+      '<div class="wise">' +
+        '<div class="box">' +
+          '<div class="name">사자성어 · ' + esc(ed.idiom.word) + '</div>' +
+          '<div class="hanja">' + ed.idiom.hanja.map(h =>
+            '<span><b>' + esc(h[0]) + '</b>(' + esc(h[1]) + ')</span>').join('') + '</div>' +
+          '<p>' + esc(ed.idiom.mean) + '</p>' +
+          '<p class="ex"><b>예:</b> ' + esc(ed.idiom.example) + '</p>' +
+        '</div>' +
+        '<div class="box">' +
+          '<div class="name">속담 · ' + esc(ed.proverb.text) + '</div>' +
+          '<p>' + esc(ed.proverb.mean) + '</p>' +
+          '<p class="ex"><b>예:</b> ' + esc(ed.proverb.example) + '</p>' +
+        '</div>' +
+      '</div>' +
+    '</section>' +
+    '<div class="band-foot">' +
+      '<p class="credits"><b>출처</b> ' + (ed.sources || []).map(esc).join(' · ') + '<br>' +
+        '<b>사진</b> 위키미디어 공용(안세영 CC BY-SA 4.0, 마르코니 퍼블릭 도메인) · NASA/JHUAPL(수성) · 캐릭터 그림은 집에서만 보는 놀이용이에요.</p>' +
+      '<img class="mascot band" src="' + esc(chars[2].src) + '" alt="' + esc(chars[2].name) + '">' +
+    '</div>';
+
+  fit();
+  if (cut === undefined){
+    const best = balanceIndex(pad, all.length);
+    if (best && best !== k){ return render(ed, best); }
+  }
+  bindDict();
+  fitScreen();
+}
+
+/* 글이 한 장에 꼭 들어가도록 본문 크기를 조금씩 줄여 봅니다 */
+function fit(){
+  const pad = document.getElementById('pad');
+  const paper = document.getElementById('paper');
+  let fs = 8.4;
+  for (; fs >= 6.2; fs -= 0.1){
+    paper.style.setProperty('--fs', fs.toFixed(1) + 'pt');
+    if (pad.scrollHeight <= pad.clientHeight + 1) break;
+  }
+  window.__fit = { fs: Number(fs.toFixed(1)), h: pad.scrollHeight, box: pad.clientHeight };
+}
+
+function fitScreen(){
+  if (window.matchMedia('print').matches) return;
+  const stage = document.getElementById('stage');
+  const paper = document.getElementById('paper');
+  paper.style.transform = '';
+  stage.style.height = '';
+  const avail = Math.min((document.documentElement.clientWidth || window.innerWidth) - 16, 900);
+  const w = paper.offsetWidth || 794;
+  const k = Math.min(1, avail / w);
+  if (k < 1){
+    paper.style.transform = 'scale(' + k + ')';
+    paper.style.transformOrigin = 'top left';
+    stage.style.height = (paper.offsetHeight * k) + 'px';
+    stage.style.width = (w * k) + 'px';
+  } else {
+    stage.style.width = '210mm';
+  }
+}
+
+/* 낱말을 누르면 뜻 풍선 */
+const pop = document.getElementById('pop');
+let popFor = null;
+function showPop(el){
+  const n = el.dataset.n, w = el.dataset.w;
+  const item = (window.__ed && window.__ed.words || []).find(x => x.w === w);
+  if (!item) return;
+  pop.innerHTML = '<div class="pw">' + (n ? n + '. ' : '') + esc(w) + '</div>' +
+    '<div class="pm">' + esc(item.mean) + '</div>' +
+    '<a href="' + DICT_URL + encodeURIComponent(w) + '" target="_blank" rel="noopener">국어사전에서 더 보기 →</a>';
+  pop.hidden = false;
+  pop.classList.add('on');
+  const r = el.getBoundingClientRect();
+  const pr = pop.getBoundingClientRect();
+  let left = r.left + r.width / 2 - pr.width / 2;
+  const vw = document.documentElement.clientWidth || window.innerWidth;
+  left = Math.max(8, Math.min(left, vw - pr.width - 8));
+  let top = r.top - pr.height - 8;
+  pop.classList.toggle('below', top < 8);
+  if (top < 8) top = r.bottom + 8;
+  pop.style.left = left + 'px';
+  pop.style.top = top + 'px';
+  pop.style.setProperty('--ax', (r.left + r.width / 2 - left) + 'px');
+  popFor = el;
+}
+function hidePop(){ pop.classList.remove('on'); pop.hidden = true; popFor = null; }
+function bindDict(){
+  document.querySelectorAll('.w[data-n]').forEach(el => {
+    el.addEventListener('click', e => { e.stopPropagation(); showPop(el); });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); showPop(el); }
+      if (e.key === 'Escape') hidePop();
+    });
+  });
+}
+document.addEventListener('click', e => { if (!pop.contains(e.target)) hidePop(); });
+window.addEventListener('scroll', hidePop, { passive:true });
+window.addEventListener('resize', () => { hidePop(); fitScreen(); });
+
+/* ── 자료 읽기 ── */
+async function boot(){
+  const sel = document.getElementById('issueSel');
+  let index = null, editions = {};
+
+  if (window.__NEWS_ALL && window.__NEWS_ALL.editions){
+    index = { editions: Object.values(window.__NEWS_ALL.editions).map(e => ({
+      date:e.date, weekday:e.weekday, issue:e.issue, kid:e.kid, title:e.headline
+    })) };
+    editions = window.__NEWS_ALL.editions;
+  } else {
+    try {
+      const r = await fetch(DATA_DIR + 'index.json', { cache:'no-store' });
+      index = await r.json();
+      const want = new URLSearchParams(location.search).get('date');
+      const dates = (index.editions || []).map(e => e.date);
+      const pick = want && dates.includes(want) ? want : dates[dates.length - 1];
+      const er = await fetch(DATA_DIR + pick + '.json', { cache:'no-store' });
+      editions[pick] = await er.json();
+    } catch (e) {
+      document.getElementById('err').hidden = false;
+      document.getElementById('err').innerHTML =
+        '<b>기사를 불러오지 못했어요.</b><br>인터넷이 끊겼거나 신문 자료(news-data)가 아직 없어요. ' +
+        '대시보드에서 다시 열어 주세요.';
+      return;
+    }
+  }
+
+  const list = (index.editions || []).slice().sort((a, b) => a.date < b.date ? 1 : -1);
+  sel.innerHTML = list.map(e =>
+    '<option value="' + e.date + '">' + e.date + ' (' + e.weekday + ') · 제' + e.issue + '호</option>').join('');
+  const want = new URLSearchParams(location.search).get('date');
+  const first = (want && editions[want]) ? want : list[0].date;
+  sel.value = first;
+
+  const show = async date => {
+    if (!editions[date]){
+      const r = await fetch(DATA_DIR + date + '.json', { cache:'no-store' });
+      editions[date] = await r.json();
+    }
+    window.__ed = editions[date];
+    render(editions[date]);
+    try { history.replaceState(null, '', '?date=' + date); } catch (e) { /* 파일로 열었을 때는 주소를 못 바꿔요 */ }
+  };
+  sel.addEventListener('change', () => show(sel.value));
+  document.getElementById('printBtn').addEventListener('click', () => window.print());
+  await show(first);
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>

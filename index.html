@@ -2559,7 +2559,7 @@ body.gift-open{ overflow:hidden; }
 @media (prefers-reduced-motion:reduce){
   *, *::before, *::after{ animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
 }
-/* 좁은 손가락 화면: 상단 버튼이 네 개라 한 줄에 다 들어가지 않아 두 줄로 나눕니다(가로 스크롤 방지) */
+/* 좁은 손가락 화면: 상단 버튼이 다섯 개라 한 줄에 다 들어가지 않아 두 줄로 나눕니다(가로 스크롤 방지) */
 @media (max-width:380px){
   .top-actions{ flex-wrap:wrap; row-gap:8px; }
   .top-actions .btn{ flex:1 0 calc(50% - 6px); min-width:0; padding:9px 10px; }
@@ -2581,6 +2581,7 @@ body.gift-open{ overflow:hidden; }
       <button class="btn btn-ghost sync-btn" id="syncBtn" type="button" aria-haspopup="dialog" title="실시간 연동 설정"><span aria-hidden="true">☁️</span><i class="dot" aria-hidden="true"></i><span id="syncLabel">로컬 모드</span></button>
       <button class="btn btn-primary" id="standbyBtn" type="button"><span aria-hidden="true">🖥️</span> 대기</button>
       <a class="btn btn-ghost" id="progressBtn" href="progress.html" target="_blank" rel="noopener" title="연간 학습 진도표 · 새 탭에서 열기"><span aria-hidden="true">📅</span> 진도표</a>
+      <a class="btn btn-ghost" id="newsBtn" href="news.html" target="_blank" rel="noopener" title="어린이 일간신문 · 새 탭에서 열기"><span aria-hidden="true">📰</span> 어린이 신문</a>
       <button class="btn btn-ghost" id="backupBtn" type="button"><span aria-hidden="true">💾</span> 백업</button>
     </div>
   </header>
@@ -7670,26 +7671,32 @@ function bindEvents() {
 
   /* 📅 진도표 — 온라인에서는 새 탭 링크 그대로, 단독 실행 파일(file://)은 안에 담아 둔 진도표를 새 창에 띄워요.
      (about:blank 창은 이 파일과 같은 저장소를 쓰기 때문에 진도 기록이 그대로 남습니다) */
-  const progressBtn = $('#progressBtn');
-  if (progressBtn) progressBtn.addEventListener('click', (e) => {
-    const tpl = document.getElementById('progressPageB64');
-    const b64 = tpl ? tpl.textContent.trim() : '';
-    if (location.protocol !== 'file:' || b64.length < 200) return;
-    e.preventDefault();
-    try {
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      const html = new TextDecoder('utf-8').decode(bytes);
-      const w = window.open('about:blank', '_blank');
-      if (!w) { toast('새 탭이 막혔어요. 브라우저에서 팝업을 허용해 주세요'); return; }
-      w.document.open();
-      w.document.write(html);
-      w.document.close();
-    } catch (err) {
-      toast('진도표를 열지 못했어요 (' + ((err && err.message) || '오류') + ')');
-    }
-  });
+  /* 같은 방식으로 📰 어린이 신문도 단독 실행 파일에서 열립니다 */
+  function openEmbeddedPage(btnId, tplId, label){
+    const btn = $('#' + btnId);
+    if (!btn) return;
+    btn.addEventListener('click', (e) => {
+      const tpl = document.getElementById(tplId);
+      const b64 = tpl ? tpl.textContent.trim() : '';
+      if (location.protocol !== 'file:' || b64.length < 200) return;
+      e.preventDefault();
+      try {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        const html = new TextDecoder('utf-8').decode(bytes);
+        const w = window.open('about:blank', '_blank');
+        if (!w) { toast('새 탭이 막혔어요. 브라우저에서 팝업을 허용해 주세요'); return; }
+        w.document.open();
+        w.document.write(html);
+        w.document.close();
+      } catch (err) {
+        toast(label + '를 열지 못했어요 (' + ((err && err.message) || '오류') + ')');
+      }
+    });
+  }
+  openEmbeddedPage('progressBtn', 'progressPageB64', '진도표');
+  openEmbeddedPage('newsBtn', 'newsPageB64', '어린이 신문');
   $('#exportBtn').addEventListener('click', exportJson);
   $('#importBtn').addEventListener('click', () => $('#importFile').click());
   $('#importFile').addEventListener('change', e => {
@@ -9406,5 +9413,7 @@ else init();
 <!-- 단독 실행 파일(downloads/우리집_가족_대시보드.html)에서 📅 진도표를 새 창으로 열 때 쓰는 진도표 본문.
      배포판 index.html에서는 비어 있고, build_standalone.py 가 progress.html 을 base64 로 채워 넣습니다. -->
 <script type="text/template" id="progressPageB64"></script>
+<!-- 단독 실행 파일에서 📰 어린이 신문을 새 창으로 열 때 쓰는 신문 본문(build_standalone.py 가 채웁니다). -->
+<script type="text/template" id="newsPageB64"></script>
 </body>
 </html>
