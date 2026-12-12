@@ -351,11 +351,165 @@ a{ color:#0f2557; }
   .foot .st{ animation-duration:.01s; }
 }
 
+/* ── 신문 맨 아래 '읽음 표시 풀기' (읽은 호에서만) ── */
+.foot .undo{
+  margin:-2px 0 0; padding:5px 10px; border:0; border-radius:9px;
+  background:transparent; color:#8b93a3; font:inherit; font-size:11.5px; font-weight:700;
+  text-decoration:underline; text-underline-offset:3px; cursor:pointer;
+}
+.foot .undo:hover{ color:#0f2557; }
+
+/* ============================================================
+   오늘의 신문 퀴즈 ('다 읽었어요!' → 4문제 · 화면 전용, 인쇄에서는 안 보임)
+   ============================================================ */
+.qz{ position:fixed; inset:0; z-index:60; display:none; }
+.qz.on{ display:block; }
+body.qzlock{ overflow:hidden; }
+.qz-ov{ position:absolute; inset:0; background:rgba(10,18,38,.55); }
+.qz-card{
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:min(540px, calc(100vw - 24px)); max-height:calc(100vh - 32px); overflow:auto;
+  -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+  padding:16px 18px 14px; background:#fff; border-radius:22px;
+  box-shadow:0 26px 70px rgba(8,16,38,.42);
+  animation:qzIn .26s cubic-bezier(.2,.9,.3,1.15);
+}
+@keyframes qzIn{
+  from{ opacity:0; transform:translate(-50%,-45%) scale(.96); }
+  to{ opacity:1; transform:translate(-50%,-50%) scale(1); }
+}
+.qz-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.qz-step{
+  padding:5px 12px; border-radius:999px; background:#eef2fb; color:#0f2557;
+  font-size:12.5px; font-weight:850; letter-spacing:-.01em;
+}
+.qz-x{
+  flex:0 0 auto; width:34px; height:34px; border:0; border-radius:50%;
+  background:#f2f4f8; color:#5b6478; font:inherit; font-size:15px; font-weight:900;
+  cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.qz-x:hover{ background:#e9edf4; color:#0f2557; }
+.qz-dots{ display:flex; gap:5px; margin:11px 0 2px; }
+.qz-dots i{ flex:1 1 0; height:6px; border-radius:99px; background:#e4e8f1; transition:background .2s ease; }
+.qz-dots i.done{ background:#128a55; }
+.qz-dots i.miss{ background:#e0a3ad; }
+.qz-dots i.now{ background:#0f2557; }
+.qz-q{
+  margin:13px 0 2px; font-size:18px; line-height:1.44; font-weight:850;
+  letter-spacing:-.03em; color:#111827; word-break:keep-all;
+}
+.qz-opts{ display:flex; flex-direction:column; gap:9px; margin:14px 0 0; }
+.qz-opts.ox{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.qz-opt{
+  display:flex; align-items:center; gap:10px; width:100%; min-height:50px; padding:12px 14px;
+  text-align:left; border:2px solid #e2e6ef; border-radius:14px; background:#fff;
+  color:#1f2534; font:inherit; font-size:15px; font-weight:700; line-height:1.4;
+  cursor:pointer; word-break:keep-all;
+  transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.qz-opt:hover:not(:disabled){ border-color:#a9bdf0; background:#f7f9ff; }
+.qz-opt:active:not(:disabled){ transform:scale(.99); }
+.qz-opt:focus-visible{ outline:3px solid #9db8ef; outline-offset:2px; }
+.qz-opt .mark{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  width:26px; height:26px; border-radius:50%; background:#eef2fb; color:#0f2557;
+  font-size:12.5px; font-weight:900;
+}
+.qz-opt:disabled{ cursor:default; }
+.qz-opt.ok{ border-color:#128a55; background:#eefaf2; color:#0a6b40; }
+.qz-opt.ok .mark{ background:#128a55; color:#fff; }
+.qz-opt.no{
+  border-color:#e0aeb6; background:#fdf2f4; color:#9b3d4c; opacity:.92;
+  text-decoration:line-through; text-decoration-thickness:1.5px;
+}
+.qz-opt.no .mark{ background:#c8737f; color:#fff; }
+.qz-opt.ox{ flex-direction:column; justify-content:center; gap:2px; min-height:96px; }
+.qz-opt.ox .big{ font-size:31px; font-weight:900; line-height:1.1; }
+.qz-opt.ox .sub{ font-size:11.5px; font-weight:750; color:#6b7280; }
+.qz-opt.ox .mark{ display:none; }
+.qz-fb{ margin:13px 0 0; padding:13px 14px; border-radius:14px; font-size:13.6px; line-height:1.58; }
+.qz-fb[hidden]{ display:none; }
+.qz-fb.hint{ background:#fff8e6; border:1.5px solid #f0d590; color:#6b4d09; }
+.qz-fb.ok{ background:#eefaf2; border:1.5px solid #a9dcc0; color:#0a6b40; }
+.qz-fb.no{ background:#fdf2f4; border:1.5px solid #ebc3ca; color:#8f3646; }
+.qz-fb > b{ display:block; margin-bottom:3px; font-size:14.2px; font-weight:850; }
+.qz-fb .src{ display:inline-block; margin:6px 0 5px; font-size:11px; font-weight:850; opacity:.78; }
+.qz-fb .q{
+  margin:0; padding:9px 11px; border-radius:10px; border-left:3px solid currentColor;
+  background:rgba(255,255,255,.8); font-size:13.2px; line-height:1.62; font-weight:700; word-break:keep-all;
+}
+.qz-fb .ex{
+  display:block; margin-top:8px; padding-top:8px; border-top:1px dashed rgba(0,0,0,.14);
+  font-size:12.9px; font-weight:650; line-height:1.6; word-break:keep-all;
+}
+.qz-acts{ display:flex; justify-content:flex-end; gap:9px; margin-top:14px; }
+.qz-next{
+  border:0; border-radius:12px; padding:12px 20px; cursor:pointer;
+  background:linear-gradient(180deg,#173a7a 0%,#0f2557 100%); color:#fff;
+  font:inherit; font-size:15px; font-weight:850; letter-spacing:-.02em;
+  box-shadow:0 8px 18px rgba(15,37,87,.26); -webkit-tap-highlight-color:transparent;
+}
+.qz-next:hover{ transform:translateY(-1px); }
+.qz-next:active{ transform:translateY(1px) scale(.99); }
+.qz-ghost{
+  border:1.5px solid #dfe3ea; border-radius:12px; padding:12px 16px; cursor:pointer;
+  background:#fff; color:#2b3346; font:inherit; font-size:14.5px; font-weight:800;
+  -webkit-tap-highlight-color:transparent;
+}
+.qz-ghost:hover{ background:#f6f8fc; }
+.qz-done{ text-align:center; padding-top:2px; }
+.qz-done[hidden]{ display:none; }
+.qz-stars{ display:flex; justify-content:center; gap:4px; margin:12px 0 6px; font-size:29px; line-height:1; }
+.qz-stars span{
+  display:inline-block; color:#f2b62e; text-shadow:0 2px 6px rgba(242,182,46,.35);
+  animation:qzStar .55s cubic-bezier(.2,.9,.3,1.4) both;
+}
+.qz-stars span.off{ color:#d5dae5; text-shadow:none; animation:none; }
+@keyframes qzStar{
+  0%{ opacity:0; transform:scale(.3) rotate(-18deg); }
+  62%{ opacity:1; transform:scale(1.26) rotate(7deg); }
+  100%{ opacity:1; transform:scale(1) rotate(0); }
+}
+.qz-done .qz-q{ text-align:center; font-size:19.5px; margin-top:2px; }
+.qz-sub{ margin:7px 0 0; font-size:13.4px; font-weight:700; line-height:1.6; color:#4b5563; word-break:keep-all; }
+.qz-list{
+  list-style:none; margin:15px 0 0; padding:0;
+  display:flex; flex-direction:column; gap:6px; text-align:left;
+}
+.qz-list li{
+  display:flex; align-items:center; gap:8px; padding:9px 11px; border-radius:11px;
+  background:#f6f8fc; font-size:12.9px; font-weight:700; color:#2b3346;
+}
+.qz-list li .k{
+  flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
+  width:20px; height:20px; border-radius:50%; background:#e3e9f6; color:#0f2557;
+  font-size:11px; font-weight:900;
+}
+.qz-list li .r{ margin-left:auto; font-size:11.8px; font-weight:800; color:#0a6b40; }
+.qz-list li.miss .r{ color:#9b3d4c; }
+.qz-acts2{ display:flex; flex-wrap:wrap; gap:9px; margin-top:16px; }
+.qz-acts2 .qz-next{ flex:1 1 auto; }
+.qz-foot{ margin:12px 0 0; font-size:11.6px; font-weight:650; line-height:1.55; color:#8b93a3; text-align:center; }
+@media (max-width:560px){
+  .qz-card{ width:calc(100vw - 16px); max-height:calc(100vh - 20px); padding:14px 14px 12px; border-radius:18px; }
+  .qz-q{ font-size:16.5px; }
+  .qz-opt{ min-height:52px; font-size:14.3px; padding:11px 12px; }
+  .qz-opt.ox{ min-height:88px; }
+  .qz-opt.ox .big{ font-size:27px; }
+  .qz-done .qz-q{ font-size:18px; }
+  .qz-acts2 .qz-next, .qz-acts2 .qz-ghost{ flex:1 1 auto; }
+}
+@media (prefers-reduced-motion:reduce){
+  .qz-card{ animation:none; }
+  .qz-stars span{ animation:none; }
+}
+
 /* ── 인쇄 ── */
 @page{ size:A4; margin:0; }
 @media print{
   body{ background:#fff; }
-  .bar,.pop,.foot{ display:none !important; }
+  .bar,.pop,.foot,.qz{ display:none !important; }
   .stage{ width:210mm; margin:0; height:auto; }
   .paper{
     width:210mm; height:296.8mm; box-shadow:none; transform:none !important;
@@ -388,6 +542,39 @@ a{ color:#0f2557; }
     <span class="ico" aria-hidden="true">📰</span><span class="txt">다 읽었어요!</span>
   </button>
   <p class="note" id="readNote" aria-live="polite"></p>
+  <button type="button" class="undo" id="readUndo" hidden>읽음 표시 푸기</button>
+</div>
+
+<!-- 오늘의 신문 퀴즈 (화면 전용 · 인쇄에서는 안 나오는 것) -->
+<div class="qz" id="qz" role="dialog" aria-modal="true" aria-labelledby="qzTitle">
+  <div class="qz-ov" id="qzOv"></div>
+  <div class="qz-card" id="qzCard">
+    <div class="qz-top">
+      <span class="qz-step" id="qzStep">1 / 4 · 사자성어</span>
+      <button type="button" class="qz-x" id="qzClose" aria-label="퀴즈 닫기">✕</button>
+    </div>
+    <div class="qz-dots" id="qzDots" aria-hidden="true"></div>
+
+    <div class="qz-play" id="qzPlay">
+      <h2 class="qz-q" id="qzTitle"></h2>
+      <div class="qz-opts" id="qzOpts"></div>
+      <div class="qz-fb" id="qzFb" role="status" aria-live="polite" hidden></div>
+      <div class="qz-acts"><button type="button" class="qz-next" id="qzNext" hidden>다음 문제 →</button></div>
+    </div>
+
+    <div class="qz-done" id="qzDone" hidden>
+      <div class="qz-stars" id="qzStars" aria-hidden="true"></div>
+      <h2 class="qz-q" id="qzScore"></h2>
+      <p class="qz-sub" id="qzSub"></p>
+      <ul class="qz-list" id="qzList"></ul>
+      <div class="qz-acts2">
+        <button type="button" class="qz-ghost" id="qzAgain">🔄 다시 풀기</button>
+        <button type="button" class="qz-next" id="qzOut">📰 신문으로 돌아가기</button>
+      </div>
+    </div>
+
+    <p class="qz-foot" id="qzFoot"></p>
+  </div>
 </div>
 
 <div class="err" id="err" hidden></div>
@@ -649,12 +836,22 @@ function renderRead(date){
   const btn = document.getElementById('readBtn');
   if (!btn) return;
   const done = !!readSeen[date];
+  const ed = window.__ed;
+  const hasQuiz = !!(ed && Array.isArray(ed.quiz) && ed.quiz.length);
+  const prev = quizSeen[date];
   btn.setAttribute('aria-pressed', done ? 'true' : 'false');
   btn.querySelector('.ico').textContent = done ? '✅' : '📰';
-  btn.querySelector('.txt').textContent = done ? '신문 다 읽었어요!' : '다 읽었어요!';
+  btn.querySelector('.txt').textContent = done
+    ? '신문 다 읽었어요!'
+    : (hasQuiz ? '다 읽었어요! 퀴즈 풀기' : '다 읽었어요!');
   document.getElementById('readNote').innerHTML = done
-    ? '<b>' + date + '</b> 신문은 다 읽었어요! 다시 누르면 표시를 풀 수 있어요.'
-    : '끝까지 다 읽었으면 이 버튼을 눌러요. 누른 호는 이 기기에 기록돼요.';
+    ? '<b>' + date + '</b> 신문은 다 읽었어요!' +
+      (hasQuiz ? (prev ? ' · 퀴즈 ' + prev.score + ' / ' + prev.total : '') + ' · 다시 누르면 퀴즈를 또 풀어요.' : ' 다시 누르면 표시를 풀 수 있어요.')
+    : (hasQuiz
+        ? '끝까지 다 읽었으면 이 버튼을 눌러요. 오늘의 신문 퀴즈 ' + ed.quiz.length + '문제가 열려요!'
+        : '끝까지 다 읽었으면 이 버튼을 눌러요. 누른 호는 이 기기에 기록돼요.');
+  const undo = document.getElementById('readUndo');
+  if (undo) undo.hidden = !done;
 }
 function sparkle(){
   const host = document.getElementById('spark');
@@ -697,7 +894,196 @@ function toggleRead(){
   }
 }
 const readBtnEl = document.getElementById('readBtn');
-if (readBtnEl) readBtnEl.addEventListener('click', toggleRead);
+if (readBtnEl) readBtnEl.addEventListener('click', openQuiz);
+const readUndoEl = document.getElementById('readUndo');
+if (readUndoEl) readUndoEl.addEventListener('click', () => { if (readDate && readSeen[readDate]) toggleRead(); });
+
+/* ── 오늘의 신문 퀴즈 ────────────────────────────────────────
+   · '다 읽었어요!'를 누르면 그 호의 quiz(4문제)가 열립니다
+   · 틀리면 그 기사·사자성어 원문을 발췌한 힌트를 보여 주고 한 번 더 고를 수 있어요(기회 2번)
+   · 다 풀면 맞힌 개수를 보여 주고, 읽음 표시와 퀴즈 점수를 이 기기에 남깁니다
+     (kidsNewsRead: {날짜: 시각} · kidsNewsQuiz: {날짜: {score, total, firstTry}})
+   ──────────────────────────────────────────────────────── */
+const QUIZ_KEY = 'kidsNewsQuiz';
+let quizSeen = (() => { try { return JSON.parse(localStorage.getItem(QUIZ_KEY) || '{}') || {}; } catch (e) { return {}; } })();
+let qz = null;
+const QZ_PRAISE = ['정답이에요! 🎉', '딩동댕! 잘 읽었네요 ✨', '맞았어요! 👏', '와, 정확해요! ⭐'];
+const qzEl = id => document.getElementById(id);
+function saveQuiz(){ try { localStorage.setItem(QUIZ_KEY, JSON.stringify(quizSeen)); } catch (e) {} }
+
+function openQuiz(){
+  const ed = window.__ed;
+  if (!ed) return;
+  const qs = (Array.isArray(ed.quiz) ? ed.quiz : []).filter(q =>
+    q && q.question && Array.isArray(q.options) && q.options.length >= 2);
+  if (!qs.length){ toggleRead(); return; }   /* 퀴즈가 아직 없는 호는 예전처럼 읽음 표시만 */
+  qz = { date: ed.date, qs: qs, i: 0, tries: 0, locked: false, detail: [], saved: false };
+  qzEl('qz').classList.add('on');
+  document.body.classList.add('qzlock');
+  drawQuiz();
+}
+function closeQuiz(){
+  qzEl('qz').classList.remove('on');
+  document.body.classList.remove('qzlock');
+  qz = null;
+}
+
+function drawQuiz(){
+  if (!qz) return;
+  const n = qz.qs.length, done = qz.i >= n;
+  qzEl('qzPlay').hidden = done;
+  qzEl('qzDone').hidden = !done;
+  qzEl('qzCard').scrollTop = 0;
+
+  const dots = [];
+  for (let k = 0; k < n; k++){
+    const d = k < qz.detail.length ? (qz.detail[k].ok ? 'done' : 'miss') : (k === qz.i ? 'now' : '');
+    dots.push('<i class="' + d + '"></i>');
+  }
+  qzEl('qzDots').innerHTML = dots.join('');
+
+  const prev = quizSeen[qz.date];
+  qzEl('qzFoot').innerHTML = done
+    ? '✅ ' + qz.date + ' 신문 완료 · 이 기기에 기록했어요' + (prev ? ' · 지난번 퀴즈 ' + prev.score + ' / ' + prev.total : '')
+    : readSeen[qz.date]
+      ? '✅ 이 신문은 이미 다 읽었어요' + (prev ? ' · 지난번 퀴즈 ' + prev.score + ' / ' + prev.total : '') + ' · 다시 풀어도 돼요'
+      : '신문을 다 읽었으니 이제 퀴즈! 틀려도 괜찮아요 — 힌트를 보고 한 번 더 풀 수 있어요.';
+
+  if (done){ drawResult(); return; }
+
+  const q = qz.qs[qz.i];
+  const ox = q.type === 'ox';
+  qzEl('qzStep').textContent = (qz.i + 1) + ' / ' + n + ' · ' + (q.category || '퀴즈');
+  qzEl('qzTitle').textContent = q.question;
+  const opts = qzEl('qzOpts');
+  opts.className = 'qz-opts' + (ox ? ' ox' : '');
+  opts.innerHTML = q.options.map((o, k) => ox
+    ? '<button type="button" class="qz-opt ox" data-k="' + k + '"><span class="big">' + esc(o) + '</span>' +
+      '<span class="sub">' + (o === 'O' ? '맞아요' : '아니에요') + '</span></button>'
+    : '<button type="button" class="qz-opt" data-k="' + k + '"><span class="mark">' + '①②③④'[k] + '</span>' +
+      '<span>' + esc(o) + '</span></button>').join('');
+  opts.querySelectorAll('.qz-opt').forEach(b =>
+    b.addEventListener('click', () => answerQuiz(Number(b.dataset.k))));
+  const fb = qzEl('qzFb');
+  fb.hidden = true; fb.className = 'qz-fb'; fb.innerHTML = '';
+  qzEl('qzNext').hidden = true;
+}
+
+function answerQuiz(k){
+  if (!qz || qz.locked) return;
+  const q = qz.qs[qz.i];
+  const btns = Array.prototype.slice.call(qzEl('qzOpts').querySelectorAll('.qz-opt'));
+  if (k === q.answer){
+    qz.locked = true;
+    btns.forEach((b, i) => { b.disabled = true; if (i === k) b.classList.add('ok'); });
+    qz.detail.push({ cat: q.category || '퀴즈', ok: true, tries: qz.tries + 1 });
+    showFeedback('ok', QZ_PRAISE[qz.i % QZ_PRAISE.length], '', q.explain);
+    showNext();
+    return;
+  }
+  if (qz.tries === 0){
+    /* 첫 번째 오답: 고른 보기는 그대로 표시해 두고, 원문 힌트와 함께 한 번 더 */
+    qz.tries = 1;
+    btns[k].classList.add('no');
+    btns[k].disabled = true;
+    showFeedback('hint', '아쉬워요! 힌트를 보고 한 번 더 골라 보세요', q.hint, '');
+    return;
+  }
+  /* 두 번째 오답: 정답을 알려 주고 해설 */
+  qz.locked = true;
+  btns.forEach((b, i) => { b.disabled = true; if (i === q.answer) b.classList.add('ok'); });
+  qz.detail.push({ cat: q.category || '퀴즈', ok: false, tries: 2 });
+  showFeedback('no', '이번엔 정답을 함께 볼까요? 정답은 "' + q.options[q.answer] + '"예요', '', q.explain);
+  showNext();
+}
+
+function showFeedback(kind, title, excerpt, explain){
+  const box = qzEl('qzFb');
+  const q = qz.qs[qz.i];
+  let h = '<b>' + esc(title) + '</b>';
+  if (excerpt){
+    const from = q.category === '사자성어'
+      ? '사자성어 칸에서 다시 읽어 보기'
+      : '오늘 신문 ' + (q.category || '') + ' 기사에서 다시 읽어 보기';
+    h += '<span class="src">📖 ' + esc(from) + '</span>' +
+         '<p class="q">' + esc(excerpt) + '</p>';
+  }
+  if (explain) h += '<span class="ex">' + esc(explain) + '</span>';
+  box.className = 'qz-fb ' + kind;
+  box.innerHTML = h;
+  box.hidden = false;
+}
+
+function showNext(){
+  const btn = qzEl('qzNext');
+  btn.hidden = false;
+  btn.textContent = qz.i === qz.qs.length - 1 ? '결과 보기 ✨' : '다음 문제 →';
+}
+
+function markRead(date){
+  const fresh = !readSeen[date];
+  if (fresh){
+    readSeen[date] = new Date().toISOString();
+    const keys = Object.keys(readSeen).sort();
+    while (keys.length > 60) delete readSeen[keys.shift()];
+    saveRead();
+  }
+  renderRead(date);
+  const btn = document.getElementById('readBtn');
+  if (btn && fresh){
+    btn.classList.remove('readpop');
+    void btn.offsetWidth;
+    btn.classList.add('readpop');
+    sparkle();
+  }
+}
+
+function drawResult(){
+  const n = qz.qs.length;
+  const solved = qz.detail.filter(d => d.ok).length;
+  const first = qz.detail.filter(d => d.ok && d.tries === 1).length;
+  qzEl('qzStep').textContent = n + '문제 완료 · ' + solved + ' / ' + n;
+  qzEl('qzStars').innerHTML = qz.detail.map((d, i) =>
+    '<span class="' + (d.ok ? '' : 'off') + '" style="animation-delay:' + (i * 0.11).toFixed(2) + 's">' +
+    (d.ok ? '★' : '☆') + '</span>').join('');
+  qzEl('qzScore').textContent = n + '문제 중 ' + solved + '개 맞혔어요!';
+  let sub;
+  if (solved === n) sub = '완벽해요! 오늘 신문을 정말 꼼꼼히 읽었구나 👏';
+  else if (solved === n - 1) sub = '아주 잘했어요! 거의 다 맞혔어요 ✨';
+  else if (solved >= 2) sub = '좋아요! 틀린 문제의 해설을 다시 읽으면 더 잘 기억나요.';
+  else if (solved === 1) sub = '한 문제 맞혔어요! 신문을 한 번 더 넘겨 보면 다음엔 더 잘할 수 있어요.';
+  else sub = '괜찮아요, 처음엔 다 그래요! 신문을 다시 읽고 또 풀어 봐요.';
+  if (first) sub += ' 한 번에 맞힌 문제는 ' + first + '개예요.';
+  qzEl('qzSub').textContent = sub;
+  qzEl('qzList').innerHTML = qz.detail.map((d, i) =>
+    '<li class="' + (d.ok ? '' : 'miss') + '"><span class="k">' + (i + 1) + '</span>' + esc(d.cat) +
+    '<span class="r">' + (d.ok ? (d.tries === 1 ? '✅ 한 번에 맞힘' : '✅ 힌트 보고 맞힘') : '📖 해설을 읽었어요') +
+    '</span></li>').join('');
+  if (!qz.saved){
+    qz.saved = true;
+    quizSeen[qz.date] = { score: solved, total: n, firstTry: first, at: new Date().toISOString() };
+    saveQuiz();
+    markRead(qz.date);
+  }
+}
+
+(function bindQuiz(){
+  if (!qzEl('qz')) return;
+  qzEl('qzClose').addEventListener('click', closeQuiz);
+  qzEl('qzOv').addEventListener('click', closeQuiz);
+  qzEl('qzOut').addEventListener('click', closeQuiz);
+  qzEl('qzNext').addEventListener('click', () => {
+    if (!qz) return;
+    qz.i += 1; qz.tries = 0; qz.locked = false;
+    drawQuiz();
+  });
+  qzEl('qzAgain').addEventListener('click', () => {
+    if (!qz) return;
+    qz.i = 0; qz.tries = 0; qz.locked = false; qz.detail = []; qz.saved = false;
+    drawQuiz();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && qz) closeQuiz(); });
+})();
 
 /* 낱말을 누르면 뜻 풍선 */
 const pop = document.getElementById('pop');
