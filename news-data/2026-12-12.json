@@ -97,7 +97,7 @@
         "오늘의 휴대전화와 와이파이도 이날의 작은 신호에서 시작됐답니다."
       ],
       "photo": {
-        "src": "assets/news/2026-12-12/marconi.jpg",
+        "src": "assets/news/2026-12-12/marconi_sq.jpg",
         "caption": "무선 통신을 처음으로 멀리 보낸 굴리엘모 마르코니(1874~1937).",
         "credit": "사진: 위키미디어 공용(퍼블릭 도메인)"
       }
@@ -114,7 +114,7 @@
         "매일 같은 훈련을 거르지 않는 힘이 큰 기록을 만든다는 걸 보여 줬어요."
       ],
       "photo": {
-        "src": "assets/news/2026-12-12/ansey.jpg",
+        "src": "assets/news/2026-12-12/ansey_sq.jpg",
         "caption": "경기장에 선 안세영 선수. 올해 국제대회에서 11번 우승했어요.",
         "credit": "사진: 위키미디어 공용 / CC BY-SA 4.0"
       }
@@ -134,7 +134,7 @@
         "src": "assets/news/2026-12-12/mercury.jpg",
         "caption": "수성의 실제 모습(나사 메신저 탐사선 촬영).",
         "credit": "사진: NASA / JHUAPL(퍼블릭 도메인)",
-        "shape": "square"
+        "pos": "50% 50%"
       }
     }
   ],

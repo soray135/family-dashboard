@@ -73,7 +73,7 @@ def main():
     os.makedirs(SHOT_DIR, exist_ok=True)
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        page = browser.new_page(viewport={"width": 1000, "height": 1400}, device_scale_factor=2)
+        page = browser.new_page(viewport={"width": 1000, "height": 1400}, device_scale_factor=3)
         page.goto(f"http://127.0.0.1:{PORT}/news.html", wait_until="load")
         page.wait_for_selector(".art", timeout=15000)
         page.wait_for_function("() => !!window.__fit && document.images.length >= 3")
