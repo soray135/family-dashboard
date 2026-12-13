@@ -667,9 +667,9 @@ function bodyHTML(text, words){
 function chartSVG(c){
   const rows = c.series || [];
   const max = c.max || Math.max(...rows.map(r => r.value)) * 1.15;
-  const W = 188, top = 4, base = 24, barW = 21;
+  const W = 188, top = 11, base = 31, barW = 21;
   const gap = (W - 40 - rows.length * barW) / Math.max(1, rows.length - 1);
-  let s = '<svg viewBox="0 0 188 35" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(c.title) + '">';
+  let s = '<svg viewBox="0 0 188 39" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="' + esc(c.title) + '">';
   s += '<line x1="4" y1="' + base + '" x2="184" y2="' + base + '" stroke="#9aa3b2" stroke-width=".7"/>';
   rows.forEach((r, i) => {
     const x = 20 + i * (barW + gap);
