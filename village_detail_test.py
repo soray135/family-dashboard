@@ -189,7 +189,7 @@ def main():
         chk("친구들이 걸어 다님", moved >= 2, str(moved))
         chk("좌우 반전", flipped >= 1, str(flipped))
         bubble = pg.evaluate("""() => { const el = document.querySelector('.vil-pet'); el.click();
-            const b = el.querySelector('.vil-bubble'); return b ? b.textContent : null; }""")
+            const b = document.querySelector('#vilBubbles .vil-bubble'); return b ? b.textContent : null; }""")
         chk("누르면 말풍선", bool(bubble), str(bubble))
         pg.wait_for_timeout(200)
         pg.screenshot(path=f"{OUT}/빌리지_디테일_말풍선.png")

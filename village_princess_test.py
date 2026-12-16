@@ -89,7 +89,7 @@ POKE = r"""
   el.click();
   const cls = el.classList.contains('poke');
   const fx = el.querySelectorAll('.vil-poke-fx i').length;
-  const bubble = el.querySelector('.vil-bubble');
+  const bubble = document.querySelector('#vilBubbles .vil-bubble');   /* 말풍선은 마을 맨 앞 레이어에 떠요 */
   return {
     key: el.dataset.key,
     walkingBefore: el.classList.contains('walking'),
