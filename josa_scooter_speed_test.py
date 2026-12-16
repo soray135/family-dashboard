@@ -26,7 +26,8 @@ from playwright.sync_api import sync_playwright
 NEW_PORT = 8783
 OLD_PORT = 8784
 ROOT = "/workspace/work-famdash"
-OLD_ROOT = "/workspace/tmp_old_dash"          # git HEAD(예전 속도) 복사본
+OLD_ROOT = "/workspace/tmp_old_dash"          # 킥보드 감속 전(v36) 복사본
+OLD_REF = "2f54f83"                            # v36 커밋 (v37 부터 2배 감속)
 OUT = "/workspace/downloads"
 
 SEED = r"""
@@ -228,6 +229,24 @@ def tap(pg, idx):
     pg.mouse.click(box["x"], box["y"])
 
 
+PIN_PET = """
+(i) => {
+  /* 줄 배치가 빌드마다 달라도 같은 자리에서 킥보드를 타게 — 가운데로 옮기고 잠시 멈춤 */
+  const els = [...document.querySelectorAll('.vil-pet')];
+  const el = els[i];
+  const W = document.querySelector('#vilStage').clientWidth;
+  const p = vilAnim.pets.find(pp => pp.el === el) || vilAnim.pets[i];
+  if (!p) return null;
+  const x = W / 2;
+  p.x = x; p.target = x; p.homeX = x; p.dir = 1;
+  p.state = 'pause'; p.tUntil = performance.now() + 120000;
+  if (typeof vilSetFacing === 'function') vilSetFacing(p);
+  el.style.left = x.toFixed(1) + 'px';
+  return { x, W, w: Math.round(p.w) };
+}
+"""
+
+
 def middle_pet(pg):
     """도로를 길게 달릴 수 있는(가운데쯤) 친구 고르기"""
     return pg.evaluate("""() => {
@@ -248,6 +267,7 @@ def ride_once(pg, idx, waits=(500, 500, 700)):
     for w in waits:
         tap(pg, idx)
         pg.wait_for_timeout(w)
+    pg.evaluate(PIN_PET, idx)          # 빌드끼리 같은 자리에서 출발하게
     pg.evaluate(SCOOT_HOOK)
     pg.evaluate("(i) => { [...document.querySelectorAll('.vil-pet')][i].classList.add('vil-measure'); }", idx)
     tap(pg, idx)
@@ -407,11 +427,12 @@ def run(viewport, label, is_mobile=False):
 
 
 def prepare_old():
-    """git HEAD(예전 속도) 복사본 만들기"""
+    """킥보드 2배 감속 전(v36) 빌드 복사본 만들기
+       — v37(HEAD)에도 이미 감속이 들어가 있어 HEAD 대신 v36 커밋을 씁니다."""
     if os.path.isdir(OLD_ROOT):
         shutil.rmtree(OLD_ROOT)
     shutil.copytree(ROOT, OLD_ROOT, ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc", "node_modules"))
-    old = os.popen(f"cd {ROOT} && git show HEAD:index.html").read()
+    old = os.popen(f"cd {ROOT} && git show {OLD_REF}:index.html").read()
     with open(os.path.join(OLD_ROOT, "index.html"), "w", encoding="utf-8") as f:
         f.write(old)
     return old
