@@ -66,6 +66,7 @@ a{ color:#0f2557; }
   box-shadow:0 18px 50px rgba(20,30,60,.18);
   overflow:hidden;
   --fs:7.9pt;
+  --z:1;                 /* 화면에서 글자를 키우는 배율 (인쇄·A4 PDF 는 1) */
   --ink:#111827;
   --navy:#0f2557;
   --line:#c7cdd8;
@@ -82,23 +83,30 @@ a{ color:#0f2557; }
 .mast{ display:flex; align-items:flex-end; gap:4mm; }
 .mast-l{ flex:1 1 auto; min-width:0; }
 .kicker{
-  font-size:6.6pt; font-weight:750; letter-spacing:.12em; color:#8b93a3;
+  font-size:calc(6.6pt * var(--z)); font-weight:750; letter-spacing:.12em; color:#8b93a3;
 }
 .logo{
   margin:.4mm 0 .6mm -0.4mm;
   font-family:"Nanum Myeongjo","Noto Serif KR",serif;
-  font-size:21.5pt; font-weight:900; letter-spacing:-.035em; line-height:1;
+  font-size:calc(21.5pt * var(--z)); font-weight:900; letter-spacing:-.035em; line-height:1;
   color:var(--navy);
 }
-.mast-meta{ font-size:7.2pt; font-weight:600; color:#374151; }
+.mast-line{
+  display:flex; align-items:baseline; gap:3.2mm; flex-wrap:wrap;
+  margin-top:.2mm;
+}
+.mast-meta{ font-size:calc(7.2pt * var(--z)); font-weight:600; color:#374151; word-break:keep-all; }
 .mast-meta b{ color:var(--navy); }
+.mast-meta .wx-emo{ font-size:1.15em; margin-left:.8mm; line-height:1; }
+@media screen and (max-width:820px){
+  /* 좁은 화면에서는 '제5호 · 날짜' 와 '하성이 맞춤 신문 ☀️' 를 두 줄로 나눠요 */
+  .paper:not(.a4meas) .mast-meta .mkid{ display:block; }
+  .paper:not(.a4meas) .mast-meta .mkid .sep{ display:none; }
+}
 .mast-r{ flex:0 0 auto; text-align:right; }
 .mascot{ display:block; height:14mm; width:auto; }
 .mascot.mini{ height:8.5mm; }
 .mascot.band{ height:11mm; }
-.mast-wx{
-  margin-top:1.2mm; font-size:6.4pt; color:#6b7280; font-weight:600;
-}
 .rule-a{ margin:2.2mm 0 0; border:0; border-top:2.2pt solid var(--navy); }
 .rule-b{ margin:.7mm 0 0; border:0; border-top:.6pt solid var(--navy); }
 
@@ -107,11 +115,11 @@ a{ color:#0f2557; }
 .headline{
   margin:0;
   font-family:"Nanum Myeongjo","Noto Serif KR",serif;
-  font-size:17pt; font-weight:900; letter-spacing:-.045em; line-height:1.2;
+  font-size:calc(17pt * var(--z)); font-weight:900; letter-spacing:-.045em; line-height:1.2;
   color:var(--navy);
 }
 .dek{
-  margin:1.2mm 0 0; font-size:7.4pt; line-height:1.42; color:#374151; font-weight:600;
+  margin:1.2mm 0 0; font-size:calc(7.4pt * var(--z)); line-height:1.42; color:#374151; font-weight:600;
   padding-left:3mm; border-left:2.4pt solid #dbe1ec;
 }
 
@@ -122,10 +130,10 @@ a{ color:#0f2557; }
   background:#f5f7fb;
   border-top:.6pt solid #d8dee9; border-bottom:.6pt solid #d8dee9;
 }
-.cheer-txt{ flex:1 1 auto; margin:0; font-size:6.9pt; font-weight:700; color:#1f2937; }
+.cheer-txt{ flex:1 1 auto; margin:0; font-size:calc(6.9pt * var(--z)); font-weight:700; color:#1f2937; }
 .cheer-txt b{ color:var(--navy); }
 .mission{
-  flex:1 1 auto; margin:0; font-size:6.9pt; font-weight:700; color:#6d3b00;
+  flex:1 1 auto; margin:0; font-size:calc(6.9pt * var(--z)); font-weight:700; color:#6d3b00;
   background:#fff6e5; border:.6pt solid #f0d7a8; border-radius:1.2mm;
   padding:1mm 2mm;
 }
@@ -140,13 +148,13 @@ a{ color:#0f2557; }
   padding:1.6mm 2.4mm 1.5mm;
 }
 .tbox h4{
-  margin:0 0 1.1mm; font-size:7.1pt; font-weight:900; letter-spacing:-.01em; color:#0b6b4f;
+  margin:0 0 1.1mm; font-size:calc(7.1pt * var(--z)); font-weight:900; letter-spacing:-.01em; color:#0b6b4f;
 }
 .tbox ul{ margin:0; padding:0 0 0 3.4mm; list-style:disc; }
-.tbox li{ font-size:6.75pt; line-height:1.44; color:#1f2937; margin-bottom:.9mm; word-break:keep-all; }
+.tbox li{ font-size:calc(6.75pt * var(--z)); line-height:1.44; color:#1f2937; margin-bottom:.9mm; word-break:keep-all; }
 .tbox li:last-child{ margin-bottom:0; }
 .tbox li::marker{ color:#0b6b4f; }
-.tbox .src{ margin-top:1mm; font-size:5.7pt; color:#6b7280; font-weight:600; }
+.tbox .src{ margin-top:1mm; font-size:calc(5.7pt * var(--z)); color:#6b7280; font-weight:600; }
 
 /* ── 두 단 ── */
 .cols{
@@ -162,13 +170,13 @@ a{ color:#0f2557; }
 .art::after{ content:""; display:block; clear:both; }
 .art-title{
   margin:0 0 1.2mm;
-  font-size:calc(var(--fs) * 1.34);
+  font-size:calc(var(--fs) * 1.34 * var(--z));
   font-weight:800; letter-spacing:-.03em; line-height:1.26;
   color:var(--navy);
 }
 .tag{
   display:inline-block; margin-right:1.2mm; transform:translateY(-.2mm);
-  font-size:6.2pt; font-weight:800; letter-spacing:.02em;
+  font-size:calc(6.2pt * var(--z)); font-weight:800; letter-spacing:.02em;
   color:#fff; background:var(--navy);
   padding:.5mm 1.4mm; border-radius:.8mm;
   font-family:"Noto Sans KR",sans-serif;
@@ -185,7 +193,7 @@ a{ color:#0f2557; }
 .tag.trivia{ background:#4b5563; } /* 상식·잡학 */
 .tag.nature{ background:#2f7d32; } /* 자연·동식물 */
 .art p{
-  margin:0 0 .95mm; font-size:var(--fs); line-height:1.49; color:var(--ink);
+  margin:0 0 .95mm; font-size:calc(var(--fs) * var(--z)); line-height:1.49; color:var(--ink);
   word-break:keep-all; overflow-wrap:break-word; text-align:left;
 }
 .art p:last-child{ margin-bottom:0; }
@@ -216,14 +224,14 @@ a{ color:#0f2557; }
   border:.6pt solid #d5dae3; background:#f3f4f6;
 }
 .ph figcaption{
-  margin-top:.7mm; font-size:5.05pt; line-height:1.3; color:#4b5563;
+  margin-top:.7mm; font-size:calc(5.05pt * var(--z)); line-height:1.3; color:#4b5563;
 }
 .ph .credit{ display:block; color:#8b93a3; }
 
 /* 표 */
-.tbl{ width:100%; margin:1mm 0 1.2mm; border-collapse:collapse; font-size:6.05pt; }
+.tbl{ width:100%; margin:1mm 0 1.2mm; border-collapse:collapse; font-size:calc(6.05pt * var(--z)); }
 .tbl .cap{
-  font-size:6.2pt; font-weight:800; color:var(--navy); margin-bottom:.7mm;
+  font-size:calc(6.2pt * var(--z)); font-weight:800; color:var(--navy); margin-bottom:.7mm;
 }
 .tbl th,.tbl td{
   border:.5pt solid #b9c1cf; padding:.35mm 1.1mm; text-align:left; line-height:1.2;
@@ -231,13 +239,13 @@ a{ color:#0f2557; }
 .tbl th{ background:var(--navy); color:#fff; font-weight:750; }
 .tbl tr:nth-child(even) td{ background:#f5f7fb; }
 .tbl td:last-child{ font-weight:700; }
-.tbl .note{ margin-top:.6mm; font-size:5.9pt; color:#8b93a3; }
+.tbl .note{ margin-top:.6mm; font-size:calc(5.9pt * var(--z)); color:#8b93a3; }
 
 /* 그래프 */
 .chart{ margin:1.1mm 0 1.4mm; }
-.chart .cap{ font-size:6.2pt; font-weight:800; color:var(--navy); margin-bottom:1mm; }
+.chart .cap{ font-size:calc(6.2pt * var(--z)); font-weight:800; color:var(--navy); margin-bottom:1mm; }
 .chart svg{ display:block; width:100%; height:auto; }
-.chart .note{ margin-top:.6mm; font-size:5.9pt; color:#8b93a3; }
+.chart .note{ margin-top:.6mm; font-size:calc(5.9pt * var(--z)); color:#8b93a3; }
 
 /* ── 아래 띠: 낱말 사전 + 사자성어 + 속담 ── */
 .band{
@@ -249,19 +257,19 @@ a{ color:#0f2557; }
   align-items:start;
 }
 .band h3{
-  margin:0 0 1.2mm; font-size:7.2pt; font-weight:800; color:var(--navy);
+  margin:0 0 1.2mm; font-size:calc(7.2pt * var(--z)); font-weight:800; color:var(--navy);
   letter-spacing:-.01em;
 }
-.band h3 .sub{ font-size:6pt; font-weight:700; color:#8b93a3; margin-left:1.4mm; }
+.band h3 .sub{ font-size:calc(6pt * var(--z)); font-weight:700; color:#8b93a3; margin-left:1.4mm; }
 .dict-list{
   display:grid; grid-template-columns:1fr 1fr; gap:.3mm 3.4mm;
   margin:0; padding:0; list-style:none;
-  font-size:6.15pt; line-height:1.34;
+  font-size:calc(6.15pt * var(--z)); line-height:1.34;
 }
 .dict-list li{ display:flex; gap:1mm; }
 .dict-list .no{
   flex:0 0 auto; font-weight:800; color:var(--navy);
-  font-size:5.6pt; padding-top:.2mm;
+  font-size:calc(5.6pt * var(--z)); padding-top:.2mm;
 }
 .dict-list .wd{ font-weight:800; color:#111827; }
 .dict-list .mn{ color:#374151; }
@@ -271,14 +279,14 @@ a{ color:#0f2557; }
   border:.6pt solid #d8dee9; border-radius:1.2mm; padding:1.1mm 1.6mm;
 }
 .wise .name{
-  font-size:7.4pt; font-weight:900; color:var(--navy); letter-spacing:-.02em;
+  font-size:calc(7.4pt * var(--z)); font-weight:900; color:var(--navy); letter-spacing:-.02em;
 }
 .wise .hanja{
-  margin:.5mm 0 .6mm; font-size:5.9pt; color:#4b5563; line-height:1.3;
+  margin:.5mm 0 .6mm; font-size:calc(5.9pt * var(--z)); color:#4b5563; line-height:1.3;
 }
-.wise .hanja b{ color:#111827; font-size:7pt; }
+.wise .hanja b{ color:#111827; font-size:calc(7pt * var(--z)); }
 .wise .hanja span{ white-space:nowrap; margin-right:1.6mm; }
-.wise p{ margin:0 0 .4mm; font-size:5.95pt; line-height:1.32; color:#111827; }
+.wise p{ margin:0 0 .4mm; font-size:calc(5.95pt * var(--z)); line-height:1.32; color:#111827; }
 .wise p:last-child{ margin-bottom:0; }
 .wise .ex{ color:#4b5563; }
 .wise .ex b{ color:#0f2557; }
@@ -288,7 +296,7 @@ a{ color:#0f2557; }
   margin-top:1.4mm; padding-top:1mm; border-top:.5pt solid #dfe3ea;
 }
 .credits{
-  flex:1 1 auto; margin:0; font-size:5.05pt; line-height:1.36; color:#8b93a3;
+  flex:1 1 auto; margin:0; font-size:calc(5.05pt * var(--z)); line-height:1.36; color:#8b93a3;
 }
 .credits b{ color:#6b7280; }
 
@@ -533,6 +541,42 @@ body.qzlock{ overflow:hidden; }
   .qz-stars span{ animation:none; }
 }
 
+/* ============================================================
+   화면 — 종이를 화면 가로 폭에 딱 맞춰 크게 보여 줍니다
+   · A4 1장을 통째로 축소하지 않고, 글자를 --z 배로 키운 뒤
+     좁은 화면에서는 한 단으로 풀어 세로로 스크롤하며 읽어요
+   · 인쇄와 A4 1장 PDF/PNG 는 아래 @media print 의 A4 그대로예요
+   ============================================================ */
+@media screen{
+  .stage{ width:100%; max-width:900px; margin:12px auto 8px; padding:0 10px; height:auto !important; }
+  .paper:not(.a4meas){
+    width:100%; height:auto; min-height:0; overflow:hidden;
+    --z:1.26;
+    border-radius:6px;
+  }
+  .paper:not(.a4meas) .pad{ height:auto; padding:15px 17px 18px; }
+  .paper:not(.a4meas) .mast{ align-items:center; }
+  .paper:not(.a4meas) .mascot{ height:12mm; }
+  .paper:not(.a4meas) .ph{ width:36mm; }
+  .paper:not(.a4meas) .tbox{ margin-top:2.4mm; }
+  .foot{ width:calc(100% - 20px); max-width:900px; }
+}
+@media screen and (max-width:820px){
+  .paper:not(.a4meas){ --z:1.34; }
+  .paper:not(.a4meas) .cols{ grid-template-columns:1fr; gap:0; }
+  .paper:not(.a4meas) .col + .col{
+    border-left:0; padding-left:0;
+    border-top:.5pt solid #dbe0e9; margin-top:2.6mm; padding-top:2.6mm;
+  }
+  .paper:not(.a4meas) .band{ grid-template-columns:1fr; gap:2.6mm; }
+  .paper:not(.a4meas) .dict-list{ grid-template-columns:1fr 1fr; }
+  .paper:not(.a4meas) .logo{ font-size:calc(21.5pt * var(--z) * .9); }
+  /* 응원 한마디와 오늘의 미션은 좁은 화면에서 위아래로 */
+  .paper:not(.a4meas) .cheer{ flex-wrap:wrap; }
+  .paper:not(.a4meas) .cheer-txt{ flex:1 1 100%; }
+  .paper:not(.a4meas) .mission{ flex:1 1 100%; }
+}
+
 /* ── 인쇄 ── */
 @page{ size:A4; margin:0; }
 @media print{
@@ -691,7 +735,7 @@ function tableHTML(t){
   let s = '<div class="tbl-wrap"><table class="tbl"><caption class="cap" style="text-align:left">📋 ' + esc(t.title) + '</caption>';
   s += '<thead><tr>' + t.head.map(h => '<th scope="col">' + esc(h) + '</th>').join('') + '</tr></thead><tbody>';
   t.rows.forEach(r => { s += '<tr>' + r.map((c, i) => (i === 0 ? '<th scope="row" style="background:#fff;color:#111827">' : '<td>') + esc(c) + (i === 0 ? '</th>' : '</td>')).join('') + '</tr>'; });
-  s += '</tbody></table>' + (t.note ? '<div class="note" style="font-size:5.9pt;color:#8b93a3">' + esc(t.note) + '</div>' : '') + '</div>';
+  s += '</tbody></table>' + (t.note ? '<div class="note" style="font-size:calc(5.9pt * var(--z));color:#8b93a3">' + esc(t.note) + '</div>' : '') + '</div>';
   return s;
 }
 
@@ -783,10 +827,12 @@ function render(ed, cut){
     '<header class="mast">' +
       '<div class="mast-l">' +
         '<div class="kicker">우리집 어린이 신문 · 매일 아침 8시 새 호</div>' +
-        '<div class="logo">어린이 일간신문</div>' +
-        '<div class="mast-meta"><b>제' + esc(ed.issue) + '호</b> · ' + dateKor + ' ' + esc(ed.weekday) +
-          ' · <b>' + esc(ed.kid) + '</b> 맞춤 신문</div>' +
-        '<div class="mast-wx">' + esc(ed.weatherEmoji || '🌤️') + ' ' + esc(ed.weather || '') + '</div>' +
+        '<div class="mast-line">' +
+          '<div class="logo">어린이 일간신문</div>' +
+          '<div class="mast-meta"><b>제' + esc(ed.issue) + '호</b> · ' + dateKor + ' ' + esc(ed.weekday) +
+            '<span class="mkid"><span class="sep"> · </span><b>' + esc(ed.kid) + '</b> 맞춤 신문' +
+              '<span class="wx-emo" role="img" aria-label="오늘 날씨">' + esc(ed.weatherEmoji || '🌤️') + '</span></span></div>' +
+        '</div>' +
       '</div>' +
       '<div class="mast-r"><img class="mascot" src="' + esc(chars[0].src) + '" alt="' + esc(chars[0].name) + '"></div>' +
     '</header>' +
@@ -844,38 +890,34 @@ function render(ed, cut){
   renderRead(ed.date);
 }
 
-/* 글이 한 장에 꼭 들어가도록 본문 크기를 조금씩 줄여 봅니다 */
+/* 글이 A4 한 장에 꼭 들어가도록 본문 크기를 조금씩 줄여 봅니다.
+   화면에서는 종이가 화면 폭에 맞춰 늘어나 있으므로, 재는 동안만 A4 종이로 잠깐 돌려놓고 재요.
+   (같은 동작 안에서 넣었다 빼기 때문에 화면에는 깜빡임이 없어요) */
 function fit(){
   const pad = document.getElementById('pad');
   const paper = document.getElementById('paper');
+  paper.classList.add('a4meas');
   let fs = 8.4;
   for (; fs >= 6.2; fs -= 0.1){
     paper.style.setProperty('--fs', fs.toFixed(1) + 'pt');
     if (pad.scrollHeight <= pad.clientHeight + 1) break;
   }
   window.__fit = { fs: Number(fs.toFixed(1)), h: pad.scrollHeight, box: pad.clientHeight };
+  paper.classList.remove('a4meas');
 }
 
 function fitScreen(){
+  /* 화면에서는 종이가 화면 가로 폭에 딱 맞춰 늘어나요 (통째로 줄이지 않아요).
+     인쇄·A4 PDF 는 @media print 가 A4 한 장으로 잡아 줍니다. */
   if (window.matchMedia('print').matches) return;
   const stage = document.getElementById('stage');
   const paper = document.getElementById('paper');
   const foot = document.getElementById('foot');
   paper.style.transform = '';
+  paper.style.transformOrigin = '';
   stage.style.height = '';
-  const avail = Math.min((document.documentElement.clientWidth || window.innerWidth) - 16, 900);
-  const w = paper.offsetWidth || 794;
-  const k = Math.min(1, avail / w);
-  if (k < 1){
-    paper.style.transform = 'scale(' + k + ')';
-    paper.style.transformOrigin = 'top left';
-    stage.style.height = (paper.offsetHeight * k) + 'px';
-    stage.style.width = (w * k) + 'px';
-  } else {
-    stage.style.width = '210mm';
-  }
-  /* 아래 '다 읽었어요' 버튼도 종이와 폭을 맞춥니다 */
-  if (foot) foot.style.width = (k < 1 ? (w * k) + 'px' : '210mm');
+  stage.style.width = '';
+  if (foot) foot.style.width = '';
 }
 
 /* ── 신문 맨 아래 '다 읽었어요' 버튼 ──
