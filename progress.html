@@ -613,6 +613,17 @@ const DEVICE = (() => {
 })();
 
 let toastTimer = null;
+/* 이름 뒤에 받침에 맞는 조사를 붙여요 — 하성아 / 하윤아, 하성이 / 하윤이 */
+function wordHasBatchim(word) {
+  const s = String(word == null ? '' : word).trim();
+  if (!s) return false;
+  const c = s.charCodeAt(s.length - 1);
+  if (c < 0xAC00 || c > 0xD7A3) return false;
+  return (c - 0xAC00) % 28 !== 0;
+}
+function withJosa(word, withB, withoutB) {
+  return String(word) + (wordHasBatchim(word) ? withB : withoutB);
+}
 function toast(msg) {
   const t = $('#toast');
   if (!t) return;
@@ -1674,7 +1685,12 @@ function bind() {
       if (!it) return;
       it.status = ST_ROUND[it.status] || 'planned';
       commit();
-      toast(KID_NAME[kid] + ' · ' + it.title + ' → ' + ST[it.status]);
+      if (it.status === 'done') {
+        /* 끝냈다고 바꿀 때는 뿌듯한 한마디를 함께 (이름 뒤 조사는 받침에 맞춰요) */
+        toast('🎉 ' + withJosa(KID_NAME[kid], '아', '야') + ', ‘' + it.title + '’ 끝까지 해냈어! 최고야! 👏');
+      } else {
+        toast(KID_NAME[kid] + ' · ' + it.title + ' → ' + ST[it.status]);
+      }
     } else if (act === 'subject') {
       openSubjects(kidFromBlock || (tab === 'all' ? 'haseong' : tab), el.dataset.id);
     } else if (act === 'subjects') {
@@ -1727,7 +1743,7 @@ function bind() {
   $('#itemDelete').addEventListener('click', () => {
     if (!edit || !edit.id) return;
     const name = (edit.title || '이 과정');
-    askConfirm('과정을 지울까요?', '“' + name + '”을(를) 진도표에서 지웁니다.', '지우기', () => {
+    askConfirm('과정을 지울까요?', '“' + name + '”' + withJosa(name, '을', '를') + ' 진도표에서 지웁니다.', '지우기', () => {
       closeModal('#confirmModal');
       deleteItem();
     });

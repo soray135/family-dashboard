@@ -1912,6 +1912,15 @@ body.gift-open{ overflow:hidden; }
   font-size:clamp(12.5px,1.5vw,14px); font-weight:700; line-height:1.62;
   color:#6E563E; letter-spacing:-0.02em; word-break:keep-all;
 }
+/* 새 친구의 한마디 — 캐릭터마다 말투·성격이 달라요 */
+.go-say{
+  margin:8px auto 0; max-width:34ch;
+  padding:7px 12px; border-radius:14px;
+  background:#FFF7EA; border:1.5px solid #F6E3C6;
+  font-size:clamp(12px,1.4vw,13.5px); font-weight:800; line-height:1.5;
+  color:#8A5F2E; letter-spacing:-0.02em; word-break:keep-all;
+}
+.go-say[hidden]{ display:none; }
 .go-more{
   display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px;
   margin-top:11px; padding-top:10px; border-top:1px dashed #F0DAC0;
@@ -3155,6 +3164,7 @@ body.gift-open{ overflow:hidden; }
       <span class="go-tag" id="goTag">✨ 새 친구 등장!</span>
       <div class="go-art" id="goArt"></div>
       <div class="go-name" id="goName"></div>
+      <p class="go-say" id="goSay" hidden></p>
       <p class="go-desc" id="goDesc"></p>
       <div class="go-more" id="goMore" hidden></div>
       <div class="go-dex" id="goDex"></div>
@@ -4809,6 +4819,13 @@ function renderGiftFriend(job, key) {
   goArt.replaceChildren(artBox(c));
   goArt.classList.toggle('is-princess', isPrincessKey(c.key));
   $('#goName').innerHTML = `${escapeHtml(c.name)}<small>${escapeHtml(k.name)}의 도감에 새로 들어왔어요</small>`;
+  /* 새 친구가 자기 목소리로 한마디 — 캐릭터 성격이 그대로 묻어나요 */
+  const gs = $('#goSay');
+  if (gs) {
+    const v = charVoice(key, 'win');
+    gs.textContent = v;
+    gs.hidden = !v;
+  }
   $('#goDesc').textContent = giftIntroOf(key);
 
   const more = $('#goMore');
@@ -4844,7 +4861,7 @@ function renderGiftFriend(job, key) {
   take.hidden = false;
   take.disabled = same;
   take.textContent = same ? '지금 함께 놀고 있어요' : '파트너로 데려가기';
-  take.setAttribute('aria-label', `${c.name}을(를) 파트너로 데려가기`);
+  take.setAttribute('aria-label', `${withJosa(c.name, '을', '를')} 파트너로 데려가기`);
   $('#giftCloseBtn').textContent = '확인';
   $('#goDex').textContent = `${k.name}의 도감 ${k.dexOpen.length}/${kidDexTotal(job.kidId)} · Lv.${job.level}`;
 }
@@ -4855,6 +4872,12 @@ function renderGiftComplete(job) {
   $('#goTag').textContent = '🏆 도감 완성!';
   $('#goArt').replaceChildren(artBox(last));
   $('#goName').innerHTML = `도감을 모두 모았어요!<small>${escapeHtml(k.name)}의 도감 ${k.dexOpen.length}/${kidDexTotal(job.kidId)} · Lv.${job.level}</small>`;
+  const gs = $('#goSay');
+  if (gs) {
+    const v = charVoice(last.key, 'win');
+    gs.textContent = v ? cheerFor(k.name) + ' ' + v : cheerFor(k.name);
+    gs.hidden = false;
+  }
   $('#goDesc').textContent = `Lv.${job.level}까지 쌓은 노력으로 친구들을 전부 만났어요! 이제 어떤 친구와도 함께 놀 수 있어요. 정말 대단해요 🎉`;
   const more = $('#goMore');
   more.replaceChildren();
@@ -4930,6 +4953,10 @@ function toggleQuest(kidId, qid) {
   const leveled = k.level > prevLevel;
   const nowAll = k.quests.length > 0 && k.quests.every(x => x.done);
   const cheer = () => { if (q.done && nowAll && !wasAll) showHiFive(k); };
+  /* 퀘스트 하나를 끝냈을 때 — 짧게 뿌듯한 말을 건네요 (레벨업·전체 완료 때는 큰 축하가 따로 있어요) */
+  if (q.done && !leveled && !(nowAll && !wasAll)) {
+    setTimeout(() => toast(pickLine(QUEST_DONE_LINES, k.name)), 160);
+  }
   if (leveled) {
     /* 레벨업 → 선물상자 도착 → 개봉 → 새 친구 소개 → (닫으면) 하이파이브 */
     showLevelUpGift(kidId, prevLevel, newKeys, cheer);
@@ -5478,7 +5505,7 @@ function equipCreature(kidId, key) {
   save();
   renderKid(kidId);
   openDex(kidId);
-  toast(`${CREATURE_MAP[key].name}(으)로 바뀌었어요!`);
+  toast(`${withJosaRo(CREATURE_MAP[key].name)} 바뀌었어요!`);
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -6224,7 +6251,11 @@ const VIL_IDLE = {
 };
 const VIL_LINES = [
   n => `안녕! 나는 ${n}!`,
-  (n, kid) => `${kid}랑 놀면 제일 신나!`,
+  (n, kid) => `${withJosa(kid, '이랑', '랑')} 놀면 제일 신나!`,
+  () => '오늘도 멋지게 해냈구나! 👏',
+  (n, kid) => `${withJosa(kid, '아', '야')}, 우리가 해냈어! 🎉`,
+  (n, kid) => `끝까지 해낸 ${kid}, 정말 자랑스러워! ✨`,
+  (n, kid) => `${withJosa(kid, '이', '가')} 해낼 줄 알았어! 👏`,
   () => '같이 뛰어볼래?',
   () => '우리 마을 구경할래?',
   () => '간식 먹고 싶다 🍪',
@@ -6248,6 +6279,237 @@ const VIL_WX_LINES = {
   fog: ['안개가 자욱해 🌫️', '앞이 잘 안 보여~'],
   thunder: ['번개다! ⚡', '우르르 쾅! ⛈️']
 };
+
+/* ── 캐릭터마다 다른 목소리 (성격·특징이 살아 있는 전용 대사) ────────
+   hi  : 빌리지에서 콕 눌렀을 때 하는 말 (인사·성격)
+   win : 해냈을 때 건네는 말 (칭찬·성취감) — 타이머 완료·레벨업 선물·하이파이브
+   ★ 도감에 새 친구를 넣으면 여기에도 두 줄씩 넣어 주세요 (없으면 기본 대사가 나와요) */
+const CHAR_VOICE = {
+  charmander: {
+    hi: ['꼬리 불꽃 살랑살랑~ 나랑 놀자! 🔥', '비가 와도 내 불꽃은 안 꺼져! 🔥'],
+    win: ['꼬리 불꽃 활활! 너의 열정도 활활! 🔥', '포기하지 않는 불꽃 마음, 정말 멋져! 🔥']
+  },
+  pichu: {
+    hi: ['삐까! 나도 전기 연습 중이야~ ⚡', '아직 어리지만 열심히 배우는 중! ⚡'],
+    win: ['삐까! 조금씩 자라는 너를 응원해! ⚡', '짜릿! 오늘도 한 뼘 컸구나! ⚡']
+  },
+  cinnamoroll: {
+    hi: ['시나몬 향 솔솔~ 같이 놀래? ☁️', '하늘처럼 폭신한 기분이야~ ☁️'],
+    win: ['하늘을 날 것처럼 기분 좋은 하루야~ ☁️', '네가 해내서 나도 하늘까지 날아갈 것 같아! ☁️']
+  },
+  mymelody: {
+    hi: ['쿠키 구웠어! 하나 먹을래? 🍪', '분홍 두건이랑 같이 놀자~ 🎀'],
+    win: ['다정한 마음으로 끝까지 해냈구나! 🍪', '해낸 너에게 쿠키 선물 줄게! 🎀']
+  },
+  squirtle: {
+    hi: ['꼬북꼬북! 물장구 칠래? 💧', '내 등껍질 안이 제일 포근해~ 💧'],
+    win: ['꼬북꼬북! 물장구치듯 신나게 끝냈네! 💧', '등껍질처럼 든든하게 해냈어! 💧']
+  },
+  hellokitty: {
+    hi: ['리본 예쁘지? 같이 놀자! 🎀', '말없이 곁에 있어 줄게~ 💗'],
+    win: ['리본처럼 예쁜 마음으로 해냈구나! 🎀', '상냥한 너라서 더 멋진 거야! 💗']
+  },
+  cinderella: {
+    hi: ['유리구두 신고 춤출래? ✨', '자정이 지나도 꿈은 계속돼! ✨'],
+    win: ['유리구두처럼 반짝이는 하루였어! ✨', '포기하지 않는 용기, 정말 멋져! 👑']
+  },
+  bulbasaur: {
+    hi: ['등에 씨앗, 오늘도 쑥쑥! 🌱', '햇빛 받으러 같이 나갈래? 🌱'],
+    win: ['씨앗처럼 네 노력도 자라고 있어! 🌱', '천천히 자라도 괜찮아, 나는 알아! 🌱']
+  },
+  pompompurin: {
+    hi: ['푸딩 먹고 낮잠 잘래~ 🍮', '노란 베레모 어때? 🍮'],
+    win: ['푸딩처럼 말랑한 마음으로 해냈구나! 🍮', '잘했으니까 낮잠 한 번 어때? 🍮']
+  },
+  rapunzel: {
+    hi: ['탑 밖 세상은 신기한 것 투성이야! 🎨', '내 머리로 그네 만들어 줄까? 💛'],
+    win: ['탑 밖 세상처럼 새로운 걸 해냈어! 🎨', '오늘도 반짝반짝 빛나는 하루였어! 💛']
+  },
+  eevee: {
+    hi: ['나는 어떤 모습으로도 자랄 수 있어! 🐾', '너랑 있으면 새로운 나를 만나! 🐾'],
+    win: ['가능성 가득한 너를 보면 신나! ✨', '어떤 모습으로도 멋질 너야! 🐾']
+  },
+  pochacco: {
+    hi: ['킁킁! 뭐 재미있는 거 없어? 🐶', '신기한 걸 제일 먼저 찾을 거야! 🐶'],
+    win: ['킁킁! 끝까지 찾아내는 힘이 있네! 🐶', '궁금한 게 많아서 더 멋진 거야! 🐶']
+  },
+  belle: {
+    hi: ['책 읽어 줄까? 재미있는 이야기야! 📖', '장미 향이 좋아~ 같이 볼래? 🌹'],
+    win: ['책 속 주인공처럼 멋진 하루였어! 📖', '마음을 먼저 보는 너, 정말 멋져! 🌹']
+  },
+  pikachu: {
+    hi: ['피카피카! 나랑 놀자! ⚡', '꼬리로 번개 그려 줄까? ⚡'],
+    win: ['피카피카! 오늘도 번개처럼 멋지게 해냈어! ⚡', '볼이 찌릿찌릿! 네 노력이 빛나! ⚡']
+  },
+  kuromi: {
+    hi: ['흥, 놀아 줄까 말까~ 🖤', '내 모자 귀엽지? 흥! 🖤'],
+    win: ['흥, 이 정도쯤이야! 사실은 진짜 잘해서 인정해 줄게 🖤', '해골 리본만큼 멋진 솜씨였어! 흥~ 🖤']
+  },
+  ariel: {
+    hi: ['바다 노래 들려줄까? 🐚', '저 위 세상은 어떤 모습일까? 🌊'],
+    win: ['바다처럼 넓은 마음으로 해냈구나! 🌊', '새로운 걸 향한 용기가 멋져! 🐚']
+  },
+  snowwhite: {
+    hi: ['새들이 너를 좋아한대! 🐦', '다람쥐랑 같이 놀래? 🍎'],
+    win: ['새와 다람쥐가 축하하러 왔어! 🐦', '다정함을 잃지 않은 너, 최고야! 🍎']
+  },
+  elsa: {
+    hi: ['손끝에서 눈꽃이 피어나~ ❄️', '겨울도 신나는 계절이야! ❄️'],
+    win: ['얼음처럼 반짝이는 멋진 실력이야! ❄️', '마음을 열면 세상이 반짝여! ❄️']
+  },
+  jigglypuff: {
+    hi: ['노래 한 곡 들려줄까? 🎵', '이불처럼 포근하게 안아 줄게! 💤'],
+    win: ['포근한 마음으로 끝까지 해냈구나! 🎵', '네 노력이 자장가처럼 따뜻해! 🎵']
+  },
+  snorlax: {
+    hi: ['쿨쿨… 같이 낮잠 잘래? 💤', '간식 있어? 냠냠! 💤'],
+    win: ['잘 먹고 잘 자는 것도 실력이야! 💤', '내 배처럼 든든하게 해냈구나! 💤']
+  },
+  psyduck: {
+    hi: ['머리가 아파… 같이 생각해 줄래? 🌀', '고민이 많아도 괜찮아~ 🌀'],
+    win: ['고민이 너를 크게 만든 거야! 🌀', '머리가 아플 때도 해냈어, 대단해! 🌀']
+  },
+  ditto: {
+    hi: ['너를 닮아 볼래! 🫧', '무엇이든 변신할 수 있어! 🫧'],
+    win: ['오늘은 멋진 너로 변신 성공! 🫧', '말랑한 마음으로 끝까지 해냈어! 🫧']
+  },
+  caterpie: {
+    hi: ['나비가 될 날을 기다리는 중이야! 🐛', '작아도 꿈은 커! 🐛'],
+    win: ['한 뼘씩 자라는 너와 닮았어! 🐛', '언젠가 나비가 될 거야, 우리 같이! 🐛']
+  },
+  mew: {
+    hi: ['뮤우~ 투명하게 나타났지? ✨', '우주를 같이 돌아볼래? ✨'],
+    win: ['네 안에 반짝이는 힘을 내가 봤어! ✨', '뮤우~ 그 힘은 진짜야! ✨']
+  },
+  giratina: {
+    hi: ['반전된 세계도 궁금하지? 🌑', '조용히 지켜봐 줄게~ 🌑'],
+    win: ['혼자서도 씩씩한 너를 지켜봤어! 🌑', '고요한 힘으로 끝까지 해냈구나! 🌑']
+  },
+  hooh: {
+    hi: ['무지개 날개 펼쳐 볼래? 🌈', '지나간 자리마다 새 시작이 샘솟아! 🌈'],
+    win: ['무지개처럼 반짝이는 하루야! 🌈', '오늘이 새로운 시작이야! 🌈']
+  },
+  sharpedomega: {
+    hi: ['샤아크! 어려운 일도 정면 돌파! 🦈', '날카로운 이빨, 무섭지 않지? 🦈'],
+    win: ['정면으로 돌파하는 용기, 멋져! 🦈', '샤아크! 시원하게 해냈어! 🦈']
+  },
+  kyogreprimal: {
+    hi: ['콰앙! 비 좀 내려 볼까? 🌊', '깊은 바다처럼 마음이 넓어! 🌊'],
+    win: ['파도처럼 힘차게 밀려와서 해냈구나! 🌊', '콰앙! 오늘도 시원하게 해냈어! 🌊']
+  },
+  palkia: {
+    hi: ['공간을 비틀면 어디든 갈 수 있어! 🌌', '상상 속 세상 구경할래? 🌌'],
+    win: ['상상 속 세상도 열 수 있는 힘이야! 🌌', '공간을 넘어 응원하러 왔어! 🌌']
+  },
+  samurott: {
+    hi: ['뿔 검은 조용히 감춰 두는 거야! ⚔️', '한 번 마음먹으면 끝까지! ⚔️'],
+    win: ['당당하게 검을 뽑 듯 해냈구나! ⚔️', '조용한 마음으로 끝까지 지켰어! ⚔️']
+  },
+  genesect: {
+    hi: ['3억 년 만에 왔어! 반가워! 🤖', '숙제는 꼼꼼하게! 그게 내 특기야! 🤖'],
+    win: ['정확하고 꼼꼼하게 해냈구나! 🤖', '내 등 대포만큼 시원했어! 🤖']
+  },
+  arceus: {
+    hi: ['세상의 시작에서 왔어! ✨', '어려운 순간엔 네 편이 될게! ✨'],
+    win: ['네 노력은 세상을 만드는 힘이야! ✨', '가장 어려운 순간을 이겨 냈구나! ✨']
+  },
+  groudonprimal: {
+    hi: ['대지를 쿵쿵! 같이 뛰어 볼래? 🌋', '열정이 넘치는 하루야! 🌋'],
+    win: ['대지를 달구는 열정, 최고야! 🌋', '리더처럼 씩씩하게 해냈구나! 🌋']
+  },
+  steelixmega: {
+    hi: ['강철처럼 단단한 마음이야! ⛓️', '다이아몬드 몸, 부러워? ⛓️'],
+    win: ['강철처럼 단단하게 끝까지 버텼어! ⛓️', '다이아몬드보다 빛나는 하루야! ⛓️']
+  },
+  dialga: {
+    hi: ['시간은 천천히 흘러도 돼! ⏳', '네 속도로 충분해! ⏳'],
+    win: ['서두르지 않아도 해냈구나! ⏳', '시간을 다스리는 나도 감탄했어! ⏳']
+  },
+  charizardmegax: {
+    hi: ['푸른 불꽃, 멋지지? 🔥', '힘껏 날아올라 볼까! 🐉'],
+    win: ['힘을 다해 나아가는 너를 응원해! 🔥', '하늘을 찢을 만큼 멋졌어! 🐉']
+  },
+  charizardmegay: {
+    hi: ['하늘 높이 불꽃을 피워 볼까! 🐉', '뜨거운 마음으로 왔어! 🔥'],
+    win: ['뜨거운 마음으로 끝까지 해냈구나! 🔥', '불꽃 날개로 축하하러 왔어! 🐉']
+  },
+  totoro: {
+    hi: ['토토로~ 같이 우산 쓰고 갈래? 🌧️', '숲에서 놀자! 🌿'],
+    win: ['숲처럼 포근하게 안아 줄게! 🌿', '비 오는 날에도 해낸 너, 대단해! 🌧️']
+  },
+  ainyang: {
+    hi: ['냐아~ 안아 줘! 💗', '같이 놀면 걱정이 사르르 녹아! 💗'],
+    win: ['냐아~ 오늘도 정말 잘했어! 💗', '네가 해내서 나도 신나! 💗']
+  },
+  kokonyang: {
+    hi: ['마이크 들고 왔어! 노래할까? 🎤', '오늘 기분을 노래로 만들어 줄게! 🎤'],
+    win: ['해낸 너를 위한 노래를 불러 줄게! 🎤', '라라라~ 최고의 하루였어! 🎤']
+  },
+  ttokttoknyang: {
+    hi: ['똑똑! 안경 썼어, 멋지지? 🧮', '어려운 산수도 뚝딱! 🧮'],
+    win: ['똑똑! 하나씩 풀어 내는 너, 대단해! 🧮', '산수처럼 딱 맞는 하루였어! 🧮']
+  },
+  bebenyang: {
+    hi: ['내 젖병 봤어? 귀엽지? 🍼', '응원해 줄게! 파이팅! 🍼'],
+    win: ['오늘도 해냈구나! 내가 응원했어! 🍼', '한 모금처럼 포근한 칭찬 받아! 🍼']
+  },
+  daldalnyang: {
+    hi: ['컵케이크 먹을래? 달콤해! 🧁', '달콤한 하루 보내자~ 🧁'],
+    win: ['컵케이크처럼 달콤한 성공이야! 🧁', '달콤한 칭찬을 선물할게! 🧁']
+  },
+  helssinyang: {
+    hi: ['라켓 들고 같이 뛰어 볼래? 🎾', '몸도 마음도 튼튼! 🎾'],
+    win: ['튼튼한 마음으로 끝까지 해냈구나! 🎾', '공을 넘기듯 어려움도 넘어갔어! 🎾']
+  },
+  ippeunyang: {
+    hi: ['거울 보고 있어? 너도 예뻐! 💄', '오늘 예쁜 하루야~ 💄'],
+    win: ['너만의 예쁜 매력이 빛나는 하루야! 💄', '거울 속 너도 웃고 있어! 💄']
+  },
+  reobeunyang: {
+    hi: ['하트 잔뜩 받아! 💗', '가족에게 사랑한다고 전해 볼까? 💗'],
+    win: ['해낸 너에게 하트를 잔뜩 보낼게! 💗', '사랑하는 마음으로도 해냈구나! 💗']
+  }
+};
+
+/* 해냈을 때 아이에게 건네는 말 — 이름 뒤 조사는 받침에 맞춰 붙여요(하성아·하윤아) */
+const CHEER_LINES = [
+  kid => `${withJosa(kid, '아', '야')}, 우리가 해냈어! 🎉`,
+  kid => '오늘도 멋지게 해냈구나! 👏',
+  kid => `끝까지 해낸 ${kid}, 정말 자랑스러워! ✨`,
+  kid => '스스로 해냈어! 얼마나 뿌듯할까? 😊',
+  kid => `해낸 ${withJosa(kid, '이', '가')} 제일 멋져! 🏆`,
+  kid => '포기하지 않은 그 마음이 제일 큰 상이야! 💛',
+  kid => '이만큼 자랐구나! 엄마 아빠한테 자랑하자! 🌟',
+  kid => '하나씩 해내는 너를 보면 나도 신나! 🙌',
+  kid => `${withJosa(kid, '은', '는')} 할 수 있는 아이야! 믿어! 💪`,
+  kid => '어려운 걸 해냈어! 그게 진짜 실력이야! 🔥'
+];
+const CHEER_TITLES = [
+  '🎉 짝짝짝! 집중 시간 완료!',
+  '👏 오늘도 멋지게 해냈구나!',
+  '🏆 우리가 해냈어! 정말 대단해!',
+  '✨ 끝까지 해낸 네가 자랑스러워!'
+];
+/* 퀘스트 하나를 끝냈을 때 짧게 건네는 말 */
+const QUEST_DONE_LINES = [
+  kid => `${withJosa(kid, '아', '야')}, 하나 더 해냈네! 👏`,
+  kid => '또 해냈어! 스스로 해낸 거야! 😊',
+  kid => `${withJosa(kid, '이', '가')} 해낼 줄 알았어! ✨`,
+  kid => '차곡차곡 쌓이는 중! 멋져! 🌟',
+  kid => '오늘의 너, 정말 뿌듯해 보여! 💛'
+];
+function pickLine(pool, ...args) {
+  const arr = Array.isArray(pool) && pool.length ? pool : [''];
+  const f = arr[Math.floor(Math.random() * arr.length)];
+  return typeof f === 'function' ? f(...args) : f;
+}
+/* 캐릭터 목소리 한 줄 — kind: village 의 'hi' · 칭찬의 'win' */
+function charVoice(key, kind) {
+  const v = CHAR_VOICE[key];
+  const arr = v && (v[kind || 'hi'] || null);
+  return arr && arr.length ? pickLine(arr) : '';
+}
+function cheerFor(kidName) { return pickLine(CHEER_LINES, kidName || '친구'); }
 
 let vilKid = null, vilSeed = 0, vilKidName = '';
 const vilAnim = { pets: [], raf: 0, running: false, last: 0, u: 40, W: 720, gap: 24 };
@@ -7021,11 +7283,14 @@ function vilSay(btn, c, kidName, theme, opt) {
   let line = o.line;
   if (!line) {
     const special = VIL_SPECIAL_LINES[c.key];
+    const voice = CHAR_VOICE[c.key];
     const wxLines = theme && theme.kind ? (VIL_WX_LINES[theme.kind] || null) : null;
     const r = Math.random();
-    line = (special && r < 0.32) ? special
-      : (wxLines && r < 0.7) ? wxLines[Math.floor(Math.random() * wxLines.length)]
-        : VIL_LINES[Math.floor(Math.random() * VIL_LINES.length)](c.name, kidName);
+    /* 캐릭터 고유 성격 대사를 먼저 — 가끔 감탄사·날씨 이야기·아이 이름 대사 */
+    line = (special && r < 0.16) ? special
+      : (voice && r < 0.62) ? charVoice(c.key, 'hi')
+        : (wxLines && r < 0.72) ? wxLines[Math.floor(Math.random() * wxLines.length)]
+          : VIL_LINES[Math.floor(Math.random() * VIL_LINES.length)](c.name, kidName);
   }
   const b = document.createElement('span');
   b.className = 'vil-bubble';
@@ -7066,6 +7331,9 @@ const VIL_SCOOT_SVG = `<svg viewBox="0 0 80 46" aria-hidden="true">` +
   `<path d="M63 15.6 70 14" stroke="#D7CFFB" stroke-width="1.4" stroke-linecap="round" opacity=".95"/>` +
   `</svg>`;
 const VIL_SCOOT_LINES = ['슝~! 🛴', '킥보드 타고 슝~!', '쌩쌩~! 💨', '바람 가득~ ✨', '킥보드 최고! 🛴'];
+/* 킥보드 속도 — 2026-12-16 요청으로 예전보다 2배 느리게 (구간 이동 시간 × 2) */
+const VIL_SCOOT_SLOW = 2;                         /* 1 = 예전 속도, 2 = 두 배 느리게 */
+const VIL_SCOOT_BUBBLE_MS = 2900;                 /* 슝 말풍선이 떠 있는 시간(예전 기준) */
 const vilTouchCount = Object.create(null);       /* 친구마다 몇 번 눌렀는지 (네 번에 한 번 킥보드) */
 function vilPuff(x, y, ch) {
   const world = $('#vilWorld');
@@ -7126,7 +7394,7 @@ function vilScooter(btn, p) {
   setDir(dir0);
   vilSay(btn, p.c, vilKidName, null, {
     line: VIL_SCOOT_LINES[Math.floor(Math.random() * VIL_SCOOT_LINES.length)],
-    dur: 2900, quiet: true
+    dur: Math.round(VIL_SCOOT_BUBBLE_MS * VIL_SCOOT_SLOW), quiet: true
   });
   const ride = (a, b, dur, ease) => {
     if (btn.getAnimations) { try { btn.getAnimations().forEach(x => x.cancel()); } catch (e) {} }
@@ -7140,7 +7408,7 @@ function vilScooter(btn, p) {
     try {
       if (!reduced && Math.abs(endX - fromX) > 16) {
         /* 1) 앞으로 슝 */
-        const dur1 = Math.max(420, Math.min(950, Math.abs(endX - fromX) / 1.5));
+        const dur1 = Math.max(420, Math.min(950, Math.abs(endX - fromX) / 1.5)) * VIL_SCOOT_SLOW;
         vilPuff(fromX + (endX - fromX) * 0.08, roadY, '💨');
         setTimeout(() => vilPuff(fromX + (endX - fromX) * 0.52, roadY, '✨'), Math.round(dur1 * 0.5));
         await ride(0, endX - fromX, dur1, 'cubic-bezier(.45,0,.9,.6)').finished.catch(() => {});
@@ -7150,7 +7418,7 @@ function vilScooter(btn, p) {
         setDir(-dir0);
         await new Promise(r => setTimeout(r, 80));
         if (!btn.isConnected) return;
-        const dur2 = Math.max(460, Math.min(1250, Math.abs(endX - homeX) / 1.35));
+        const dur2 = Math.max(460, Math.min(1250, Math.abs(endX - homeX) / 1.35)) * VIL_SCOOT_SLOW;
         setTimeout(() => vilPuff((endX + homeX) / 2, roadY, '💨'), Math.round(dur2 * 0.3));
         await ride(endX - fromX, homeX - fromX, dur2, 'cubic-bezier(.32,.1,.32,.98)').finished.catch(() => {});
         if (!btn.isConnected) return;
@@ -8684,11 +8952,31 @@ function wordHasBatchim(word) {
 function withJosa(word, withB, withoutB) {
   return String(word) + (wordHasBatchim(word) ? withB : withoutB);
 }
+/* '으로' / '로' — ㄹ 받침은 '로' (시나모롤로 · 라푼젤로) */
+function withJosaRo(word) {
+  const s = String(word == null ? '' : word).trim();
+  const c = s ? s.charCodeAt(s.length - 1) : 0;
+  if (c < 0xAC00 || c > 0xD7A3) return String(word) + '로';
+  const jong = (c - 0xAC00) % 28;
+  return String(word) + ((jong === 0 || jong === 8) ? '로' : '으로');
+}
 function showHiFive(k) {
   const box = $('#hiFive');
   if (!box) return;
+  const title = $('#hfTitle');
+  if (title) title.textContent = pickLine(['🙌 하이파이브! 짝짝짝!', '🏆 다 해냈어! 정말 대단해!', '🎉 오늘도 전부 해냈구나!']);
   const sub = $('#hfSub');
-  if (sub) sub.textContent = withJosa(k.name, '이가', '가') + ' 오늘의 퀘스트를 모두 끝냈어요!';
+  if (sub) {
+    const line1 = withJosa(k.name, '이가', '가') + ' 오늘의 퀘스트를 모두 끝냈어요!';
+    const line2 = cheerFor(k.name);
+    const cr = CREATURE_MAP[k.partner];
+    const line3 = cr ? charVoice(cr.key, 'win') : '';
+    sub.replaceChildren();
+    [line1, line2, line3].filter(Boolean).forEach((txt, i) => {
+      if (i) sub.appendChild(document.createElement('br'));
+      sub.appendChild(document.createTextNode(txt));
+    });
+  }
   box.classList.add('on');
   confetti(72);
   playClapFanfare();
@@ -8715,6 +9003,9 @@ function showTimerDone() {
   const mins = Math.max(1, Math.round(theTimer.total / 60));
   const timeEl = $('#tmTime');
   if (timeEl) timeEl.textContent = `⏱️ ${mins}분 집중 · 잘했어요!`;
+  /* 제목은 매번 조금씩 바뀌며 성취감을 북돋아요 */
+  const titleEl = $('#tmTitle');
+  if (titleEl) titleEl.textContent = pickLine(CHEER_TITLES);
   const parts = [];
   ['haseong', 'hayun'].forEach((kidId, i) => {
     const cell = box.querySelector(`[data-tmkid="${kidId}"]`);
@@ -8728,7 +9019,7 @@ function showTimerDone() {
     if (nm) nm.innerHTML = `${escapeHtml(name)}의 <b>${escapeHtml(cr.name)}</b>`;
     const say = cell.querySelector('[data-tmsay]');
     if (say) {
-      say.textContent = TM_PRAISE[i % TM_PRAISE.length];
+      say.textContent = charVoice(cr.key, 'win') || TM_PRAISE[i % TM_PRAISE.length];
       say.style.animation = 'none';
       void say.offsetWidth;               /* 다시 떠도 말풍선이 한 번 더 톡 튀어 오르게 */
       say.style.animation = '';
