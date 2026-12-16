@@ -1380,6 +1380,76 @@ select.q-xp, #wishWho{
   background:radial-gradient(circle at 38% 32%, #DEDACE 0 22%, #BEB9AD 60%, #A7A297 100%);
   box-shadow:0 2px 4px rgba(40,60,80,.28), inset 0 -1px 2px rgba(255,255,255,.5);
 }
+/* ── 🎆 Lv.20 개통 — 다리·횡단보도가 스르륵 열리고 폭죽이 터져요 ── */
+.vil-world.is-unlocking .vil-vpath,
+.vil-world.is-unlocking .vil-vcross,
+.vil-world.is-unlocking .vil-vbridge,
+.vil-world.is-unlocking .vil-vstone{ animation:vilUnlockIn .82s cubic-bezier(.2,.85,.3,1) both; transform-origin:center bottom; }
+.vil-world.is-unlocking .vil-creek{ animation:vilCreekIn .9s ease both; }
+@keyframes vilUnlockIn{ 0%{ opacity:0; transform:scaleY(.16) } 55%{ opacity:1 } 100%{ opacity:1; transform:none } }
+@keyframes vilCreekIn{ 0%{ opacity:0; transform:scaleX(.5) } 100%{ opacity:1; transform:none } }
+.vil-celebrate{
+  position:absolute; inset:0; z-index:430; pointer-events:none;
+  display:flex; align-items:flex-start; justify-content:center;
+  padding-top:10px; opacity:0; visibility:hidden;
+  transition:opacity .28s ease, visibility .28s;
+}
+.vil-celebrate.on{ opacity:1; visibility:visible; }
+/* 축하하는 동안 마을을 살짝 어둡게 — 폭죽 빛이 또렷하게 */
+.vil-celebrate::before{
+  content:''; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(circle at 50% 38%, rgba(24,16,48,.10) 0 26%, rgba(24,16,48,.30) 100%);
+  opacity:0; transition:opacity .35s ease;
+}
+.vil-celebrate.on::before{ opacity:1; }
+.vil-celebrate .vc-fw{ position:absolute; inset:0; overflow:hidden; }
+.vil-celebrate .vc-fw i{
+  position:absolute; width:12px; height:12px; margin:-6px 0 0 -6px; border-radius:50%;
+  background:radial-gradient(circle at 42% 38%, #FFFFFF 0 30%, var(--c,#FFD46B) 68%);
+  box-shadow:0 0 14px 4px var(--c,#FFD46B);
+  opacity:0; animation:vilFw 1.15s cubic-bezier(.15,.75,.35,1) forwards;
+}
+.vil-celebrate .vc-fw i.fw-core{
+  width:18px; height:18px; margin:-9px 0 0 -9px;
+  box-shadow:0 0 22px 7px var(--c,#FFD46B);
+  animation:vilFwCore 1s ease-out forwards;
+}
+@keyframes vilFw{
+  0%{ transform:translate(0,0) scale(.45); opacity:0 }
+  14%{ opacity:1 }
+  62%{ opacity:1 }
+  100%{ transform:translate(var(--tx),var(--ty)) scale(1.15); opacity:0 }
+}
+@keyframes vilFwCore{ 0%{ transform:scale(.3); opacity:1 } 70%{ opacity:.6 } 100%{ transform:scale(1.9); opacity:0 } }
+/* 퍼지는 빛 테두리 */
+.vil-celebrate .vc-fw i.fw-ring{
+  width:var(--r,80px); height:var(--r,80px); margin:calc(var(--r,80px) / -2) 0 0 calc(var(--r,80px) / -2);
+  border-radius:50%; background:none; border:3px solid var(--c,#FFD46B);
+  box-shadow:0 0 18px var(--c,#FFD46B), inset 0 0 14px var(--c,#FFD46B);
+  opacity:0; animation:vilFwRing .85s ease-out forwards;
+}
+@keyframes vilFwRing{ 0%{ transform:scale(.12); opacity:.95 } 100%{ transform:scale(1); opacity:0 } }
+.vil-celebrate .vc-card{
+  position:relative; z-index:2; text-align:left;
+  display:flex; align-items:center; gap:10px;
+  padding:8px 18px 9px 11px; border-radius:16px;
+  background:linear-gradient(160deg,#FFF9E6 0%,#FFECBE 46%,#FFD9DA 100%);
+  border:1.5px solid rgba(255,255,255,.96);
+  box-shadow:0 10px 26px rgba(150,80,40,.26), 0 0 0 4px rgba(255,255,255,.42);
+  animation:vilCelebIn .55s cubic-bezier(.2,.9,.3,1.2) both;
+  max-width:88%;
+}
+@keyframes vilCelebIn{ 0%{ transform:translateY(-10px) scale(.86); opacity:0 } 100%{ transform:none; opacity:1 } }
+.vil-celebrate .vc-ico{ display:block; font-size:21px; line-height:1.05; filter:drop-shadow(0 2px 4px rgba(200,110,40,.35)); }
+.vil-celebrate .vc-burst{ display:block; width:30px; height:30px; margin:0; flex:0 0 auto;
+  padding:2px; border-radius:50%; box-sizing:content-box;
+  background:radial-gradient(circle at 50% 40%, #FFF7DC 0 55%, #FFE1A6 100%);
+  box-shadow:0 2px 6px rgba(200,120,40,.24), 0 0 0 2.5px rgba(255,255,255,.92);
+  animation:vilCelebSpin 3.2s ease-in-out infinite; }
+.vil-celebrate .vc-text{ min-width:0; }
+@keyframes vilCelebSpin{ 0%,100%{ transform:rotate(-6deg) scale(1) } 50%{ transform:rotate(6deg) scale(1.07) } }
+.vil-celebrate .vc-t{ display:block; font-size:14.5px; font-weight:900; color:#A9502A; letter-spacing:-0.02em; }
+.vil-celebrate .vc-s{ display:block; margin-top:1px; font-size:11.5px; font-weight:800; color:#7C5A44; letter-spacing:-0.02em; }
 .vil-plaza{
   position:absolute; z-index:2; overflow:hidden;
   background:
@@ -1531,15 +1601,16 @@ select.q-xp, #wishWho{
 @keyframes vilBubIn{ from{opacity:0; transform:translateY(6px) scale(.9)} to{opacity:1; transform:translateY(0) scale(1)} }
 @keyframes vilBubOut{ to{opacity:0; transform:translateY(-6px) scale(.96)} }
 
-/* ── 네 번째 콕 — 킥보드를 타고 도로를 슝 ── */
-.vil-scoot{
+/* ── 네 번째 콕 — 탈것(킥보드·Lv.20부터 자전거)을 타고 도로를 슝 ── */
+.vil-scoot, .vil-bike{
   position:absolute; left:50%; bottom:-32%; width:168%;
   transform:translateX(-50%) scaleX(var(--sfx,1));
   z-index:0; pointer-events:none; opacity:1;
   filter:drop-shadow(0 3px 4px rgba(60,50,100,.26));
 }
-.vil-scoot svg{ width:100%; height:auto; display:block; }
-.vil-pet.scooting .vil-shadow{ opacity:0; }
+.vil-bike{ bottom:-34%; width:192%; }
+.vil-scoot svg, .vil-bike svg{ width:100%; height:auto; display:block; }
+.vil-pet.scooting .vil-shadow, .vil-pet.biking .vil-shadow{ opacity:0; }
 /* 도로에 남는 먼지·반짝임 */
 .vil-puff{
   position:absolute; transform:translate(-50%,-50%);
@@ -1685,9 +1756,18 @@ select.q-xp, #wishWho{
   .vil-shuffle{ flex:1 1 auto; justify-content:center; padding:9px 12px; font-size:12px; }
   .vil-wxbtn{ padding:9px 11px; font-size:11.5px; }
   .vil-count{ flex:1 1 100%; margin-left:0; text-align:center; font-size:11px; }
+  .vil-celebrate{ padding-top:6px; }
+  .vil-celebrate .vc-card{ padding:7px 13px 8px; border-radius:14px; }
+  .vil-celebrate .vc-ico{ font-size:17px; }
+  .vil-celebrate .vc-burst{ width:22px; height:22px; }
+  .vil-celebrate .vc-t{ font-size:12px; }
+  .vil-celebrate .vc-s{ font-size:9.5px; }
 }
 @media (prefers-reduced-motion:reduce){
-  .vil-pet .vil-in, .vil-pet.poke .vil-jig, .vil-poke-fx i, .vil-fx i, .vil-emo, .vil-umb, .vil-puddle, .vil-scoot, .vil-puff{ animation:none !important; }
+  .vil-pet .vil-in, .vil-pet.poke .vil-jig, .vil-poke-fx i, .vil-fx i, .vil-emo, .vil-umb, .vil-puddle, .vil-scoot, .vil-bike, .vil-puff{ animation:none !important; }
+  .vil-celebrate .vc-fw i, .vil-celebrate .vc-card, .vil-world.is-unlocking .vil-vpath,
+  .vil-world.is-unlocking .vil-vcross, .vil-world.is-unlocking .vil-vbridge,
+  .vil-world.is-unlocking .vil-vstone, .vil-world.is-unlocking .vil-creek{ animation:none !important; }
 }
 
 /* form modal */
@@ -1977,6 +2057,16 @@ body.gift-open{ overflow:hidden; }
   color:#8A5F2E; letter-spacing:-0.02em; word-break:keep-all;
 }
 .go-say[hidden]{ display:none; }
+/* Lv.20 — 마을 다리·횡단보도 개통 안내 */
+.go-bridge{
+  margin:9px auto 0; max-width:36ch;
+  padding:8px 12px; border-radius:14px;
+  background:linear-gradient(160deg,#FFF3D4,#FFE2E4); border:1.5px solid #FFD9A8;
+  font-size:clamp(11.5px,1.4vw,13px); font-weight:850; line-height:1.5;
+  color:#A9502A; letter-spacing:-0.02em; word-break:keep-all;
+  box-shadow:0 3px 10px rgba(210,140,80,.14);
+}
+.go-bridge[hidden]{ display:none; }
 .go-more{
   display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px;
   margin-top:11px; padding-top:10px; border-top:1px dashed #F0DAC0;
@@ -3222,6 +3312,7 @@ body.gift-open{ overflow:hidden; }
       <div class="go-name" id="goName"></div>
       <p class="go-say" id="goSay" hidden></p>
       <p class="go-desc" id="goDesc"></p>
+      <p class="go-bridge" id="goBridge" hidden></p>
       <div class="go-more" id="goMore" hidden></div>
       <div class="go-dex" id="goDex"></div>
       <div class="go-btns">
@@ -4865,6 +4956,14 @@ function revealGift() {
     if (focusEl && !focusEl.hidden && !focusEl.disabled) { try { focusEl.focus({ preventScroll: true }); } catch (e) {} }
   }, 330);
 }
+function giftBridgeNote(job) {
+  /* Lv.20이 된 순간 — 마을에 다리·횡단보도가 열렸다는 한 줄 안내 */
+  const el = $('#goBridge');
+  if (!el) return;
+  const on = !!job && job.level >= BRIDGE_LV && job.prevLevel < BRIDGE_LV;
+  el.hidden = !on;
+  el.textContent = on ? `마을에 다리와 횡단보도가 열렸어요! 빌리지에서 확인해 보세요 🎆` : '';
+}
 function renderGiftFriend(job, key) {
   const k = state.kids[job.kidId];
   const c = CREATURE_MAP[key];
@@ -4883,6 +4982,7 @@ function renderGiftFriend(job, key) {
     gs.hidden = !v;
   }
   $('#goDesc').textContent = giftIntroOf(key);
+  giftBridgeNote(job);
 
   const more = $('#goMore');
   more.replaceChildren();
@@ -4935,6 +5035,7 @@ function renderGiftComplete(job) {
     gs.hidden = false;
   }
   $('#goDesc').textContent = `Lv.${job.level}까지 쌓은 노력으로 친구들을 전부 만났어요! 이제 어떤 친구와도 함께 놀 수 있어요. 정말 대단해요 🎉`;
+  giftBridgeNote(job);
   const more = $('#goMore');
   more.replaceChildren();
   more.hidden = true;
@@ -6175,6 +6276,8 @@ function vilSkyArt(kind, night, ground, hill) {
    · 오늘 날씨(맑음·비·눈·안개…)를 그대로 마을에 반영해요
    ========================================================= */
 const VILLAGE_LV = 10;
+/* 다리·횡단보도는 Lv.20에서 열려요 — 그 전에는 가로 길만, 20이 되면 폭죽과 함께 개통 */
+const BRIDGE_LV = 20;
 /* 전신 아트로 바뀐 디즈니 공주 — 그림자가 좁아야 발밑이 자연스러워요 */
 const VIL_PRINCESS = PRINCESS_KEYS;
 
@@ -6568,7 +6671,7 @@ function charVoice(key, kind) {
 function cheerFor(kidName) { return pickLine(CHEER_LINES, kidName || '친구'); }
 
 let vilKid = null, vilSeed = 0, vilKidName = '';
-const vilAnim = { pets: [], raf: 0, running: false, last: 0, u: 40, W: 720, gap: 24, conns: [], laneYs: [] };
+const vilAnim = { pets: [], raf: 0, running: false, last: 0, u: 40, W: 720, gap: 24, conns: [], laneYs: [], bridgeOpen: false };
 
 function vilRand(seed) {
   let a = seed >>> 0;
@@ -6587,6 +6690,18 @@ function vilMix(a, b, t) {
 }
 function vilSize(c) { return VIL_SIZE[c.key] || 0.92; }
 function vilCanOpen(kidId) { const k = state.kids[kidId]; return !!k && Number(k.level) >= VILLAGE_LV; }
+/* Lv.20부터 세로 연결 길·횡단보도·개울·다리가 열려요 */
+function vilCanBridge(kidId) { const k = state.kids[kidId]; return !!k && Number(k.level) >= BRIDGE_LV; }
+/* 아이별 한 번만 축하 폭죽 — 이 기기에 기억해 둬요 */
+const vilBridgeDone = new Set();
+function vilBridgeSeen(kidId) {
+  if (vilBridgeDone.has(kidId)) return true;          /* 저장이 막힌 기기에서도 한 번만 */
+  try { return localStorage.getItem('vilBridgeCelebrated_' + kidId) === '1'; } catch (e) { return false; }
+}
+function vilBridgeMark(kidId) {
+  vilBridgeDone.add(kidId);
+  try { localStorage.setItem('vilBridgeCelebrated_' + kidId, '1'); } catch (e) {}
+}
 function vilProp(kind) { return VIL_PROPS[kind]; }
 
 /* 도감 창의 빌리지 버튼 — Lv.10 전에는 잠금 안내 */
@@ -6617,6 +6732,108 @@ function openVillage(kidId) {
   openModal('#villageModal');
   renderVillage(false);
   if (!vilWx && typeof loadWeather === 'function') loadWeather(true);   /* 아직 날씨를 못 받았으면 다시 */
+  /* 레벨 20이 된 뒤 처음 여는 빌리지 — 다리·횡단보도 개통을 폭죽으로 축하해요 (한 번만) */
+  if (vilCanBridge(kidId) && !vilBridgeSeen(kidId)) {
+    setTimeout(() => vilBridgeCelebrate(kidId), 520);
+  }
+}
+
+/* ── 🎆 Lv.20 다리·횡단보도 개통 축하 ──────────────────────────
+   마을이 다 그려진 뒤 폭죽이 터지고, 길·횡단보도·다리가 스르륵 열려요.
+   한 아이당 한 번만 — 이 기기에 vilBridgeCelebrated_{아이} 로 기억해 둡니다. */
+const VIL_FW_COLORS = ['#FF3D6E', '#FF9E1F', '#7C5BFF', '#00C2A8', '#2BA8FF', '#FFD400', '#FF5BC0'];
+function vilFireworks(host, bursts) {
+  if (!host) return 0;
+  const w = host.clientWidth || 640, h = host.clientHeight || 420;
+  let n = 0;
+  for (let b = 0; b < bursts; b++) {
+    const cx = w * (0.10 + Math.random() * 0.80);
+    const cy = h * (0.07 + Math.random() * 0.40);
+    const delay = b * 0.16 + Math.random() * 0.06;
+    const col = VIL_FW_COLORS[b % VIL_FW_COLORS.length];
+    const col2 = VIL_FW_COLORS[(b + 3) % VIL_FW_COLORS.length];
+    const rays = 16, far = Math.min(w, h) * (0.17 + Math.random() * 0.09);
+    for (let i = 0; i < rays; i++) {
+      const p = document.createElement('i');
+      const ang = (Math.PI * 2 * i) / rays + Math.random() * 0.14;
+      const dist = far * (0.62 + Math.random() * 0.62);
+      p.style.cssText = `left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;` +
+        `--tx:${Math.round(Math.cos(ang) * dist)}px;--ty:${Math.round(Math.sin(ang) * dist)}px;` +
+        `--c:${i % 5 === 0 ? '#FFFFFF' : (i % 2 ? col : col2)};` +
+        `width:${(11 + Math.random() * 6).toFixed(1)}px;height:${(11 + Math.random() * 6).toFixed(1)}px;` +
+        `animation-delay:${delay.toFixed(2)}s`;
+      host.appendChild(p);
+      setTimeout(() => p.remove(), 2600 + delay * 1000);
+      n++;
+    }
+    /* burst 중심의 반짝임 + 퍼지는 빛 테두리 */
+    const core = document.createElement('i');
+    core.className = 'fw-core';
+    core.style.cssText = `left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;--c:${col};` +
+      `animation-delay:${delay.toFixed(2)}s`;
+    host.appendChild(core);
+    const ring = document.createElement('i');
+    ring.className = 'fw-ring';
+    ring.style.cssText = `left:${cx.toFixed(1)}px;top:${cy.toFixed(1)}px;--c:${col};` +
+      `--r:${Math.round(far * 1.5)}px;animation-delay:${delay.toFixed(2)}s`;
+    host.appendChild(ring);
+    setTimeout(() => { core.remove(); ring.remove(); }, 2600 + delay * 1000);
+  }
+  return n;
+}
+function vilCelebrateEl() {
+  const stage = $('#vilStage');
+  if (!stage) return null;
+  let box = document.getElementById('vilCelebrate');
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'vil-celebrate';
+    box.id = 'vilCelebrate';
+    box.setAttribute('role', 'status');
+    box.innerHTML = '<div class="vc-fw" id="vilFw" aria-hidden="true"></div>' +
+      '<div class="vc-card">' +
+      '<svg class="vc-burst" viewBox="0 0 44 44" aria-hidden="true">' +
+      '<g stroke="#FFB63D" stroke-width="2.3" stroke-linecap="round">' +
+      '<path d="M22 4.5v7M22 32.5v7M4.5 22h7M32.5 22h7M9.8 9.8l4.9 4.9M29.3 29.3l4.9 4.9M34.2 9.8l-4.9 4.9M14.7 29.3l-4.9 4.9"/></g>' +
+      '<g fill="#FF8FA3"><circle cx="22" cy="12" r="2.1"/><circle cx="32" cy="22" r="2.1"/>' +
+      '<circle cx="22" cy="32" r="2.1"/><circle cx="12" cy="22" r="2.1"/></g>' +
+      '<g fill="#8B7BF5"><circle cx="15" cy="15" r="1.7"/><circle cx="29" cy="15" r="1.7"/>' +
+      '<circle cx="29" cy="29" r="1.7"/><circle cx="15" cy="29" r="1.7"/></g>' +
+      '<circle cx="22" cy="22" r="5.1" fill="#FFD46B"/><circle cx="22" cy="22" r="2.2" fill="#FFF8E2"/>' +
+      '</svg>' +
+      '<div class="vc-text"><b class="vc-t"></b><span class="vc-s"></span></div></div>';
+    stage.appendChild(box);
+  }
+  return box;
+}
+function vilBridgeCelebrate(kidId) {
+  const k = state.kids[kidId];
+  const modal = document.getElementById('villageModal');
+  if (!k || !modal || !modal.classList.contains('open')) return false;   /* 이미 닫았으면 다음에 */
+  if (vilKid !== kidId || !vilCanBridge(kidId)) return false;
+  const box = vilCelebrateEl();
+  if (!box) return false;
+  vilBridgeMark(kidId);
+  const fw = $('#vilFw');
+  if (fw) fw.replaceChildren();
+  const t = box.querySelector('.vc-t'), s = box.querySelector('.vc-s');
+  if (t) t.textContent = `Lv.${BRIDGE_LV} 달성!`;
+  if (s) s.textContent = `${k.name}의 마을에 다리와 횡단보도가 열렸어요!`;
+  box.classList.add('on');
+  const world = $('#vilWorld');
+  if (world) {                       /* 길·횡단보도·다리가 아래에서부터 스르륵 열려요 */
+    world.classList.add('is-unlocking');
+    setTimeout(() => world.classList.remove('is-unlocking'), 3200);
+  }
+  confetti(64);
+  vilFireworks(fw, 7);
+  setTimeout(() => { if (box.classList.contains('on')) vilFireworks(fw, 5); }, 900);
+  setTimeout(() => { if (box.classList.contains('on')) vilFireworks(fw, 4); }, 1900);
+  setTimeout(() => { if (box.classList.contains('on')) vilFireworks(fw, 3); }, 3000);
+  try { playClapFanfare(); } catch (e) {}
+  clearTimeout(vilBridgeCelebrate._t);
+  vilBridgeCelebrate._t = setTimeout(() => box.classList.remove('on'), 6200);
+  return true;
 }
 function vilShuffleNext() {
   vilMode = (vilMode + 1) % (VIL_THEMES.length + 1);
@@ -6625,7 +6842,7 @@ function vilShuffleNext() {
 }
 
 /* ── 마을 크기·자리 계산 ──────────────────────────────────── */
-function vilPlan(friends, u, W) {
+function vilPlan(friends, u, W, bridgeOpen) {
   const n = Math.max(1, friends.length);
   const narrow = W < 520;
   const margin = u * (narrow ? 0.95 : 1.3);
@@ -6674,7 +6891,7 @@ function vilPlan(friends, u, W) {
   /* 줄 사이를 흐르는 개울 — 다리·징검다리로 건너는 자리 */
   const creekH = u * (narrow ? 0.78 : 0.92);
   let creekGap = -1;
-  if (rows >= 3) {
+  if (rows >= 3 && bridgeOpen) {
     const cand = [];
     for (let r = 0; r < rows - 1; r++) if (r !== plazaAfter - 1) cand.push(r);
     if (cand.length) creekGap = cand[(vilSeed >>> 7) % cand.length];
@@ -6710,10 +6927,11 @@ function vilPlan(friends, u, W) {
     return out;
   };
   const conns = [];
-  for (let r = 0; r < rows - 1; r++) {
+  for (let r = 0; bridgeOpen && r < rows - 1; r++) {
     const creek = r === creekGap;
     const edgeW = u * (narrow ? 0.5 : 0.58);
-    conns.push({ r, x: u * 0.86, w: edgeW, edge: true, type: creek ? 'bridge' : 'path' });
+    /* 좁은 화면에서는 왼쪽 물가 길을 징검다리로 놓아, 나무다리와 징검다리가 함께 보이게 */
+    conns.push({ r, x: u * 0.86, w: edgeW, edge: true, type: creek ? (narrow ? 'stone' : 'bridge') : 'path' });
     /* 두 줄에 모두 빈 마당이 있는 자리 — 넓은 곳부터 */
     const A = freeSpans(rowInfo[r]), B = freeSpans(rowInfo[r + 1]);
     const overlaps = [];
@@ -6722,7 +6940,7 @@ function vilPlan(friends, u, W) {
       if (hi2 - lo2 > u * 0.55) overlaps.push({ x: (lo2 + hi2) / 2, w: hi2 - lo2 });
     }));
     overlaps.sort((p, q) => q.w - p.w);
-    const want = W >= 660 ? 2 : 1;
+    const want = (W >= 660 || creek) ? 2 : 1;   /* 개울 줄은 좁은 화면에서도 나무다리·징검다리 둘 다 */
     const picked = [];
     overlaps.forEach(o => {
       if (picked.length >= want) return;
@@ -6742,7 +6960,7 @@ function vilPlan(friends, u, W) {
     skyH, plazaAfter, plazaH, lane, walkU, W, creekGap, creekTop, creekH, gapExtra
   };
 }
-function vilFit(friends, W) {
+function vilFit(friends, W, bridgeOpen) {
   const narrow = W < 520;
   const vh = window.innerHeight || 900;
   const base = narrow ? Math.min(36, Math.max(20, W * 0.118)) : Math.min(50, Math.max(26, W * 0.060));
@@ -6750,10 +6968,10 @@ function vilFit(friends, W) {
   /* 줄이 아주 많아도 글씨·집이 너무 작아지지 않게 최소 크기를 두고,
      넘치는 높이는 모달 안 세로 스크롤로 편하게 구경해요. */
   const minU = narrow ? 15 : 20;
-  let u = base, plan = vilPlan(friends, u, W);
+  let u = base, plan = vilPlan(friends, u, W, bridgeOpen);
   for (let i = 0; i < 44 && plan.H > maxH + 0.5 && u > minU; i++) {
     u *= 0.955;
-    plan = vilPlan(friends, u, W);
+    plan = vilPlan(friends, u, W, bridgeOpen);
   }
   return plan;
 }
@@ -6902,6 +7120,8 @@ function renderVillage(newSeed) {
   if (!k || !stage || !world) return;
   if (!vilCanOpen(vilKid)) return;
   vilStopLoop();
+  const celBox = document.getElementById('vilCelebrate');
+  if (celBox) celBox.classList.remove('on');          /* 다시 그리면 축하 배너는 접어요 */
   if (newSeed) vilSeed = ((Date.now() & 0x7fffffff) ^ Math.floor(Math.random() * 1e9)) >>> 0;
   const rnd = vilRand(vilSeed);
   if (vilMode < 0 || vilMode > VIL_THEMES.length) vilMode = 0;
@@ -6919,7 +7139,8 @@ function renderVillage(newSeed) {
   friends.sort((a, b) => b.s - a.s);
 
   const W = stage.clientWidth || 720;
-  const plan = vilFit(friends, W);
+  const bridgeOpen = vilCanBridge(vilKid);      /* Lv.20 전에는 다리·횡단보도 없이 가로 길만 */
+  const plan = vilFit(friends, W, bridgeOpen);
   const u = plan.u;
   const H = plan.H;
   stage.style.height = H + 'px';
@@ -6982,6 +7203,7 @@ function renderVillage(newSeed) {
 
   /* ── 세로 연결 길 — 가로 도로들을 위아래로 이어요 (길·횡단보도·나무다리·징검다리) ── */
   vilAnim.conns = plan.conns || [];
+  vilAnim.bridgeOpen = bridgeOpen;
   vilAnim.laneYs = plan.laneYs;
   const plazaGap = plan.plazaAfter - 1;
   /* 개울 — 다리로 건너는 줄 사이 물길 */
@@ -7210,11 +7432,11 @@ function renderVillage(newSeed) {
       }
       btn.addEventListener('click', e => {
         e.stopPropagation();
-        /* 네 번에 한 번은 킥보드 타고 도로를 슝 — 나머지는 반갑게 점프·말풍선 */
+        /* 네 번에 한 번은 탈것을 타고 도로를 슝 — 나머지는 반갑게 점프·말풍선 */
         const n = (vilTouchCount[p.key] = (vilTouchCount[p.key] || 0) + 1);
-        if (n % 4 === 0) {                       /* 네 번째 콕 — 킥보드 (건너는 중이면 먼저 도착) */
+        if (n % 4 === 0) {                       /* 네 번째 콕 — 킥보드/Lv.20 이상은 자전거도 (건너는 중이면 먼저 도착) */
           if (p.state === 'cross') vilFinishCross(p, performance.now());
-          if (p.state !== 'scoot') vilScooter(btn, p);
+          if (p.state !== 'scoot') vilRide(btn, p);
           return;
         }
         vilPoke(btn, p);
@@ -7253,7 +7475,9 @@ function renderVillage(newSeed) {
   $('#villageTitle').innerHTML = `${escapeHtml(k.name)}의 빌리지<small>${escapeHtml(theme.emoji + ' ' + theme.name)} · 친구 ${friends.length}명이 저마다 다른 집에서 지내요</small>`;
   const cnt = $('#vilCount');
   if (cnt) cnt.textContent = `친구 ${friends.length}명 · 집 ${friends.length}채 · ${plan.rows}줄` +
-    `${plan.conns && plan.conns.length ? ' · 세로 길 ' + plan.conns.length + '개' : ''} · 콕 누르면 인사해요`;
+    (bridgeOpen
+      ? `${plan.conns && plan.conns.length ? ' · 세로 길 ' + plan.conns.length + '개' : ''} · 콕 누르면 인사해요`
+      : ` · Lv.${BRIDGE_LV}이 되면 다리·횡단보도가 열려요`);
   vilStartLoop();
 }
 
@@ -7317,8 +7541,8 @@ function vilChoose(p) {
 }
 function vilGo(p, now) {
   p.after = null;
-  /* 가끔 세로 연결 길을 따라 옆 줄로 건너가요 */
-  if (Math.random() < 0.38) {
+  /* 가끔 세로 연결 길을 따라 옆 줄로 건너가요 (Lv.20에 길이 열린 뒤에만) */
+  if (vilAnim.bridgeOpen && Math.random() < 0.38) {
     const ct = vilCrossPick(p);
     if (ct) {
       p.after = ct;
@@ -7350,6 +7574,7 @@ function vilGo(p, now) {
 }
 /* 세로 길로 건너갈 자리 고르기 — 이 줄과 이웃 줄을 잇는 연결 길 */
 function vilCrossPick(p) {
+  if (!vilAnim.bridgeOpen) return null;
   const conns = vilAnim.conns || [];
   const lanes = vilAnim.laneYs || [];
   if (!conns.length || lanes.length < 2) return null;
@@ -7585,6 +7810,39 @@ const VIL_SCOOT_SVG = `<svg viewBox="0 0 80 46" aria-hidden="true">` +
   `<path d="M63 15.6 70 14" stroke="#D7CFFB" stroke-width="1.4" stroke-linecap="round" opacity=".95"/>` +
   `</svg>`;
 const VIL_SCOOT_LINES = ['슝~! 🛴', '킥보드 타고 슝~!', '쌩쌩~! 💨', '바람 가득~ ✨', '킥보드 최고! 🛴'];
+/* ── 🚲 Lv.20부터 함께 나오는 자전거 — 두 바퀴·프레임·안장·페달·핸들 ── */
+const VIL_BIKE_SVG = `<svg viewBox="0 0 88 52" aria-hidden="true">` +
+  `<ellipse cx="44" cy="49.2" rx="31" ry="2.6" fill="#4E4278" opacity=".18"/>` +
+  /* 바퀴 두 개 (테 + 살 + 허브) */
+  `<circle cx="18" cy="36" r="9.6" fill="none" stroke="#4A4460" stroke-width="2.7"/>` +
+  `<circle cx="18" cy="36" r="6.6" fill="none" stroke="#BFB8DA" stroke-width="1.1"/>` +
+  `<path d="M18 27.2V44.8 M9.2 36H26.8 M11.6 29.6L24.4 42.4 M24.4 29.6L11.6 42.4" stroke="#CFC8E6" stroke-width=".9" opacity=".9"/>` +
+  `<circle cx="18" cy="36" r="2.6" fill="#EDE8FA" stroke="#4A4460" stroke-width="1.3"/>` +
+  `<circle cx="70" cy="36" r="9.6" fill="none" stroke="#4A4460" stroke-width="2.7"/>` +
+  `<circle cx="70" cy="36" r="6.6" fill="none" stroke="#BFB8DA" stroke-width="1.1"/>` +
+  `<path d="M70 27.2V44.8 M61.2 36H78.8 M63.6 29.6L76.4 42.4 M76.4 29.6L63.6 42.4" stroke="#CFC8E6" stroke-width=".9" opacity=".9"/>` +
+  `<circle cx="70" cy="36" r="2.6" fill="#EDE8FA" stroke="#4A4460" stroke-width="1.3"/>` +
+  /* 프레임 — 살짝 분홍색 미니 자전거 */
+  `<path d="M18 36 L33 19 L44 36 L18 36" fill="none" stroke="#F27F9A" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>` +
+  `<path d="M33 19 L61 19 L70 36" fill="none" stroke="#F27F9A" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>` +
+  `<path d="M44 36 L61 19" stroke="#E2688A" stroke-width="2.8" stroke-linecap="round"/>` +
+  /* 크랭크·페달 */
+  `<circle cx="44" cy="36" r="3.6" fill="#FFF3C6" stroke="#DFA93C" stroke-width="1.3"/>` +
+  `<path d="M44 36 L49.4 41.2" stroke="#5F51BE" stroke-width="2.2" stroke-linecap="round"/>` +
+  `<rect x="46.6" y="40.2" width="5.6" height="2.6" rx="1.3" fill="#4A4460"/>` +
+  `<path d="M44 36 L38.6 30.8" stroke="#5F51BE" stroke-width="2" stroke-linecap="round" opacity=".8"/>` +
+  /* 안장 */
+  `<path d="M26.4 15.4 q6.6 -2.4 13.2 0 q-6.6 2 -13.2 0 Z" fill="#7C6BE0" stroke="#5F51BE" stroke-width="1"/>` +
+  `<path d="M33 19 V15.6" stroke="#5F51BE" stroke-width="1.6" stroke-linecap="round"/>` +
+  /* 핸들·방울·바구니 */
+  `<path d="M61 19 L58.6 12.6" stroke="#8B7BF5" stroke-width="3" stroke-linecap="round"/>` +
+  `<path d="M52.6 12 h12" stroke="#5B4E86" stroke-width="3.4" stroke-linecap="round"/>` +
+  `<circle cx="67.6" cy="13.6" r="2.3" fill="#FFD66B" stroke="#DFA93C" stroke-width=".9"/>` +
+  `<path d="M72 22.6 h7.4 v6.2 h-7.4 Z" fill="#FFE0B8" stroke="#D9A870" stroke-width="1.1" stroke-linejoin="round"/>` +
+  `<path d="M72.6 24.4 h6.2 M72.6 26.6 h6.2" stroke="#D9A870" stroke-width=".7" opacity=".7"/>` +
+  `</svg>`;
+const VIL_BIKE_LINES = ['따르릉~ 자전거 탓어! 🚲', '씽씽 달려보자! 🚲', '자전거로 한 바퀴~ 🚲', '바람이 솔솔~ 🚲', '따르릉! 길 비켜 주세요~ 🚲'];
+const vilRideCount = Object.create(null);   /* 친구마다 탈것을 탄 횟수 (킥보드 ↔ 자전거) */
 /* 킥보드 속도 — 2026-12-16 요청으로 예전보다 2배 느리게 (구간 이동 시간 × 2) */
 const VIL_SCOOT_SLOW = 2;                         /* 1 = 예전 속도, 2 = 두 배 느리게 */
 const VIL_SCOOT_BUBBLE_MS = 2900;                 /* 슝 말풍선이 떠 있는 시간(예전 기준) */
@@ -7601,7 +7859,17 @@ function vilPuff(x, y, ch) {
   world.appendChild(s);
   setTimeout(() => s.remove(), 950);
 }
-function vilScooter(btn, p) {
+/* 네 번째 콕 — Lv.20 전에는 킥보드만, Lv.20부터는 자전거도 함께 타요.
+   친구마다 반은 자전거, 반은 킥보드로 시작하고, 같은 친구를 또 누르면 서로 번갈아 타요. */
+function vilRide(btn, p) {
+  const n = (vilRideCount[p.key] = (vilRideCount[p.key] || 0) + 1);
+  const bike = vilCanBridge(vilKid) && (((vilHash(p.key) >>> 3) % 2) + n) % 2 === 0;
+  return vilRideGo(btn, p, bike ? 'bike' : 'scoot');
+}
+function vilScooter(btn, p) { return vilRideGo(btn, p, 'scoot'); }
+function vilBike(btn, p) { return vilCanBridge(vilKid) ? vilRideGo(btn, p, 'bike') : vilScooter(btn, p); }
+function vilRideGo(btn, p, kind) {
+  const bike = kind === 'bike';
   const stage = $('#vilStage');
   if (!btn || !stage || !p || p.state === 'scoot') return;
   const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -7619,15 +7887,18 @@ function vilScooter(btn, p) {
   p.el.classList.remove('walking');
   vilClearAct(p);
   p.el.classList.add('scooting');
+  if (bike) p.el.classList.add('biking');
+  p.el.dataset.ride = kind;
   p.el.style.zIndex = '9000';                                /* 마을 안 맨 앞으로 */
-  p.el.setAttribute('aria-label', `${p.name} — 킥보드를 타고 달리는 중`);
+  p.el.setAttribute('aria-label', `${p.name} — ${bike ? '자전거를 타고 달리는 중' : '킥보드를 타고 달리는 중'}`);
   const sc = document.createElement('span');
-  sc.className = 'vil-scoot';
+  sc.className = bike ? 'vil-bike' : 'vil-scoot';
   sc.setAttribute('aria-hidden', 'true');
-  sc.innerHTML = VIL_SCOOT_SVG;
+  sc.innerHTML = bike ? VIL_BIKE_SVG : VIL_SCOOT_SVG;
   btn.appendChild(sc);
-  /* 캐릭터는 발판 뒤쪽에 서서 손잡이가 앞으로 보이게 — .vil-in 은 inline 상자라 % 대신 px 로 */
-  const back = Math.max(2, p.w * 0.11), lift = Math.max(2, (vilAnim.u || 24) * 0.075);
+  /* 건전지는 앞으로, 앉는 자리는 안장 위로 — 자전거는 살짝 더 높이 */
+  const back = Math.max(2, p.w * (bike ? 0.02 : 0.11));
+  const lift = Math.max(2, (vilAnim.u || 24) * (bike ? 0.13 : 0.075));
   if (reduced) {
     sc.style.opacity = '1';
   } else {
@@ -7647,7 +7918,7 @@ function vilScooter(btn, p) {
   };
   setDir(dir0);
   vilSay(btn, p.c, vilKidName, null, {
-    line: VIL_SCOOT_LINES[Math.floor(Math.random() * VIL_SCOOT_LINES.length)],
+    line: (bike ? VIL_BIKE_LINES : VIL_SCOOT_LINES)[Math.floor(Math.random() * (bike ? VIL_BIKE_LINES : VIL_SCOOT_LINES).length)],
     dur: Math.round(VIL_SCOOT_BUBBLE_MS * VIL_SCOOT_SLOW), quiet: true
   });
   const ride = (a, b, dur, ease) => {
@@ -7663,7 +7934,7 @@ function vilScooter(btn, p) {
       if (!reduced && Math.abs(endX - fromX) > 16) {
         /* 1) 앞으로 슝 */
         const dur1 = Math.max(420, Math.min(950, Math.abs(endX - fromX) / 1.5)) * VIL_SCOOT_SLOW;
-        vilPuff(fromX + (endX - fromX) * 0.08, roadY, '💨');
+        vilPuff(fromX + (endX - fromX) * 0.08, roadY, bike ? '🔔' : '💨');
         setTimeout(() => vilPuff(fromX + (endX - fromX) * 0.52, roadY, '✨'), Math.round(dur1 * 0.5));
         await ride(0, endX - fromX, dur1, 'cubic-bezier(.45,0,.9,.6)').finished.catch(() => {});
         if (!btn.isConnected) return;
@@ -7684,10 +7955,11 @@ function vilScooter(btn, p) {
         await new Promise(r => setTimeout(r, 900));
       }
       if (!btn.isConnected) { sc.remove(); return; }
-      /* 3) 도착 — 킥보드에서 내려 인사 */
+      /* 3) 도착 — 탈것에서 내려 인사 */
       if (bob) { try { bob.cancel(); } catch (e) {} }
       sc.remove();
-      p.el.classList.remove('scooting');
+      p.el.classList.remove('scooting', 'biking');
+      delete p.el.dataset.ride;
       p.el.style.zIndex = '';
       p.inner.style.animation = '';
       p.inner.style.transform = '';
@@ -7697,7 +7969,8 @@ function vilScooter(btn, p) {
     } catch (e) {
       if (bob) { try { bob.cancel(); } catch (e2) {} }
       sc.remove();
-      p.el.classList.remove('scooting');
+      p.el.classList.remove('scooting', 'biking');
+      delete p.el.dataset.ride;
       p.el.style.zIndex = '';
       p.inner.style.animation = '';
       p.inner.style.transform = '';

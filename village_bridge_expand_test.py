@@ -123,10 +123,21 @@ CROSS = r"""
 }
 """
 
+UNLOCK13 = r"""
+() => {
+  /* Lv.20(다리 개통) + 친구 13명 상태로 마을을 다시 그려요 */
+  const k = state.kids.haseong;
+  k.level = 20; k.xp = 30;
+  k.dexOpen = kidDexSeq('haseong').slice(0, 13).map(c => c.key);
+  renderVillage(false);
+  return document.querySelectorAll('.vil-pet').length;
+}
+"""
+
 SETCOUNT = r"""
 (n) => {
   const k = state.kids.haseong;
-  k.level = Math.max(10, n - 3);              /* dexGoal = 4 + (level-1) */
+  k.level = Math.max(20, n - 3);              /* Lv.20부터 다리·횡단보도가 열려요 */
   k.dexOpen = kidDexSeq('haseong').slice(0, n).map(c => c.key);
   renderVillage(false);
   return document.querySelectorAll('.vil-pet').length;
@@ -228,6 +239,8 @@ def main():
         ctx = b.new_context(viewport={"width": 1600, "height": 1000})
         pg, errs = boot(ctx, [10, 10])
         open_vil(pg)
+        pg.evaluate(UNLOCK13)
+        pg.wait_for_timeout(1000)
         m = pg.evaluate(MEASURE)
         print("   ", m["title"])
         print("    스테이지", m["stage"], "· u", m["u"], "· 친구", m["count"], "· 길", m["roads"],
@@ -325,7 +338,9 @@ def main():
           const out = [];
           for (let i = 0; i < 4; i++) {
             el.click();
-            out.push({ scoot: !!el.querySelector('.vil-scoot'), cls: el.className,
+            out.push({ scoot: !!el.querySelector('.vil-scoot'),
+                       bike: !!el.querySelector('.vil-bike'), ride: el.dataset.ride || '',
+                       cls: el.className,
                        bubble: !!document.querySelector('#vilBubbles .vil-bubble') });
           }
           return out;
@@ -333,7 +348,8 @@ def main():
         print("    콕 4번:", [(x["scoot"], "scoot" in x["cls"]) for x in sc])
         chk("1~3번째 콕은 점프·말풍선", sc[0]["scoot"] is False and sc[1]["scoot"] is False and
             sc[0]["bubble"] and sc[1]["bubble"], str(sc[:3]))
-        chk("4번째 콕에 킥보드 등장", sc[3]["scoot"] is True and "scooting" in sc[3]["cls"], str(sc[3]))
+        chk("4번째 콕에 탈것(킥보드/자전거) 등장",
+            (sc[3]["scoot"] or sc[3]["bike"]) and "scooting" in sc[3]["cls"], str(sc[3]))
         pg.wait_for_timeout(3200)
         pg.screenshot(path=f"{OUT}/빌리지_킥보드_확인.png")
         chk("데스크톱 JS 오류 0", len(errs) == 0, str(errs[:3]))
@@ -342,7 +358,7 @@ def main():
         # ── [4] 확장 — 16명(4줄) vs 20명(5줄) ────────────────────
         print("\n[4] 확장 — 16명(4줄) vs 20명(5줄)")
         ctx = b.new_context(viewport={"width": 1600, "height": 1000})
-        pg, errs = boot(ctx, [13, 10])
+        pg, errs = boot(ctx, [20, 10])
         open_vil(pg)
         n16 = pg.evaluate(SETCOUNT, 16)
         pg.wait_for_timeout(900)
@@ -379,7 +395,7 @@ def main():
         # ── [5] 여러 인원 ─────────────────────────────────────────
         print("\n[5] 여러 인원 — 8 · 13 · 19 · 32명")
         vp = {"width": 1600, "height": 1000}
-        for n, lv in [(8, 10), (13, 10), (19, 10), (32, 10)]:
+        for n, lv in [(8, 20), (13, 20), (19, 20), (32, 20)]:
             mm = count_case(b, vp, n, [lv, 10])
             print("   ", n, "명 → 길", mm["roads"], "· 줄별", mm["rowGroups"], "· 스테이지", mm["stage"],
                   "· 시트 스크롤", mm["sheetScroll"])
@@ -389,6 +405,8 @@ def main():
         ctx = b.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True)
         pg, errs = boot(ctx, [10, 10])
         open_vil(pg)
+        pg.evaluate(UNLOCK13)
+        pg.wait_for_timeout(1000)
         mm = pg.evaluate(MEASURE)
         print("    스테이지", mm["stage"], "· u", mm["u"], "· 길", mm["roads"], "· 줄별", mm["rowGroups"],
               "· 시트 스크롤", mm["sheetScroll"])
