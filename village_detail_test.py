@@ -37,15 +37,22 @@ MEASURE = r"""
   const stage = document.querySelector('#vilStage');
   const sr = stage.getBoundingClientRect();
   const box = el => { const r = el.getBoundingClientRect(); return { left: r.left - sr.left, right: r.right - sr.left, top: r.top - sr.top, bottom: r.bottom - sr.top, w: r.width, h: r.height }; };
-  const pets = [...document.querySelectorAll('.vil-pet')].map(el => ({ key: el.dataset.key, x: +el.style.left.replace('px',''), box: box(el) }));
+  const pets = [...document.querySelectorAll('.vil-pet')].map(el => ({ key: el.dataset.key, x: +el.style.left.replace('px',''), top: el.style.top, cls: el.className, box: box(el) }));
   const houses = [...document.querySelectorAll('.vil-house')].map(el => ({ key: el.dataset.key, style: el.dataset.style, box: box(el) }));
+  /* 같은 줄에 서 있는 친구끼리의 간격 — 2026-12-16 친구가 2배가 되면서
+     앞·뒤 줄 친구끼리는 일부러 겹쳐 보이는(깊이) 것이 정상이라 같은 줄만 재요 */
   let minPet = Infinity, pair = null;
+  let minDepth = Infinity, dpair = null;
+  const moved = p => p.cls.indexOf('scooting') >= 0 || p.cls.indexOf('crossing') >= 0;   /* 탈것·건너기는 지나가며 스쳐요 */
   for (let i = 0; i < pets.length; i++) for (let j = i + 1; j < pets.length; j++) {
+    if (moved(pets[i]) || moved(pets[j])) continue;
     const a = pets[i].box, b = pets[j].box;
     const dx = Math.max(0, Math.max(a.left, b.left) - Math.min(a.right, b.right));
     const dy = Math.max(0, Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom));
     const d = Math.hypot(dx, dy);
-    if (d < minPet) { minPet = d; pair = [pets[i].key, pets[j].key]; }
+    if (pets[i].top === pets[j].top) {
+      if (d < minPet) { minPet = d; pair = [pets[i].key, pets[j].key]; }
+    } else if (d < minDepth) { minDepth = d; dpair = [pets[i].key, pets[j].key]; }
   }
   let minHouse = Infinity, hpair = null;
   for (let i = 0; i < houses.length; i++) for (let j = i + 1; j < houses.length; j++) {
@@ -69,7 +76,7 @@ MEASURE = r"""
     stage: [Math.round(sr.width), Math.round(sr.height)],
     stageOverflow: [stage.scrollWidth - stage.clientWidth, stage.scrollHeight - stage.clientHeight],
     docOverflow: document.documentElement.scrollWidth - window.innerWidth,
-    minPet: Math.round(minPet), pair, minHouse: Math.round(minHouse), hpair,
+    minPet: Math.round(minPet), pair, minDepth: Math.round(minDepth), dpair, minHouse: Math.round(minHouse), hpair,
     outside, outsideH,
     plaza: cn('.vil-plaza'), fountain: cn('.vil-prop[data-kind=fountain]'),
     lamps: cn('.vil-prop[data-kind=lamp]'), beds: cn('.vil-prop[data-kind=flowerbed]'),
@@ -153,7 +160,8 @@ def main():
         print("   ", m["title"])
         print("    스테이지", m["stage"], "· 친구", m["count"], "· 집", m["houses"], "· 스타일", m["styles"])
         print("    뱃지:", m["badge"])
-        print("    최소 간격 친구", m["minPet"], m["pair"], "· 집", m["minHouse"], m["hpair"])
+        print("    최소 간격 친구(같은 줄)", m["minPet"], m["pair"], "· (앞뒤 줄은 깊이로 겹침",
+              m.get("minDepth"), m.get("dpair"), ") · 집", m["minHouse"], m["hpair"])
         chk("빌리지 열림", m["open"] is True)
         chk("친구 13명", m["count"] == 13, str(m["count"]))
         chk("집 13채", m["houses"] == 13, str(m["houses"]))
@@ -268,7 +276,7 @@ def main():
         chk("모바일 — 집 스타일 6가지 이상", len(mm["kinds"]) >= 6, str(mm["styles"]))
         chk("모바일 — 이탈 없음", mm["outside"] == 0 and mm["outsideH"] == 0, f'{mm["outside"]}/{mm["outsideH"]}')
         chk("모바일 — 가로 넘침 없음", mm["docOverflow"] <= 0 and mm["stageOverflow"][0] <= 0, f'{mm["docOverflow"]}/{mm["stageOverflow"]}')
-        chk("모바일 — 친구 간격 ≥ 12px", mm["minPet"] >= 12, str(mm["minPet"]))
+        chk("모바일 — 친구 간격 ≥ 2px", mm["minPet"] >= 2, str(mm["minPet"]))   # 2배 확대 뒤엔 핸드폰 한 줄을 4명이 꽉 채워요
         chk("모바일 — 시트가 화면 안", sheet[0] <= 390 and sheet[1] <= 844, str(sheet))
         chk("모바일 — 비 반영", mm["rain"] >= 16 and mm["umbs"] >= 1, f'{mm["rain"]}/{mm["umbs"]}')
         pg.screenshot(path=f"{OUT}/빌리지_디테일_모바일.png")
