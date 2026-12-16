@@ -175,7 +175,7 @@ def main():
         walker = pg.evaluate("""() => {
           const el = document.querySelector('.vil-pet.walking') || document.querySelector('.vil-pet');
           el.click();
-          const b = el.querySelector('.vil-bubble');
+          const b = document.querySelector('#vilBubbles .vil-bubble');
           return b ? b.textContent : null;
         }""")
         chk("걷는 중에도 누르면 말풍선", bool(walker), str(walker))

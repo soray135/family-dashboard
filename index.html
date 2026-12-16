@@ -1445,9 +1445,15 @@ select.q-xp, #wishWho{
 }
 .vil-umb svg{ width:100%; height:auto; display:block; }
 @keyframes vilUmb{ 0%,100%{transform:translateX(-50%) rotate(-3deg)} 50%{transform:translateX(-50%) rotate(3deg)} }
+/* 말풍선은 마을(world) 밖 맨 앞 레이어(#vilBubbles)에 띄워요 —
+   집·나무·장식·다른 친구의 z-index나 마을 overflow에 가리지 않고 늘 맨 앞에 보여요.
+   자리(left·top)는 친구의 화면 위치를 재서 스크립트가 넣어 줍니다. */
+.vil-bubbles{
+  position:absolute; inset:0; z-index:420;
+  pointer-events:none; overflow:hidden;
+}
 .vil-bubble{
-  position:absolute; left:50%; bottom:calc(100% + 5px);
-  transform:translateX(-50%);
+  position:absolute; left:0; top:0;
   width:max-content; max-width:168px;
   padding:6px 10px; border-radius:13px;
   background:#fff; color:#4A4460;
@@ -1455,17 +1461,40 @@ select.q-xp, #wishWho{
   letter-spacing:-0.01em; white-space:normal; word-break:keep-all; text-align:center;
   border:1.5px solid #F1ECFA;
   box-shadow:0 7px 18px rgba(70,55,110,.2);
-  animation:vilBubIn .22s cubic-bezier(.22,1,.36,1) both;
-  z-index:60; pointer-events:none;
+  animation:vilBubIn .22s cubic-bezier(.22,1,.36,1);   /* fill 없이 — 혹시 애니메이션이 놓쳐도 말풍선은 보이게 */
+  pointer-events:none;
 }
 .vil-bubble::after{
-  content:''; position:absolute; left:50%; bottom:-6px; width:9px; height:9px;
+  content:''; position:absolute; left:var(--tip, 50%); bottom:-6px; width:9px; height:9px;
   margin-left:-4.5px; background:#fff; border-right:1.5px solid #F1ECFA; border-bottom:1.5px solid #F1ECFA;
   transform:rotate(45deg); border-radius:0 0 2px 0;
 }
+/* 마을 위쪽 여백이 없어 머리 위에 못 띄울 때는 발밑에 (꼬리가 위를 향해요) */
+.vil-bubble.below::after{ bottom:auto; top:-6px; transform:rotate(225deg); border-radius:0 2px 0 0; }
 .vil-bubble.out{ animation:vilBubOut .28s ease both; }
-@keyframes vilBubIn{ from{opacity:0; transform:translateX(-50%) translateY(6px) scale(.9)} to{opacity:1; transform:translateX(-50%) translateY(0) scale(1)} }
-@keyframes vilBubOut{ to{opacity:0; transform:translateX(-50%) translateY(-6px) scale(.96)} }
+@keyframes vilBubIn{ from{opacity:0; transform:translateY(6px) scale(.9)} to{opacity:1; transform:translateY(0) scale(1)} }
+@keyframes vilBubOut{ to{opacity:0; transform:translateY(-6px) scale(.96)} }
+
+/* ── 네 번째 콕 — 킥보드를 타고 도로를 슝 ── */
+.vil-scoot{
+  position:absolute; left:50%; bottom:-32%; width:168%;
+  transform:translateX(-50%) scaleX(var(--sfx,1));
+  z-index:0; pointer-events:none; opacity:1;
+  filter:drop-shadow(0 3px 4px rgba(60,50,100,.26));
+}
+.vil-scoot svg{ width:100%; height:auto; display:block; }
+.vil-pet.scooting .vil-shadow{ opacity:0; }
+/* 도로에 남는 먼지·반짝임 */
+.vil-puff{
+  position:absolute; transform:translate(-50%,-50%);
+  font-size:calc(var(--u) * .48); line-height:1; pointer-events:none; z-index:900;
+  animation:vilPuff .88s ease-out forwards;
+}
+@keyframes vilPuff{
+  0%{ opacity:0; transform:translate(-50%,-40%) scale(.45); }
+  24%{ opacity:.95; transform:translate(-50%,-58%) scale(1.05); }
+  100%{ opacity:0; transform:translate(-50%,-125%) scale(1.4); }
+}
 
 /* ── 뱃지 · 테마 이름 ── */
 .vil-wx{
@@ -1602,7 +1631,7 @@ select.q-xp, #wishWho{
   .vil-count{ flex:1 1 100%; margin-left:0; text-align:center; font-size:11px; }
 }
 @media (prefers-reduced-motion:reduce){
-  .vil-pet .vil-in, .vil-pet.poke .vil-jig, .vil-poke-fx i, .vil-fx i, .vil-emo, .vil-umb, .vil-puddle{ animation:none !important; }
+  .vil-pet .vil-in, .vil-pet.poke .vil-jig, .vil-poke-fx i, .vil-fx i, .vil-emo, .vil-umb, .vil-puddle, .vil-scoot, .vil-puff{ animation:none !important; }
 }
 
 /* form modal */
@@ -2922,6 +2951,7 @@ body.gift-open{ overflow:hidden; }
       <div class="vil-bg" id="vilBg"></div>
       <div class="vil-world" id="vilWorld"></div>
       <div class="vil-fx" id="vilFx" aria-hidden="true"></div>
+      <div class="vil-bubbles" id="vilBubbles" aria-hidden="true"></div>
       <div class="vil-wx is-now" id="vilWx"></div>
       <div class="vil-note" id="vilNote"></div>
     </div>
@@ -6521,6 +6551,9 @@ function renderVillage(newSeed) {
     `linear-gradient(180deg,${vilMix(soil, '#ffffff', 0.16)} 0%,${soil} 34%,${soil2} 100%)"></div>`;
   vilFx(theme.fx, theme, rnd, H);
   world.replaceChildren();
+  vilClearBubbles();
+  const vilBubHost = $('#vilBubbles');
+  if (vilBubHost) vilBubHost.replaceChildren();
   vilAnim.pets = [];
   vilAnim.u = u;
   vilAnim.W = W;
@@ -6740,7 +6773,14 @@ function renderVillage(newSeed) {
         umb.innerHTML = '<svg viewBox="0 0 40 34"><path d="M20 6 C10 6 3 13 2 20 q9 -4 18 -4 q9 0 18 4 C37 13 30 6 20 6 Z" fill="#F2A6C4"/><path d="M20 6 C14 6 8 11 5 18 q8 -3 15 -3 Z" fill="#FFF0F6" opacity=".75"/><path d="M20 6 V26 q0 5 -5 5 q-4 0 -4 -4" stroke="#8B6A4A" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="20" cy="5" r="1.8" fill="#8B6A4A"/></svg>';
         btn.appendChild(umb);
       }
-      btn.addEventListener('click', e => { e.stopPropagation(); vilPoke(btn, p); vilSay(btn, it.f.c, vilKidName, theme); });
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        /* 네 번에 한 번은 킥보드 타고 도로를 슝 — 나머지는 반갑게 점프·말풍선 */
+        const n = (vilTouchCount[p.key] = (vilTouchCount[p.key] || 0) + 1);
+        if (n % 4 === 0) { vilScooter(btn, p); return; }
+        vilPoke(btn, p);
+        vilSay(btn, it.f.c, vilKidName, theme);
+      });
       world.appendChild(btn);
       const p = {
         el: btn, inner, flip, key: it.f.c.key, name: it.f.c.name, c: it.f.c,
@@ -6858,6 +6898,7 @@ function vilTick(ts) {
   const dt = vilAnim.last ? Math.min(0.06, (now - vilAnim.last) / 1000) : 0.016;
   vilAnim.last = now;
   for (const p of vilAnim.pets) {
+    if (p.state === 'scoot') continue;     /* 킥보드 타는 중에는 걷기 계산 넘김 */
     if (p.state === 'walk') {
       if (vilBlocker(p)) {
         p.state = 'pause';
@@ -6923,39 +6964,226 @@ function vilPoke(btn, p) {
   }
 }
 /* 친구를 콕 누르면 인사해요 — 걸어 다니는 중에도 그 자리에서 말풍선 */
-function vilSay(btn, c, kidName, theme) {
-  btn.querySelectorAll('.vil-bubble').forEach(b => b.remove());
-  const special = VIL_SPECIAL_LINES[c.key];
-  const wxLines = theme && theme.kind ? (VIL_WX_LINES[theme.kind] || null) : null;
-  const r = Math.random();
-  const line = (special && r < 0.32) ? special
-    : (wxLines && r < 0.7) ? wxLines[Math.floor(Math.random() * wxLines.length)]
-      : VIL_LINES[Math.floor(Math.random() * VIL_LINES.length)](c.name, kidName);
+/* 친구 말풍선 — 마을 맨 앞 레이어(#vilBubbles)에 띄우고, 친구를 따라다녀요.
+   마을(world) 안에 두면 아래 줄 집·나무의 z-index에 가려지고 world 의 overflow 에 잘렸어요. */
+const vilBubbleLive = new Set();          /* { b, btn } — 화면에 떠 있는 말풍선들 */
+let vilBubbleRaf = 0;
+function vilPlaceBubble(item) {
+  const stage = $('#vilStage');
+  if (!stage || !item.b.isConnected) return;
+  const sr = stage.getBoundingClientRect();
+  const br = item.btn.getBoundingClientRect();
+  const W = sr.width, H = sr.height;
+  const bw = item.b.offsetWidth, bh = item.b.offsetHeight;
+  const cx = br.left - sr.left + br.width / 2;   /* 친구 머리 한가운데 */
+  const headY = br.top - sr.top;
+  const footY = br.bottom - sr.top;
+  let top = headY - bh - 9;
+  let below = false;
+  if (top < 5) {                                  /* 마을 위쪽에 자리가 없으면 발밑에 */
+    below = true;
+    top = Math.min(H - bh - 5, footY + 7);
+    if (top < 5) top = 5;
+  }
+  let left = cx - bw / 2;
+  if (left + bw > W - 5) left = W - 5 - bw;
+  if (left < 5) left = 5;
+  item.b.style.left = left.toFixed(1) + 'px';
+  item.b.style.top = top.toFixed(1) + 'px';
+  item.b.style.setProperty('--tip', Math.max(12, Math.min(bw - 12, cx - left)).toFixed(1) + 'px');
+  item.b.classList.toggle('below', below);
+}
+function vilBubbleFrame() {
+  vilBubbleRaf = 0;
+  for (const item of Array.from(vilBubbleLive)) {
+    if (!item.b.isConnected || !item.btn.isConnected) { vilBubbleLive.delete(item); continue; }
+    vilPlaceBubble(item);
+  }
+  if (vilBubbleLive.size) vilBubbleRaf = requestAnimationFrame(vilBubbleFrame);
+}
+function vilBubbleTrack(item) {
+  vilBubbleLive.add(item);
+  vilPlaceBubble(item);
+  if (!vilBubbleRaf) vilBubbleRaf = requestAnimationFrame(vilBubbleFrame);
+}
+function vilClearBubbles(btn) {
+  for (const item of Array.from(vilBubbleLive)) {
+    if (btn && item.btn !== btn) continue;
+    vilBubbleLive.delete(item);
+    item.b.remove();
+  }
+}
+function vilSay(btn, c, kidName, theme, opt) {
+  const o = opt || {};
+  const host = $('#vilBubbles') || $('#vilStage');
+  if (!btn || !host) return;
+  vilClearBubbles(btn);
+  let line = o.line;
+  if (!line) {
+    const special = VIL_SPECIAL_LINES[c.key];
+    const wxLines = theme && theme.kind ? (VIL_WX_LINES[theme.kind] || null) : null;
+    const r = Math.random();
+    line = (special && r < 0.32) ? special
+      : (wxLines && r < 0.7) ? wxLines[Math.floor(Math.random() * wxLines.length)]
+        : VIL_LINES[Math.floor(Math.random() * VIL_LINES.length)](c.name, kidName);
+  }
   const b = document.createElement('span');
   b.className = 'vil-bubble';
   b.textContent = line;
-  btn.appendChild(b);
-  const stage = $('#vilStage');
-  if (stage) {
-    const px = btn.offsetLeft, half = b.offsetWidth / 2, W = stage.clientWidth;
-    let shift = 0;
-    if (px - half < 6) shift = 6 - (px - half);
-    else if (px + half > W - 6) shift = (W - 6) - (px + half);
-    if (shift) b.style.left = `calc(50% + ${shift.toFixed(1)}px)`;
+  host.appendChild(b);
+  vilBubbleTrack({ b, btn });
+  if (!o.quiet) {
+    /* 누른 친구는 마을 안 맨 앞으로 (예전엔 380 으로 낮추어서 아래 줄 집에 가렸어요) */
+    btn.style.zIndex = '9000';
+    try {
+      btn.animate([
+        { transform: 'translate(-50%,-100%) translateY(0)' },
+        { transform: 'translate(-50%,-100%) translateY(-16%)' },
+        { transform: 'translate(-50%,-100%) translateY(0)' }
+      ], { duration: 520, easing: 'ease-out' });
+    } catch (e) {}
   }
-  btn.style.zIndex = 380;
-  try {
-    btn.animate([
-      { transform: 'translate(-50%,-100%) translateY(0)' },
-      { transform: 'translate(-50%,-100%) translateY(-16%)' },
-      { transform: 'translate(-50%,-100%) translateY(0)' }
-    ], { duration: 520, easing: 'ease-out' });
-  } catch (e) {}
   setTimeout(() => {
     b.classList.add('out');
     setTimeout(() => b.remove(), 300);
-    btn.style.zIndex = '';
-  }, 2100);
+    for (const item of Array.from(vilBubbleLive)) { if (item.b === b) vilBubbleLive.delete(item); }
+    if (!o.quiet && !btn.classList.contains('scooting')) btn.style.zIndex = '';
+  }, o.dur || 2100);
+}
+
+/* ── 네 번째 콕 — 킥보드를 타고 도로를 슝 지나가요 ───────── */
+const VIL_SCOOT_SVG = `<svg viewBox="0 0 80 46" aria-hidden="true">` +
+  `<ellipse cx="39" cy="43.4" rx="27" ry="2.6" fill="#4E4278" opacity=".18"/>` +
+  `<rect x="10" y="26" width="48" height="7" rx="3.5" fill="#7C6BE0"/>` +
+  `<rect x="13.5" y="27.4" width="41" height="2.4" rx="1.2" fill="#C2B7FA"/>` +
+  `<path d="M14 31.4h40" stroke="#5F51BE" stroke-width="1.2" opacity=".5"/>` +
+  `<circle cx="19" cy="36" r="6.4" fill="#4A4460"/><circle cx="19" cy="36" r="2.6" fill="#EDE8FA"/>` +
+  `<circle cx="55" cy="36" r="6.4" fill="#4A4460"/><circle cx="55" cy="36" r="2.6" fill="#EDE8FA"/>` +
+  `<path d="M56.5 28 66 11" stroke="#8B7BF5" stroke-width="4.4" stroke-linecap="round"/>` +
+  `<path d="M59 10.6h14" stroke="#5B4E86" stroke-width="4.8" stroke-linecap="round"/>` +
+  `<circle cx="73.4" cy="6.4" r="2.8" fill="#FFD66B" stroke="#DFA93C" stroke-width="1"/>` +
+  `<circle cx="55.6" cy="29.4" r="2.1" fill="#FFF3C6"/>` +
+  `<path d="M63 15.6 70 14" stroke="#D7CFFB" stroke-width="1.4" stroke-linecap="round" opacity=".95"/>` +
+  `</svg>`;
+const VIL_SCOOT_LINES = ['슝~! 🛴', '킥보드 타고 슝~!', '쌩쌩~! 💨', '바람 가득~ ✨', '킥보드 최고! 🛴'];
+const vilTouchCount = Object.create(null);       /* 친구마다 몇 번 눌렀는지 (네 번에 한 번 킥보드) */
+function vilPuff(x, y, ch) {
+  const world = $('#vilWorld');
+  if (!world) return;
+  const s = document.createElement('span');
+  s.className = 'vil-puff';
+  s.textContent = ch || '💨';
+  s.setAttribute('aria-hidden', 'true');
+  s.style.left = x.toFixed(1) + 'px';
+  s.style.top = y.toFixed(1) + 'px';
+  world.appendChild(s);
+  setTimeout(() => s.remove(), 950);
+}
+function vilScooter(btn, p) {
+  const stage = $('#vilStage');
+  if (!btn || !stage || !p || p.state === 'scoot') return;
+  const reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const W = stage.clientWidth || vilAnim.W || 720;
+  const half = Math.max(10, p.w / 2);
+  const lo = half + 3, hi = W - half - 3;
+  const fromX = p.x;
+  /* 가까운 쪽으로 갈지 늘 더 먼 쪽으로 갈지 — 멀면 돌아서서라도 도로를 길게 달려요 */
+  const dir0 = (hi - fromX) >= (fromX - lo) ? 1 : -1;
+  const endX = dir0 > 0 ? hi : lo;                          /* 도로 끝까지 슝 */
+  const homeX = Math.min(hi, Math.max(lo, p.homeX != null ? p.homeX : fromX));
+  const roadY = p.laneY - (vilAnim.u || 24) * 0.10;
+
+  p.state = 'scoot';
+  p.el.classList.remove('walking');
+  vilClearAct(p);
+  p.el.classList.add('scooting');
+  p.el.style.zIndex = '9000';                                /* 마을 안 맨 앞으로 */
+  p.el.setAttribute('aria-label', `${p.name} — 킥보드를 타고 달리는 중`);
+  const sc = document.createElement('span');
+  sc.className = 'vil-scoot';
+  sc.setAttribute('aria-hidden', 'true');
+  sc.innerHTML = VIL_SCOOT_SVG;
+  btn.appendChild(sc);
+  /* 캐릭터는 발판 뒤쪽에 서서 손잡이가 앞으로 보이게 — .vil-in 은 inline 상자라 % 대신 px 로 */
+  const back = Math.max(2, p.w * 0.11), lift = Math.max(2, (vilAnim.u || 24) * 0.075);
+  if (reduced) {
+    sc.style.opacity = '1';
+  } else {
+    sc.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
+  }
+  p.inner.style.animation = 'none';
+  const jig = p.el.querySelector('.vil-jig');
+  const bob = (!reduced && jig) ? jig.animate(
+    [{ transform: 'translateY(0px)' }, { transform: `translateY(${(-lift * 0.5).toFixed(1)}px)` }, { transform: 'translateY(0px)' }],
+    { duration: 340, easing: 'ease-in-out', iterations: Infinity }) : null;
+  const setDir = d => {
+    p.dir = d;
+    /* 친구 그림은 기본이 왼쪽을 봐요 — 달리는 쪽을 보게 뒤집고, 킥보드도 같은 쪽으로 */
+    btn.style.setProperty('--fx', d < 0 ? '1' : '-1');
+    sc.style.setProperty('--sfx', d < 0 ? '-1' : '1');
+    p.inner.style.transform = `translate(${(d < 0 ? back : -back).toFixed(1)}px, ${(-lift).toFixed(1)}px)`;
+  };
+  setDir(dir0);
+  vilSay(btn, p.c, vilKidName, null, {
+    line: VIL_SCOOT_LINES[Math.floor(Math.random() * VIL_SCOOT_LINES.length)],
+    dur: 2900, quiet: true
+  });
+  const ride = (a, b, dur, ease) => {
+    if (btn.getAnimations) { try { btn.getAnimations().forEach(x => x.cancel()); } catch (e) {} }
+    return btn.animate([
+      { transform: `translate(-50%,-100%) translateX(${a.toFixed(1)}px)` },
+      { transform: `translate(-50%,-100%) translateX(${b.toFixed(1)}px)` }
+    ], { duration: dur, easing: ease, fill: 'forwards' });
+  };
+
+  (async () => {
+    try {
+      if (!reduced && Math.abs(endX - fromX) > 16) {
+        /* 1) 앞으로 슝 */
+        const dur1 = Math.max(420, Math.min(950, Math.abs(endX - fromX) / 1.5));
+        vilPuff(fromX + (endX - fromX) * 0.08, roadY, '💨');
+        setTimeout(() => vilPuff(fromX + (endX - fromX) * 0.52, roadY, '✨'), Math.round(dur1 * 0.5));
+        await ride(0, endX - fromX, dur1, 'cubic-bezier(.45,0,.9,.6)').finished.catch(() => {});
+        if (!btn.isConnected) return;
+        /* 2) 끝에서 돌아서 다시 슝 */
+        vilPuff(endX, roadY, '💨');
+        setDir(-dir0);
+        await new Promise(r => setTimeout(r, 80));
+        if (!btn.isConnected) return;
+        const dur2 = Math.max(460, Math.min(1250, Math.abs(endX - homeX) / 1.35));
+        setTimeout(() => vilPuff((endX + homeX) / 2, roadY, '💨'), Math.round(dur2 * 0.3));
+        await ride(endX - fromX, homeX - fromX, dur2, 'cubic-bezier(.32,.1,.32,.98)').finished.catch(() => {});
+        if (!btn.isConnected) return;
+        vilPuff(homeX, roadY, '💨');
+        p.x = homeX;
+        btn.style.left = homeX.toFixed(1) + 'px';
+        if (btn.getAnimations) { try { btn.getAnimations().forEach(a => a.cancel()); } catch (e) {} }
+      } else if (reduced) {
+        await new Promise(r => setTimeout(r, 900));
+      }
+      if (!btn.isConnected) { sc.remove(); return; }
+      /* 3) 도착 — 킥보드에서 내려 인사 */
+      if (bob) { try { bob.cancel(); } catch (e) {} }
+      sc.remove();
+      p.el.classList.remove('scooting');
+      p.el.style.zIndex = '';
+      p.inner.style.animation = '';
+      p.inner.style.transform = '';
+      p.state = 'pause';
+      p.tUntil = performance.now() + 900 + Math.random() * 900;
+      vilSetIdle(p, Math.random);
+    } catch (e) {
+      if (bob) { try { bob.cancel(); } catch (e2) {} }
+      sc.remove();
+      p.el.classList.remove('scooting');
+      p.el.style.zIndex = '';
+      p.inner.style.animation = '';
+      p.inner.style.transform = '';
+      p.state = 'pause';
+      p.tUntil = performance.now() + 700;
+      if (p.el.isConnected) vilSetIdle(p, Math.random);
+    }
+  })();
 }
 /* 창 크기가 바뀌면 마을을 같은 모습으로 다시 맞춰요 */
 let vilResizeTimer = 0;
