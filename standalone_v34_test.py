@@ -1,6 +1,6 @@
 """단독 파일(downloads/우리집_가족_대시보드.html) 확인 — file:// 만 사용 (라이브 URL 없음)
 
-① 단독 파일에서 공주 6명이 data URI 그림으로 뜨는지(도감)
+① 단독 파일에서 공주 6명이 data URI 그림으로 뜨는지(도감 — 상반신 크롭 320×320)
 ② 📰 어린이 신문 단독 페이지도 화면 폭에 맞춰 크게 열리는지(390 폭)
 ③ JS 오류 0
 
@@ -55,6 +55,7 @@ with sync_playwright() as p:
     chk("단독 파일 — 공주 6명", len(pr) == 6, str(len(pr)))
     for x in pr:
         chk(f'단독 {x["key"]} — data URI 그림 로딩', x["ok"] is True and (x["src"] or "").startswith("data:image/png") and not x["src"].startswith("assets/"), str(x))
+        chk(f'단독 {x["key"]} — 상반신 크롭(320×320)이 들어감', x["nat"] == [320, 320], str(x["nat"]))
     chk("단독 파일 JS 오류 없음", len(errs) == 0, str(errs[:3]))
     pg.screenshot(path="/workspace/downloads/하윤_도감_공주_단독파일.png")
 

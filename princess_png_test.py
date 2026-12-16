@@ -1,10 +1,13 @@
-"""👑 디즈니 공주 전신 PNG 검증 — 로컬 서버 + 로컬 더미 데이터만 (실제 방·라이브 URL 없음)
+"""👑 디즈니 공주 검증 — 로컬 서버 + 로컬 더미 데이터만 (실제 방·라이브 URL 없음)
+
+※ 2026-12-16: 도감은 얼굴·상반신 크롭(bust_*.png), 빌리지는 전신(cinderella.png)으로 나뉘었습니다.
+   도감 쪽 자세한 검증은 princess_bust_test.py 에 있고, 이 파일은 빌리지·선물상자 그림을 봅니다.
 
 ① 하윤 Lv.16 도감(Lv.15 이상)에서 공주 6명 카드가 인라인 SVG가 아니라
    assets/disney/*.png <img> 로 뜨고, 그림이 실제로 불러와졌는지(naturalWidth>0)
-② 공주 그림이 세로로 길어도 카드 안에서 잘리거나 찌그러지지 않는지(object-fit:contain)
+② 공주 그림이 카드 안에서 잘리거나 찌그러지지 않는지(object-fit:contain)
 ③ 빌리지에서 공주 6명이 전신으로 서고, 발끝이 길에 닿고, 마을 밖으로 나가지 않는지
-④ 레벨업 선물상자 · 타이머 칭찬 카드에서도 같은 그림이 나오는지
+④ 레벨업 선물상자 · 타이머 칭찬 카드에서도 전신 그림이 나오는지
 ⑤ JS 오류 0
 
 실행: LD_LIBRARY_PATH=/workspace/_libs/root/usr/lib/x86_64-linux-gnu python3 princess_png_test.py
@@ -48,7 +51,7 @@ DEX = r"""
     const ar = art ? art.getBoundingClientRect() : null;
     return {
       key: el.dataset.key,
-      princess: el.classList.contains('is-princess'),
+      princess: ["cinderella", "rapunzel", "belle", "ariel", "snowwhite", "elsa"].includes(el.dataset.key),
       locked: el.classList.contains('locked'),
       hasImg: !!img,
       src: img ? img.getAttribute('src') : null,
@@ -188,7 +191,7 @@ def main():
         chk("도감 열림", d["open"] is True)
         pr = [x for x in d["items"] if x["key"] in PRINCESSES]
         chk("공주 6명 모두 도감에", len(pr) == 6, str([x["key"] for x in d["items"] if x["princess"]]))
-        chk("공주 카드에 is-princess 표시", all(x["princess"] for x in pr))
+        chk("공주 카드가 상반신 크롭(bust_) 사용", all("bust_" in (x["src"] or "") for x in pr), str([x["src"] for x in pr]))
         for x in pr:
             chk(f'{x["key"]} — 공식 PNG <img> 로딩', x["hasImg"] and x["ok"] is True, str(x))
             chk(f'{x["key"]} — 인라인 SVG 없음', x["hasSvg"] is False, str(x["hasSvg"]))
