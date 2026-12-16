@@ -1855,7 +1855,11 @@ body.gift-open{ overflow:hidden; }
   background:radial-gradient(circle at 50% 52%, #FFFDF6 0%, #FFF6DE 54%, rgba(255,238,196,.28) 74%, rgba(255,238,196,0) 80%);
   animation:goArtIn .7s .05s cubic-bezier(.34,1.56,.64,1) both;
 }
-.go-art.is-princess{ border-radius:28px; }
+.go-art.is-princess{
+  border-radius:28px;
+  background:radial-gradient(118% 82% at 50% 64%, #FFFDF6 0%, #FFF6DE 54%, rgba(255,238,196,.34) 78%, rgba(255,238,196,0) 100%);
+}
+.go-art.is-princess::after{ display:none; }
 .go-art::after{
   content:''; position:absolute; inset:-9%;
   border-radius:50%;
